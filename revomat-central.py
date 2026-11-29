@@ -18,10 +18,8 @@ CANON = "ORNAMENTAL MYTHO-REALISM"
 TOK = os.environ.get("GH_TOKEN", "")
 A = "https://api.github.com"
 PROFILE = "rtynbirf/rtynbirf"
-INV = json.load(open("/home/z/my-project/scripts/r19_inventory.json"))
-MAN = {it["n"]: it for it in json.load(open("/home/z/my-project/scripts/r15_manifest.json"))}
-NAMES = sorted(set(INV["live"] + INV["archived"]))
-NUM_OF = {n: (MAN.get(n, {}).get("num") or 100 + NAMES.index(n)) for n in NAMES}
+# release-canon 2026-11-29: инвентарь грузится в load_fleet() ниже — прежде здесь был
+# жёсткий путь песочницы, и в Actions цикл падал FileNotFoundError до СВЕРКИ.
 
 
 def api(method, url, payload=None, timeout=180):
@@ -51,6 +49,51 @@ def raw_ok(name, path, br):
                         f"https://raw.githubusercontent.com/rtynbirf/{name}/{br}/{path}"],
                        capture_output=True, text=True, timeout=60)
     return r.stdout.strip() == "200"
+
+
+def load_fleet():
+    """release-canon 2026-11-29: инвентарь из файлов песочницы, при их отсутствии — GitHub API
+    ( прежде цикл падал FileNotFoundError в Actions: файлы r19/r15 не входят в checkout)."""
+    def load_json(p):
+        try:
+            return json.load(open(p))
+        except Exception:
+            return None
+    inv = load_json("/home/z/my-project/scripts/r19_inventory.json") or {}
+    man_l = load_json("/home/z/my-project/scripts/r15_manifest.json") or []
+    if not inv.get("live"):
+        live, arch, page = [], [], 1
+        while page <= 10:
+            rows = api("GET", f"{A}/users/rtynbirf/repos?per_page=100&page={page}") or []
+            if not isinstance(rows, list):
+                break
+            for r in rows:
+                (arch if r.get("archived") else live).append(r["name"])
+            if len(rows) < 100:
+                break
+            page += 1
+        inv = {"live": live, "archived": arch}
+    man = {it["n"]: it for it in man_l if isinstance(it, dict) and "n" in it}
+    names = sorted(set(inv["live"] + inv["archived"]))
+    num_of = {n: (man.get(n, {}).get("num") or 100 + names.index(n)) for n in names}
+    return inv, man, names, num_of
+
+
+def count_releases(name):
+    """release-canon 2026-11-29: РЕЛИЗОВ = измерение, не константа CFG."""
+    n, page = 0, 1
+    while page <= 10:
+        rows = api("GET", f"{A}/repos/rtynbirf/{name}/releases?per_page=100&page={page}") or []
+        if not isinstance(rows, list):
+            break
+        n += len(rows)
+        if len(rows) < 100:
+            break
+        page += 1
+    return n
+
+
+INV, MAN, NAMES, NUM_OF = load_fleet()
 
 
 def check_repo(name):
@@ -98,7 +141,10 @@ def heal_repo(name, defect_report):
         cfg = json.loads(m.group(1))
     except Exception as ex:
         return f"CFG бит: {ex}"
-    import r19_engine as E
+    try:
+        import r19_engine as E
+    except Exception:
+        return "КУЗНЯ пропущена: движок r19_engine отсутствует в checkout (честный отказ, release-canon 2026-11-29)"
     E.CFG = cfg
     g = api("GET", f"{A}/repos/rtynbirf/{name}")
     br = g["default_branch"]
@@ -112,7 +158,7 @@ def heal_repo(name, defect_report):
     readme = base64.b64decode(rd["content"]).decode("utf-8", "ignore") if rd.get("content") else ""
     facts = E.facts_from_paths(paths, n_commits, (g.get("pushed_at") or "")[:10],
                                int(g.get("size") or 0), readme, cfg.get("topics") or [],
-                               cfg.get("desc") or "", cfg.get("releases") or 0)
+                               cfg.get("desc") or "", count_releases(name))
     page_svg = E.build_svg(facts)
     was_arch = g.get("archived", False)
     if was_arch:
