@@ -178,27 +178,27 @@ English: *An interconnected lab for autonomous systems, generative media, and of
 
 <!--BEGIN_SWARM_SYNC-->
 ## 🛰 SWARM-SYNC · сверка со средой
-> Автогенерация 2026-11-28 11:59 UTC · источник: живой GitHub API (public-флот: /users/rtynbirf/repos; языки — сумма байтов /repos/<repo>/languages, без истории git) · ни одного выдуманного числа · живой счёт роя для био — здесь, не в био
+> Автогенерация 2026-11-29 11:17 UTC · источник: живой GitHub API (public-флот: /users/rtynbirf/repos; языки — сумма байтов /repos/<repo>/languages, без истории git) · ни одного выдуманного числа · живой счёт роя для био — здесь, не в био
 
 | Метрика | Значение |
 |---|---|
-| Репозиториев | **85** (85 публичных · 0 приватных) |
-| Коммитов всего | **13887** |
-| Последний push | 2026-11-28 |
+| Репозиториев | **86** (86 публичных · 0 приватных) |
+| Коммитов всего | **13986** |
+| Последний push | 2026-11-29 |
 
 **Языки по объёму кода:**
 - `HTML` ██████████ 34.9 МБ
-- `Python` ███████ 24.2 МБ
+- `Python` ███████ 24.3 МБ
 - `JavaScript` ███████ 22.8 МБ
 - `Lean` ██ 6.9 МБ
 - `PowerShell` █ 2.2 МБ
 
 **Топ-5 репо по коммитам (видимая работа):**
-- **rtynbirf** — 746 коммитов · Python
-- **.github** — 533 коммитов · Python
-- **cell-swarm** — 523 коммитов · Python
+- **rtynbirf** — 758 коммитов · Python
+- **.github** — 537 коммитов · Python
+- **cell-swarm** — 527 коммитов · Python
 - **markitdown** — 511 коммитов · Python
-- **H-PE11-PHOENIX** — 423 коммитов · PowerShell
+- **H-PE11-PHOENIX** — 424 коммитов · PowerShell
 <!--END_SWARM_SYNC-->
 
 <!--ФОРЖ:КАНОН-СИНТЕЗ:НАЧАЛО-->
