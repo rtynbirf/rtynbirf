@@ -101,7 +101,7 @@ English: *An interconnected lab for autonomous systems, generative media, and of
 
 | РЕПО | ЖИВЫХ | МАСТЕРСКИХ | ОБНОВЛЕНО |
 |---:|---:|---:|---|
-| 81 | 80 | 73 | 2026-11-23 |
+| 86 | 85 | 73 | 2026-11-29 |
 <!--ФОРЖ:АККАУНТ:КОНЕЦ-->
 
 
