@@ -24,6 +24,77 @@ jobs:
           # заход 6: API-обзор — GITHUB_TOKEN (рука роя протухла)
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: rtynbirf
+          # δ-аудит 2026-11-29: MAX_REPOS явно — публичных 86, дефолт 100 впритык.
+          # Влияет только на языковую разбивку (OWNER-репо), не на дни/суммы календаря.
+          MAX_REPOS: "200"
+      - name: δ-аудит (SVG против официального API)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: rtynbirf
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.request
+          from datetime import date, timedelta
+
+          svg = open('profile-3d-contrib/profile-green-animate.svg', encoding='utf-8').read()
+          texts = re.findall(r'<text[^>]*>([^<]+)</text>', svg)
+          total = None
+          for i, t in enumerate(texts):
+              if t.strip() == 'contributions' and i > 0:
+                  n = texts[i - 1].replace('\xa0', '').replace(' ', '').strip()
+                  if n.isdigit():
+                      total = int(n)
+          m = re.search(r'(\d{4}-\d{2}-\d{2})\s*/\s*(\d{4}-\d{2}-\d{2})', svg)
+          if not total or not m:
+              print('δ-аудит: не распарсить SVG (total/period)')
+              sys.exit(1)
+          start, end = m.group(1), m.group(2)
+          frm = (date.fromisoformat(end) - timedelta(days=364)).isoformat()
+
+          q = '''query($login:String!,$from:DateTime!,$to:DateTime!){
+            user(login:$login){ contributionsCollection(from:$from,to:$to){
+              totalCommitContributions
+              totalIssueContributions
+              totalPullRequestContributions
+              totalPullRequestReviewContributions
+              totalRepositoryContributions
+              contributionCalendar { totalContributions
+                weeks { contributionDays { date contributionCount } } }
+          } } }'''
+          body = json.dumps({'query': q, 'variables': {
+              'login': os.environ['USERNAME'],
+              'from': frm + 'T00:00:00Z',
+              'to': end + 'T23:59:59Z'}}).encode()
+          req = urllib.request.Request(
+              'https://api.github.com/graphql', data=body,
+              headers={'Authorization': 'token ' + os.environ['GITHUB_TOKEN'],
+                       'Content-Type': 'application/json'})
+          d = json.load(urllib.request.urlopen(req))
+          if d.get('errors'):
+              print('δ-аудит: GraphQL ошибка:', d['errors'][0].get('message'))
+              sys.exit(1)
+          cc = d['data']['user']['contributionsCollection']
+          cal = cc['contributionCalendar']
+          types = sum(v for k, v in cc.items() if k.startswith('total') and isinstance(v, int))
+          zeros = sum(1 for w in cal['weeks'] for dd in w['contributionDays']
+                      if dd['contributionCount'] == 0)
+          # SVG-окно (371д) строго шире проверяемого (365д) => API <= SVG_total.
+          # types == календарь: если GitHub добавит 6-й тип (discussions и т.п.) —
+          # экшен его не спросит, и аудит закричит.
+          ok = (cal['totalContributions'] <= total) and (types == cal['totalContributions'])
+          lines = [
+              'δ-аудит 3D: SVG total=%s (период %s..%s)' % (total, start, end),
+              'API окно %s..%s: календарь=%d, сумма 5 типов=%d, дней с нулём=%d' % (
+                  frm, end, cal['totalContributions'], types, zeros),
+              'Вердикт: %s' % ('OK' if ok else 'ДЕФЕКТ: API > SVG или расхождение типов'),
+          ]
+          summary = os.environ.get('GITHUB_STEP_SUMMARY')
+          if summary:
+              with open(summary, 'a', encoding='utf-8') as f:
+                  f.write('\n'.join(lines) + '\n')
+          print('\n'.join(lines))
+          sys.exit(0 if ok else 1)
+          PY
       - name: Commit 3D
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
