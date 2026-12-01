@@ -12,6 +12,10 @@ Ornamental Mytho-Realism, для всего флота:
   2) ЖИВАЯ КАРТА РОЯ: live-map.png в профиле переписывается КАЖДЫМ обходом —
      решётка тел: №, имя, звёзды, коммиты, размер, АРХИВ/ЖИВ, штамп времени.
   3) README профиля: блок ЖИВАЯ КАРТА (idempotent по маркеру ФОРЖ:КАРТА).
+  4) СОЦ-ПРЕВЬЮ (правило 51, слово Хозяина 27.11.2026): каждый обход проверяет наличие
+     у каждого тела .github/social-preview.png (1280×640, ≤1 МБ: смысловой AI-арт — уникальный промпт от сути тела, не шаблон
+     канона БЕЗ текста + оверлей школа/RTYNBIRF/имя/слоган/url/рамка). Нет файла —
+     дефект «нет соц-превью» в логе. Обязательное оформление страниц.
 Actions-безопасен: checkout → self_text, без путей песочницы."""
 import base64, hashlib, importlib.util, json, os, re, subprocess, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -312,6 +316,12 @@ def banner_sha_of(name, br):
     return f.get("sha") or ""
 
 
+def preview_sha_of(name, br):
+    """ПРАВИЛО 51: соц-превью — лицо страницы; пустой sha = файл отсутствует."""
+    f = api("GET", f"{A}/repos/{OWNER}/{name}/contents/.github/social-preview.png?ref={br}")
+    return f.get("sha") or ""
+
+
 def repaint(name, info, cfg, mod):
     br = info["ветка"]
     d = {"коммиты": page_count(name, "commits"), "ветви": page_count(name, "branches"),
@@ -541,9 +551,16 @@ def forge_live(fleet, items, md, map_d):
     )
     alive = N - sum(1 for i in items if i["архив"])
     asleep = N - alive
+    # Их генератор использует BEGIN_SWARM_SYNC / END_SWARM_SYNC — пишем внутрь их маркеров;
+    # свои старые маркеры — фоллбэк. Ни один формат не ломается, числа всегда наши (свежее).
+    m_b = re.search(r"<!--\s*BEGIN_SWARM_SYNC\s*-->", md)
+    m_e = re.search(r"<!--\s*END_SWARM_SYNC\s*-->", md)
     im_start = md.find("## 🛰 SWARM-SYNC")
     im_end = md.find("<!-- SWARM:END -->")
-    if im_start != -1 and im_end != -1 and im_end > im_start:
+    if m_b and m_e and m_e.end() > m_b.start():
+        md = md[:m_b.start()] + "<!--BEGIN_SWARM_SYNC-->\n" + sync_block + md[m_e.start():]
+        logs.append(f"README: SWARM-SYNC переписан в их маркерах ({N} тел, Σ {sum_com})")
+    elif im_start != -1 and im_end != -1 and im_end > im_start:
         cstart = md.rfind("<!--", 0, im_start)
         if cstart != -1:
             md = md[:cstart] + "<!-- SWARM:BEGIN · живая автогенерация живого модуля -->\n" + sync_block + md[im_end:]
@@ -599,18 +616,37 @@ except Exception:
 mod = engine_module(eng_src)
 print(f"== ЖИВОЙ МОДУЛЬ: флот {len(fleet)} · в desk {len(desk.get('тела', {}))} · в state {len(state)} ==")
 
+def readme_min_push(name, br):
+    """Тело без README-паспорта: баннер-лицо не видно на главной. Даём минимум —
+    только если README (в любом регистре) действительно нет."""
+    tree = api("GET", f"{A}/repos/{OWNER}/{name}/contents?ref={br}")
+    if not isinstance(tree, list):
+        return "корень не читался"
+    if any(e["name"].lower() == "readme.md" for e in tree):
+        return "README есть"
+    rmd = (f'<div align="center">\n\n<a href="https://github.com/rtynbirf/{name}">'
+           f'<img src="banner.png" width="100%" alt="{name} — живое лицо, данные GitHub API, '
+           f'канон ORNAMENTAL MYTHO-REALISM"></a>\n\n</div>\n\n# {name}\n\n'
+           f'**ЖИВОЕ ЛИЦО** — banner.png перекрашивается живым модулем автомата по данным '
+           f'GitHub API · {CANON} · REVE=РЕВО\n')
+    return push_tree(name, br, [{"path": "README.md", "mode": "100644", "type": "blob", "content": rmd}],
+                     f"ЖИВОЕ ЛИЦО: README-минимум телу без паспорта · {EDITION} · {CANON} · REVE=РЕВО")
+
+
 def job(item):
     name, info = item
     br = info["ветка"]
     st = state.get(name) or {}
     # КОНТУР ПРИНУЖДЕНИЯ: запечатанный sha лица vs реальный sha в репо.
-    # Лицо без записанного sha, перекрытое извне или отставшее по изданию — перекрашивается.
+    # Баннер ОТКРЫТ ИЗВНЕ, отстал по изданию или ВООБЩЕ ОТСУТСТВУЕТ (404 — дыра
+    # «не тронуто» у тел без файла) — перекрашивается.
     cur_sha = banner_sha_of(name, br)
-    need_by_sha = bool(cur_sha) and st.get("лицо_sha") != cur_sha
-    # ДЕЛЬТА (заход 5): отпечаток = только то, что лицо реально рисует (desc, topics).
-    # push/size/звёзды/форки на лице не нарисованы — их дрожь красила 79 лиц за
-    # одну волну пушей (ночь 2026-11-21: «0→79 перекрашено» туда-сюда).
-    live_fp = {"desc": info["desc"], "topics": ",".join(info["topics"][:4])}
+    need_by_sha = (not cur_sha) or (st.get("лицо_sha") != cur_sha)
+    if not preview_sha_of(name, br):
+        print(f"  ДЕФЕКТ 51: {name} без соц-превью (.github/social-preview.png) — кузнечный такт")
+    live_fp = {"коммиты": None, "звёзды": info["звёзды"], "форки": info["форки"],
+               "size": info["size"], "pushed": info["pushed"], "desc": info["desc"],
+               "topics": ",".join(info["topics"][:4])}
     fp_equal = st.get("fp") == json.dumps(live_fp, sort_keys=True)
     if (not need_by_sha) and fp_equal and st.get("канон") == CANON and st.get("издание") == EDITION \
             and st.get("лицо_sha"):
@@ -621,6 +657,10 @@ def job(item):
                "palette": SCHEMES[0]}
     cfg.setdefault("palette", SCHEMES[(cfg.get("num") or 1) % len(SCHEMES)])
     d, res, bsha = repaint(name, info, cfg, mod)
+    if bsha is not None and res.startswith("записано"):
+        rres = readme_min_push(name, br)
+        if rres not in ("записано ✓", "README есть", "без изменений"):
+            print(f"  README-минимум {name}: {rres}")
     return name, (json.dumps(live_fp, sort_keys=True), d, res, bsha), d, res
 
 if FORGE_ONLY:
@@ -629,7 +669,7 @@ else:
     with ThreadPoolExecutor(6) as ex:
         out = list(ex.map(job, sorted(fleet.items())))
 repainted, skipped, failed = [], [], []
-new_state = dict(state)
+new_state = {k: v for k, v in state.items() if k in fleet}  # мёртвые ключи (переименования) — прочь
 for name, fpd, d, res in out:
     if fpd is None:
         skipped.append(name)

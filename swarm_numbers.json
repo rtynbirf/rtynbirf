@@ -1,49 +1,29 @@
 {
   "schema": "swarm_numbers/1",
-  "generated_at": "2026-11-23T14:32:27Z",
+  "generated_at": "2026-11-30T15:20:26Z",
   "window": {
-    "from": "2025-11-24",
-    "to": "2026-11-23"
+    "from": "2025-12-01",
+    "to": "2026-11-30"
   },
   "graphql": {
     "five": {
-      "Commit": 8620,
-      "Issue": 327,
+      "Commit": 10453,
+      "Issue": 328,
       "PullReq": 72,
       "Review": 31,
-      "Repo": 81
+      "Repo": 88
     },
-    "sum_of_five": 9131,
-    "calendar_total": 9131,
+    "sum_of_five": 10972,
+    "calendar_total": 10972,
     "restricted": 0,
     "invariant_sum5_eq_calendar": true
   },
   "public_search": {
-    "Commit": 7072,
-    "Issue": 327,
+    "Commit": 8568,
+    "Issue": 328,
     "PullReq": 72,
-    "Repo": 80,
-    "window": "2025-11-24..2026-11-23"
+    "Repo": 87,
+    "window": "2025-12-01..2026-11-30"
   },
-  "svg_panel": {
-    "period": "2025-11-23 / 2026-11-23",
-    "age_days": 0,
-    "panel": {
-      "Commit": 8616,
-      "Issue": 327,
-      "PullReq": 72,
-      "Review": 31,
-      "Repo": 81
-    },
-    "panel_total": 9127,
-    "panel_sum_check": true,
-    "delta_vs_canon": {
-      "Commit": 4,
-      "Issue": 0,
-      "PullReq": 0,
-      "Review": 0,
-      "Repo": 0
-    },
-    "verdict": "свежий"
-  }
+  "svg_panel": null
 }
