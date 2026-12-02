@@ -40,22 +40,22 @@
   <text x="448" y="158" class="val">6 кластеров · 1 организм</text>
   <text x="448" y="173" class="sub">клетки · сверка · эмерджентность</text>
   <text x="330" y="198" class="lbl">РЕПО</text>
-  <text x="448" y="198" class="val">90 миров</text>
-  <text x="448" y="213" class="sub">90 публичных · 0 приватных</text>
+  <text x="448" y="198" class="val">91 мир</text>
+  <text x="448" y="213" class="sub">91 публичных · 0 приватных</text>
   <text x="330" y="238" class="lbl">КОММИТЫ</text>
-  <text x="448" y="238" class="val">17856</text>
+  <text x="448" y="238" class="val">18121</text>
   <text x="448" y="253" class="sub">с 2022 · методика SWARM-SYNC</text>
   <text x="330" y="278" class="lbl">ЯЗЫКИ</text>
-  <text x="448" y="278" class="val">HTML 35.4 · Python 29.5 · JS 23.0 МБ</text>
+  <text x="448" y="278" class="val">HTML 35.7 · Python 29.5 · JS 23.0 МБ</text>
   <text x="448" y="293" class="sub">по объёму кода</text>
   <text x="330" y="318" class="lbl">ЗВЁЗДЫ</text>
   <text x="448" y="318" class="val">3</text>
   <text x="448" y="333" class="sub">каждая — благодарность</text>
   <text x="330" y="358" class="lbl">UPTIME</text>
-  <text x="448" y="358" class="val">с 2022-12 · 1461 дней</text>
+  <text x="448" y="358" class="val">с 2022-12 · 1462 дней</text>
   <text x="448" y="373" class="sub">непрерывная сборка</text>
   <text x="330" y="398" class="lbl">СТАТУС</text>
   <text x="448" y="398" class="val">рой сверен</text>
   <text x="448" y="413" class="sub">офлайн живёт · заходи с потолка</text>
-  <text x="740" y="446" text-anchor="end" class="mono sub">выковано роем · 2026-12-02 11:40 UTC</text>
+  <text x="740" y="446" text-anchor="end" class="mono sub">выковано роем · 2026-12-02 19:18 UTC</text>
 </svg>
