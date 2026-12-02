@@ -23,7 +23,7 @@ jobs:
         run: python3 scripts/neofetch_card.py assets/neofetch.svg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SWARM_TOKEN: ${{ secrets.REVO_PAT || github.token }}
+          SWARM_TOKEN: ${{ secrets.SWARM_TOKEN || github.token }}
       - name: Коммит карты (только при изменениях)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
