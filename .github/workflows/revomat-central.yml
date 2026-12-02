@@ -12,7 +12,7 @@ jobs:
   central:
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.REVO_PAT || github.token }}
+      GH_TOKEN: ${{ secrets.SWARM_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: ПРОЛЁТ ФЛОТА → СВЕРКА/КУЗНЯ
