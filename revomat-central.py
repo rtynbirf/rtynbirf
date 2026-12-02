@@ -64,7 +64,7 @@ def load_fleet():
     if not inv.get("live"):
         live, arch, page = [], [], 1
         while page <= 10:
-            rows = api("GET", f"{A}/users/rtynbirf/repos?per_page=100&page={page}") or []
+            rows = api("GET", f"{A}/user/repos?per_page=100&page={page}") or []
             if not isinstance(rows, list):
                 break
             for r in rows:
@@ -204,7 +204,10 @@ print("состояния флота:", counts, "· вылечено:", healed)
 # запись в профиль: state-файл + README-блок + движок центрального автомата + workflow
 fleet_json = json.dumps(doc, ensure_ascii=False, indent=1)
 d = api("GET", f"{A}/repos/{PROFILE}/readme")
-md = base64.b64decode(d["content"]).decode()
+if "content" not in d:
+        print("README GET не отдал content:", {k: d.get(k) for k in ("message", "status") if k in d})
+        raise SystemExit(1)
+    md = base64.b64decode(d["content"]).decode()
 lenta = " · ".join(f"{k}:{v}" for k, v in counts.items())
 block = (
     "<!--ФОРЖ:АВТОМАТ:НАЧАЛО-->\n"
