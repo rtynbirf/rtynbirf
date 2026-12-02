@@ -16,25 +16,11 @@
 | 184 | 17 | 871 | 2026-12-02 | 1 |
 <!--ФОРЖ:ПАСПОРТ:КОНЕЦ-->
 
-# rtynbirf
-
-<div align="center">
-
-<a href="https://github.com/rtynbirf/rtynbirf"><img src="banner.png" width="100%" alt="rtynbirf — штандарт мастерской в каноне ORNAMENTAL MYTHO-REALISM"></a>
-
-</div>
 
 
 
 
 
-# rtynbirf
-
-<div align="center">
-
-<a href="https://github.com/rtynbirf/rtynbirf"><img src="banner.png" width="100%" alt="rtynbirf — штандарт мастерской в каноне ORNAMENTAL MYTHO-REALISM"></a>
-
-</div>
 
 
 
@@ -56,11 +42,19 @@ English: *An interconnected lab for autonomous systems, generative media, and of
 
 [Открыть витрину](https://rtynbirf.github.io/) · [Все репозитории](https://github.com/rtynbirf?tab=repositories) · [Документация профиля](docs/profile-frontpage/00_INDEX.md)
 
+<!--АТЛАС:ВХОД:НАЧАЛО-->
+<div align="center">
+  <a href="https://rtynbirf.github.io/phoenix-engine/"><img src="assets/atlas-engine-entry.svg" width="100%" alt="PHOENIX ENGINE — живой атлас Полимат-Универсума: четыре способа исследования — полёт, сеть, время, свидетельства" /></a>
+  <p><sub><b>Живой атлас уже работает:</b> 91 тело · связи с цитатами-доказательствами · снимок с provenance · <a href="https://rtynbirf.github.io/phoenix-engine/">открыть</a> · <a href="https://github.com/rtynbirf/phoenix-engine">тело движка</a></sub></p>
+</div>
+<!--АТЛАС:ВХОД:КОНЕЦ-->
+
 ## С чего начать
 
 | Если вы хотите… | Начните здесь |
 |---|---|
 | Понять архитектуру автономной среды | [Polymath OS](https://github.com/rtynbirf/polymath-os) |
+| Увидеть дом целиком: карту, связи, время, свидетельства | [PHOENIX ENGINE · живой атлас](https://rtynbirf.github.io/phoenix-engine/) |
 | Открыть офлайн-медиа-среду | [СИНГУЛЯР](https://github.com/rtynbirf/singulyar) · [витрина](https://rtynbirf.github.io/singulyar/) |
 | Изучить взаимодействие автономных компонентов | [cell-swarm](https://github.com/rtynbirf/cell-swarm) · [runtime-protocol](https://github.com/rtynbirf/runtime-protocol) |
 | Работать с атласами практик и отношений | [global-practice-atlas](https://github.com/rtynbirf/global-practice-atlas) · [relomat](https://github.com/rtynbirf/relomat) |
