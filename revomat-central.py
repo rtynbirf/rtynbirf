@@ -12,7 +12,7 @@ import base64, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
-sys.path.insert(0, "/home/z/my-project/scripts")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 CANON = "ORNAMENTAL MYTHO-REALISM"
 TOK = os.environ.get("GH_TOKEN", "")
@@ -59,8 +59,8 @@ def load_fleet():
             return json.load(open(p))
         except Exception:
             return None
-    inv = load_json("/home/z/my-project/scripts/r19_inventory.json") or {}
-    man_l = load_json("/home/z/my-project/scripts/r15_manifest.json") or []
+    inv = load_json("./r19_inventory.json") or {}
+    man_l = load_json("./r15_manifest.json") or []
     if not inv.get("live"):
         live, arch, page = [], [], 1
         while page <= 10:
@@ -198,7 +198,7 @@ doc = {"автомат": "РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ", "ка
        "флот": len(NAMES), "состояния": counts, "вылечено": healed,
        "тела": reports, "переход_цикла": f"ПЕПЕЛ→ПРОБУЖДЕНИЕ→СВЕРКА→(лечение {healed})→ЗДРАВИЕ",
        "обновлено": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-json.dump(doc, open("/home/z/my-project/scripts/r19_fleet_state.json", "w"), ensure_ascii=False, indent=1)
+json.dump(doc, open("automaton-state.json", "w"), ensure_ascii=False, indent=1)
 print("состояния флота:", counts, "· вылечено:", healed)
 
 # запись в профиль: state-файл + README-блок + движок центрального автомата + workflow
