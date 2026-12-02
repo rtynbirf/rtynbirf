@@ -2,7 +2,7 @@ name: КАНОН ЦИФР · сверка пяти
 
 on:
   schedule:
-    - cron: "10 4 * * *"   # после 3d-contrib (03:40) и swarm-sync (03:17); крон может душиться — заводит ЗАВОДНОЙ КЛЮЧ
+    - cron: "29 6 * * *"   # после 3d-contrib (03:40) и swarm-sync (03:17); крон может душиться — заводит ЗАВОДНОЙ КЛЮЧ
   workflow_dispatch: {}
 concurrency:
   group: numbers-canon

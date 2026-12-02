@@ -2,7 +2,7 @@ name: SWARM-SYNC (сверка со средой)
 
 on:
   schedule:
-    - cron: '17 3 * * *'   # ежедневно; минута 17 — смещение от пика нагрузки (best practice)
+    - cron: '43 5 * * *'   # ежедневно; минута 17 — смещение от пика нагрузки (best practice)
   workflow_dispatch: {}      # ручной запуск всегда доступен
 
 concurrency:

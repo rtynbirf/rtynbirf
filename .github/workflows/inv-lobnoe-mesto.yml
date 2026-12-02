@@ -1,7 +1,7 @@
 name: INV-ЛОБНОЕ-МЕСТО (лицо блока автомата)
 on:
   schedule:
-    - cron: '47 3 * * *'   # после SWARM-SYNC (03:17) — лицо перечитывает живой инвентарь
+    - cron: '45 5 * * *'   # после SWARM-SYNC (03:17) — лицо перечитывает живой инвентарь
   workflow_dispatch: {}
 concurrency:
   group: inv-lobnoe-${{ github.repository }}

@@ -2,7 +2,7 @@ name: ТЕРМИНАЛ РОЯ (neofetch-карта)
 
 on:
   schedule:
-    - cron: "50 4 * * *"
+    - cron: "32 6 * * *"
   workflow_dispatch: {}
 concurrency:
   group: neofetch-card
