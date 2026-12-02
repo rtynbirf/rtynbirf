@@ -304,9 +304,9 @@ def build_svg(facts):
 def patch_readme(md, facts):
     block = (
         "<!--ФОРЖ:ПАСПОРТ:НАЧАЛО-->\n"
-        '<div align="center">\n'
-        f'  <img src="revo-page.svg" width="100%" alt="РЕВО-паспорт страницы {CFG["name"]} в каноне ORNAMENTAL MYTHO-REALISM: орнаментальная решётка, медальон-миф, строение файлов, лексикон — по фактическому контенту" />\n'
-        "</div>\n\n"
+        '<p align="center">\n'
+        f'  <a href="revo-page.svg"><img src="assets/face-stats.svg" width="100%" alt="ПАСПОРТ СТРАНИЦЫ · дом меряет себя сам: файлы, папки, коммиты, обновлено, релизы · полный орнаментальный паспорт revo-page.svg по ссылке" /></a>\n'
+        "</p>\n\n"
         "| ФАЙЛОВ | ПАПОК | КОММИТОВ | ОБНОВЛЕНО | РЕЛИЗОВ |\n"
         "|---:|---:|---:|---|---:|\n"
         f'| {facts.get("n_files")} | {facts.get("n_dirs")} | {facts.get("n_commits")} | {facts.get("last_date")} | {facts.get("releases")} |\n'
