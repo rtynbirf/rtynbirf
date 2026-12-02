@@ -14,7 +14,7 @@
 
 <!--АТЛАС:ВХОД:НАЧАЛО-->
 <p align="center">
-<a href="https://rtynbirf.github.io/phoenix-engine/"><img src="assets/face-atlas.svg" width="49.3%" alt="01 ЖИВОЙ АТЛАС PHOENIX ENGINE: полёт, сеть, время, свидетельства — открыть атлас" /></a><a href="https://rtynbirf.github.io/noosetka/"><img src="assets/face-pult.svg?v=2" width="49.3%" alt="02 ПУЛЬТ МИРОВ НООСЕТКА: GHOST, WIRE, LIVE, READY — вымеряется каждые 6 часов" /></a>
+<a href="https://rtynbirf.github.io/phoenix-engine/"><img src="assets/face-atlas.svg" width="49.3%" alt="01 ЖИВОЙ АТЛАС PHOENIX ENGINE: полёт, сеть, время, свидетельства — открыть атлас" /></a><a href="https://rtynbirf.github.io/noosetka/"><img src="assets/face-pult.svg?v=3" width="49.3%" alt="02 ПУЛЬТ МИРОВ НООСЕТКА: GHOST, WIRE, LIVE, READY — вымеряется каждые 6 часов" /></a>
 </p>
 <!--АТЛАС:ВХОД:КОНЕЦ-->
 
