@@ -14,7 +14,7 @@
 
 <!--АТЛАС:ВХОД:НАЧАЛО-->
 <p align="center">
-<a href="https://rtynbirf.github.io/phoenix-engine/"><img src="assets/face-atlas.svg" width="49.3%" alt="01 ЖИВОЙ АТЛАС PHOENIX ENGINE: полёт, сеть, время, свидетельства — открыть атлас" /></a><a href="https://rtynbirf.github.io/noosetka/"><img src="assets/face-pult.svg" width="49.3%" alt="02 ПУЛЬТ МИРОВ НООСЕТКА: GHOST, WIRE, LIVE, READY — вымеряется каждые 6 часов" /></a>
+<a href="https://rtynbirf.github.io/phoenix-engine/"><img src="assets/face-atlas.svg" width="49.3%" alt="01 ЖИВОЙ АТЛАС PHOENIX ENGINE: полёт, сеть, время, свидетельства — открыть атлас" /></a><a href="https://rtynbirf.github.io/noosetka/"><img src="assets/face-pult.svg?v=2" width="49.3%" alt="02 ПУЛЬТ МИРОВ НООСЕТКА: GHOST, WIRE, LIVE, READY — вымеряется каждые 6 часов" /></a>
 </p>
 <!--АТЛАС:ВХОД:КОНЕЦ-->
 
@@ -42,12 +42,12 @@
 
 <!--ФОРЖ:ПАСПОРТ:НАЧАЛО-->
 <p align="center">
-  <a href="revo-page.svg"><img src="assets/face-stats.svg" width="100%" alt="ПАСПОРТ СТРАНИЦЫ · дом меряет себя сам: файлы, папки, коммиты, обновлено, релизы · полный орнаментальный паспорт revo-page.svg по ссылке" /></a>
+<a href="revo-page.svg"><img src="assets/face-stats.svg" width="100%" alt="ПАСПОРТ СТРАНИЦЫ · дом меряет себя сам: файлы, папки, коммиты, обновлено, релизы · полный орнаментальный паспорт revo-page.svg по ссылке" /></a>
 </p>
 
 | ФАЙЛОВ | ПАПОК | КОММИТОВ | ОБНОВЛЕНО | РЕЛИЗОВ |
 |---:|---:|---:|---|---:|
-| 194 | 17 | 885 | 2026-12-02 | 1 |
+| 185 | 17 | 877 | 2026-12-02 | 1 |
 <!--ФОРЖ:ПАСПОРТ:КОНЕЦ-->
 
 <!--ФОРЖ:АККАУНТ:НАЧАЛО-->
