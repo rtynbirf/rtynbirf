@@ -205,9 +205,9 @@ print("состояния флота:", counts, "· вылечено:", healed)
 fleet_json = json.dumps(doc, ensure_ascii=False, indent=1)
 d = api("GET", f"{A}/repos/{PROFILE}/readme")
 if "content" not in d:
-        print("README GET не отдал content:", {k: d.get(k) for k in ("message", "status") if k in d})
-        raise SystemExit(1)
-    md = base64.b64decode(d["content"]).decode()
+    print("README GET не отдал content:", {k: d.get(k) for k in ("message", "status") if k in d})
+    raise SystemExit(1)
+md = base64.b64decode(d["content"]).decode()
 lenta = " · ".join(f"{k}:{v}" for k, v in counts.items())
 block = (
     "<!--ФОРЖ:АВТОМАТ:НАЧАЛО-->\n"
