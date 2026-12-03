@@ -55,13 +55,13 @@
 <!--ФОРЖ:ПАСПОРТ:КОНЕЦ-->
 
 <!--ФОРЖ:АККАУНТ:НАЧАЛО-->
-<p align="center">
-<a href="https://github.com/rtynbirf/karta"><img src="assets/face-swarm.svg" width="49.3%" alt="03 РОЙ: 91 тело, 82 здоровье, 7 дрейф — карта роя" /></a><a href="https://github.com/rtynbirf/factum"><img src="assets/face-factum.svg" width="49.3%" alt="04 СВИДЕТЕЛЬСТВА: claim, улика, вердикт — подделка ловится CI" /></a>
-</p>
+<div align="center">
+  <img src="revo-account.svg" width="100%" alt="РЕВО-паспорт аккаунта: мастераские, живые/архив, автопилот на каждой странице" />
+</div>
 
-<p align="center">
-<a href="https://rtynbirf.github.io/singulyar/"><img src="assets/face-media.svg" width="100%" alt="05 МЕДИА: СИНГУЛЯР — офлайн-вселенная караоке RUVSON, P2P-стриминг без чужих серверов" /></a>
-</p>
+| РЕПО | ЖИВЫХ | МАСТЕРСКИХ | ОБНОВЛЕНО |
+|---:|---:|---:|---|
+| 91 | 90 | 73 | 2026-12-03 |
 <!--ФОРЖ:АККАУНТ:КОНЕЦ-->
 
 ## Принципы
