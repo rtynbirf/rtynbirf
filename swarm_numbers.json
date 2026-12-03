@@ -1,29 +1,29 @@
 {
   "schema": "swarm_numbers/1",
-  "generated_at": "2026-12-01T22:33:55Z",
+  "generated_at": "2026-12-03T07:18:48Z",
   "window": {
-    "from": "2025-12-02",
-    "to": "2026-12-01"
+    "from": "2025-12-04",
+    "to": "2026-12-03"
   },
   "graphql": {
     "five": {
-      "Commit": 10803,
+      "Commit": 11309,
       "Issue": 347,
       "PullReq": 73,
       "Review": 233,
-      "Repo": 90
+      "Repo": 91
     },
-    "sum_of_five": 11546,
-    "calendar_total": 11546,
+    "sum_of_five": 12053,
+    "calendar_total": 12053,
     "restricted": 0,
     "invariant_sum5_eq_calendar": true
   },
   "public_search": {
-    "Commit": 8924,
+    "Commit": 9442,
     "Issue": 347,
     "PullReq": 73,
-    "Repo": 89,
-    "window": "2025-12-02..2026-12-01"
+    "Repo": 90,
+    "window": "2025-12-04..2026-12-03"
   },
   "svg_panel": null
 }
