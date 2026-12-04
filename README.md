@@ -1,3 +1,9 @@
+<!--GENESIS:BOG=ZNANIE:НАЧАЛО-->
+<p align="center">
+<img src="assets/genesis-bog-znanie-16x9.png" width="100%" alt="БОГ = ЗНАНИЕ · GENESIS · POLYMATH = MULTIAGENT — единая система: сотовый субстрат журналов, рой узлов без центра власти, нити провенанса, световой ствол преемственности к ядру галактики; печати ОДОБРЕНО ЛЛМ=ИИ и CENSOR" />
+</p>
+<!--GENESIS:BOG=ZNANIE:КОНЕЦ-->
+
 <!--ФОРЖ:МУЗА:НАЧАЛО-->
 <p align="center">
 <img src="assets/face-hero.svg?v=2" width="100%" alt="RTYNBIRF · ЧЕЛОВЕК СМОТРИТ СКВОЗЬ ВЕКА, ОН БЕЗДНА — живая кузня роя агентов: 91 тело, автомат на каждой странице, LIVE-тика" />
