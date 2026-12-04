@@ -235,7 +235,7 @@ CENTRAL_YML = """name: РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ
 # Лекарство требует PAT с write на свои репы в секретах REVO_PAT; без него — только СВЕРКА.
 on:
   schedule:
-    - cron: "9 4 * * *"
+    - cron: "40 5 * * *" * * *"
   workflow_dispatch:
 permissions:
   contents: write
