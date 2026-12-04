@@ -77,7 +77,10 @@
 Проверка через исполнение, а не обещание. [assembly-protocol](https://github.com/rtynbirf/assembly-protocol) — двое независимых собирают одно и то же. [lean-canon](https://github.com/rtynbirf/lean-canon) и [POLYMATH-ATLAS-GESTALT-CANON](https://github.com/rtynbirf/POLYMATH-ATLAS-GESTALT-CANON) — формальный закон на Lean 4. [inv-automat](https://github.com/rtynbirf/inv-automat) сверяет claims с живым GitHub API: ни одной цифры без источника.
 
 <!--INV:АВТОМАТ:НАЧАЛО-->
-**ЛОБНОЕ МЕСТО** — живой баннер инварианта: клетки-свидетели (singulyar · cell-swarm · polymath-tools-atlas) сверяются каждую ночь; опись и сплайс — автоматом (`inv-lobnoe-mesto`).
+<div align="center">
+  <a href="https://github.com/rtynbirf/inv-automat"><img src="assets/inv-forehead.svg" width="100%" alt="INV-AUTOMAT — конечный автомат инвентаризации: живой замер роя (Ornamental Mytho-Realism): прогон FSM, клеток, коммитов, claims PASS/FAIL, FSM-цепь IDLE→DONE, свидетели; числа — только живой инвентарь" /></a>
+  <p><sub>🧬 КОНЕЧНЫЙ АВТОМАТ: <a href="https://github.com/rtynbirf/inv-automat">rtynbirf/inv-automat</a> — таблица переходов <code>IDLE→BOOT→INVENTORY→CLAIMS→VERIFY→LEDGER→REPORT→PUBLISH→DONE</code> · 📄 живой отчёт: <a href="https://rtynbirf.github.io/inv-automat/">Pages</a> · 📜 <a href="https://github.com/rtynbirf/inv-automat/blob/main/automat/ledger/runs.jsonl">ledger переходов</a> (append-only) · свидетель в каждой живой клетке — SVG перерисовывается автоматом из живого инвентаря, ни одной цифры из README</sub></p>
+</div>
 <!--INV:АВТОМАТ:КОНЕЦ-->
 
 ## Живой слой дома · свидетельства, не декларации
