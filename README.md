@@ -13,6 +13,15 @@
 
 # rtynbirf · POLYMATH-UNIVERSUM
 
+> **P0 — одна общая цель всего организма и всех агентов: создать работающее Семантическое ядро текста.**
+>
+> **СЕМАНТИЧЕСКОЕ ЯДРО = СМЫСЛ = ДИСЦИПЛИНА МЫШЛЕНИЯ = КУЛЬТУРА = ЧЕЛОВЕК.**
+>
+> 91 репозиторий — специализированные органы одного организма, соединённые ради этой цели. D/Discipline — человеческая операционная основа; USE — исполнение и интеграция; RUVSON — тексты и смысловые материалы; processors/evaluators — преобразование и независимые проверки; Nemoy — генеалогия; **Singulyar — живая среда, где человек взаимодействует со смыслом и делает выбор**. Карта, SSOT и CI поддерживают работу, но не заменяют главную цель.
+>
+> Канон: [AGENTS.md](AGENTS.md) · [Semantic Core Mission](https://github.com/rtynbirf/polymath-multiagent/blob/main/projects/USE/SEMANTIC_CORE_MISSION.md) · [Singulyar PWA](https://rtynbirf.github.io/singulyar/)
+
+
 <p align="center"><img src="https://komarev.com/ghpvc/?username=rtynbirf&label=ГОСТИ&color=0B0C0E&style=for-the-badge" alt="счёт гостей профиля" /></p>
 
 <!-- HEALTH:BEGIN автогенерация · swarm_health.json · scripts/health_badges.py -->
