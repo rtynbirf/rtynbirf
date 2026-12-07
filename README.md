@@ -1,3 +1,10 @@
+<!--INV:АВТОМАТ:НАЧАЛО-->
+<div align="center">
+  <a href="https://github.com/rtynbirf/inv-automat"><img src="assets/inv-forehead.svg" width="100%" alt="INV-AUTOMAT — конечный автомат инвентаризации: живой замер роя (Ornamental Mytho-Realism): прогон FSM, клеток, коммитов, claims PASS/FAIL, FSM-цепь IDLE→DONE, свидетели; числа — только живой инвентарь" /></a>
+  <p><sub>🧬 КОНЕЧНЫЙ АВТОМАТ: <a href="https://github.com/rtynbirf/inv-automat">rtynbirf/inv-automat</a> — таблица переходов <code>IDLE→BOOT→INVENTORY→CLAIMS→VERIFY→LEDGER→REPORT→PUBLISH→DONE</code> · 📄 живой отчёт: <a href="https://rtynbirf.github.io/inv-automat/">Pages</a> · 📜 <a href="https://github.com/rtynbirf/inv-automat/blob/main/automat/ledger/runs.jsonl">ledger переходов</a> (append-only) · свидетель в каждой живой клетке — SVG перерисовывается автоматом из живого инвентаря, ни одной цифры из README</sub></p>
+</div>
+<!--INV:АВТОМАТ:КОНЕЦ-->
+
 <!--ФОРЖ:ЛИЦО:НАЧАЛО-->
 <div align="center">
 
