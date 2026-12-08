@@ -8,7 +8,7 @@ name: swarm-health (бейджи здоровья роя + retention output)
 
 on:
   schedule:
-    - cron: "45 5 * * *" * * 1'   # еженедельно, ПН 04:41 UTC — свежесть ≤ 7 дн ≤ 8 дн (приёмка)
+    - cron: "45 5 * * 1"   # еженедельно, ПН 04:41 UTC — свежесть ≤ 7 дн ≤ 8 дн (приёмка)
   workflow_dispatch: {}
 
 concurrency:
