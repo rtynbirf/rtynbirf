@@ -24,6 +24,10 @@
 
 ![ГОСТИ](https://komarev.com/ghpvc/?username=rtynbirf&label=ГОСТИ&color=0B0C0E&style=for-the-badge)
 
+<!-- HEALTH:BEGIN автогенерация · swarm_health.json · scripts/health_badges.py -->
+[![РАНЫ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.wounds.count&label=%D0%A0%D0%90%D0%9D%D0%AB&color=red&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json) [![PR](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.open_prs.count&label=PR&color=orange&style=flat-square&cacheSeconds=3600)](https://github.com/pulls?q=is%3Apr+is%3Aopen+user%3Artynbirf) [![ТЯЖЕЛОВЕСЫ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.heavyweights.count&label=%D0%A2%D0%AF%D0%96%D0%95%D0%9B%D0%9E%D0%92%D0%95%D0%A1%D0%AB&color=orange&suffix=%D1%80%D0%B5%D0%BF%D0%BE&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json) [![ОПИСЬ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.generated_date&label=%D0%9E%D0%9F%D0%98%D0%A1%D0%AC&color=2E2540&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json)
+<!-- HEALTH:END -->
+
 ### ЧЕЛОВЕК ЭТО НЕ ИНДИВИД
 
 *выводи только своё эмерджентное*
