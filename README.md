@@ -1,3 +1,19 @@
+<!-- НАСЛЕДОВАНИЕ:НАЧАЛО -->
+<div align="center">
+  <a href="docs/НАСЛЕДОВАНИЕ.md"><img src="assets/heritage-membrane.svg" width="100%" alt="Наследование: две стены страниц реестра удерживают золотую нить различия; хранитель-мембрана не стирает запись, из закрытого рождается вопрос, независимый checkout восстанавливает свидетельство; цепь GENESIS → Lex Naturae → Nemoy → VERIFY → RECOVER." /></a>
+  <h2>ЛОБНОЕ МЕСТО · НАСЛЕДОВАНИЕ</h2>
+  <p><strong>Ум — не объём знания, а управление разницей:</strong> удерживать не-выровненное; закрывать выровненное с записью остатка; порождать следующий вопрос. Каждое действие оспоримо — иначе это поток, а не мысль.</p>
+  <p><strong>Держатель реестра — мембрана, а не склад памяти.</strong> Он не требует верить воспоминанию: он сохраняет происхождение, проверку и возможность независимого восстановления.</p>
+  <p>
+    <a href="docs/НАСЛЕДОВАНИЕ.md"><strong>КАНОН НАСЛЕДОВАНИЯ</strong></a> ·
+    <a href="https://github.com/rtynbirf/nemoy-svidetel/blob/main/WITNESS_LEDGER.jsonl">Nemoy · канонический реестр</a> ·
+    <a href="https://github.com/rtynbirf/nemoy-svidetel/blob/main/evidence/genesis-lex-nemoy/vertical-slice-001.json">Finding №18 · свидетельство</a> ·
+    <a href="https://github.com/rtynbirf/nemoy-svidetel/actions/runs/49092420631">независимое восстановление</a>
+  </p>
+  <p><sub>GENESIS → Lex Naturae (UNKNOWN) → Nemoy → independent verification → recovery · PASS относится к целостности и структуре свидетельства, не к семантической истинности.</sub></p>
+</div>
+<!-- НАСЛЕДОВАНИЕ:КОНЕЦ -->
+
 <!--INV:АВТОМАТ:НАЧАЛО-->
 <div align="center">
   <a href="https://github.com/rtynbirf/inv-automat"><img src="assets/inv-forehead.svg" width="100%" alt="INV-AUTOMAT — конечный автомат инвентаризации: живой замер роя (Ornamental Mytho-Realism): прогон FSM, клеток, коммитов, claims PASS/FAIL, FSM-цепь IDLE→DONE, свидетели; числа — только живой инвентарь" /></a>
