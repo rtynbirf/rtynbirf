@@ -1,0 +1,30 @@
+name: ПОРЯДОК-АВТОМАТ
+# Ежедневный обход флота и самолечение: превью, README, ветка main (закон singulyar),
+# битые относительные ссылки, лицо дома (ФОРЖ:ЛИЦО старше ПАСПОРТА).
+# Данные ≡ реальность; неустранимое — issue order:alarm, излечено — закрыт с комментом.
+# Расписание смещено от ревомат-центрального (05:40) и swarm-sync (05:43).
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+concurrency:
+  group: poryadok-avtomat
+  cancel-in-progress: false
+permissions:
+  contents: read
+  issues: write
+jobs:
+  poryadok:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (пин дома)
+      - name: питон
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: подушка для канон-фолбэка
+        run: pip install --quiet pillow
+      - name: обход флота и самолечение
+        env:
+          ORDER_TOKEN: ${{ secrets.REVO_PAT }}
+        run: python3 order_avtomat.py
