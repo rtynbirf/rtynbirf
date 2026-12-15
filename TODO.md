@@ -82,3 +82,12 @@
 - ✅ Правило 29 исполнено в день издания: LICENSE 0→1 в mirror-vault `bfd89c79b4`, disciplina-myshleniya `39c870bb2c`, inv-automat `6e33574a50`. Тел без LICENSE: 0/89.
 - ⬜ Остаток волны 2: SECURITY.md ×16 (список в `ДОРОЖНАЯ-КАРТА.md`).
 - ⬜ Остаток волны 3: CHANGELOG ×73+, CODEOWNERS ×21, Dependabot ×19 (числа дозамерить при входе).
+
+## 8. Дозамер-2 · 2026-12-16 · волны 1–4 исполнены (автомат хозяина + рой)
+
+- ✅ Гигиена контента закрыта: замер 91 тела — SECURITY.md 0 недоделов · CHANGELOG 0 · CODEOWNERS 0 · Dependabot 0 · LICENSE 0 · CI 0. Волны 2–3 исполнены роем 01–15.12; аттрибуция по образцам: dogovor/SECURITY.md ← Полимат-Универсум 2026-12-02 (7830eba7db); domovoy/SECURITY.md ← Полимат-Универсум 2026-11-15 (7fa632b27b); singulyar/CHANGELOG.md ← EHC Wave Agent 2026-12-12 (a30fdce7b3); kb/.github/dependabot.yml ← Полимат-Универсум 2026-12-02 (933d43bd4c).
+- ✅ Волна 4 · hardening: tag-ruleset `v*` на 14 ядер (запрет deletion/update, bypass — хозяин); hardening-baseline на meta и meta-layer-kit (копия дома: deletion + non_fast_forward на ~DEFAULT_BRANCH); markitdown — опись форка в описании (Actions включены — измерено); homepage проставлен 8 телам с Pages.
+- ✅ Канонизация новорождённых-2: svobodny-dom (релиз 483641355), phoenix-engine (483641297) → канон **91/91 тел с тегом и релизом**.
+- ✅ Истина движка восстановлена в universal-agent после реанимации тела: measure_releases влит коммитом `0c47c4e0fb` (P0 движка закрыт; последнее тело без истины).
+- ⬜ Кроны: платформа душит schedule — шрам Н-14 (12.15 окно 05:00–07:30 UTC: 0 schedule-запусков; workflows 32/32 active; компенсации живы: пульс-правды 15:49 success, ЗАВОДНОЙ КЛЮЧ, Доктор гейтов). Следующий ночной замер покажет.
+- ⬜ markitdown: физическая судьба форка (detach/удаление) — API не даёт; решение хозяина.
