@@ -277,3 +277,7 @@ RULE-REESTR (шапке-редакция правила 23, свёрнута С�
 
 Каноническая норма: [rtynbirf/.github/REPOSITORY_LAW.md](https://github.com/rtynbirf/.github/blob/main/REPOSITORY_LAW.md). Исполнитель обязан самостоятельно обнаруживать и устранять замечания, доводить работу до проверенного рабочего результата и штатной публикации, когда она входит в полномочия. PR, коммит, план или зелёный unit-test сами по себе не означают завершения. Нельзя перекладывать аудит, тестирование и приёмку на заказчика. Не объявлять готовность без доказательств; не обходить защитные механизмы. Локальные инструкции не могут ослаблять этот закон.
 <!-- PRODUCT-COMPLETION-LAW:END -->
+
+## Account-wide agent execution protocol
+
+The shared execution algorithm is maintained canonically in [`rtynbirf/.github/AGENT_EXECUTION_PROTOCOL.md`](https://github.com/rtynbirf/.github/blob/main/AGENT_EXECUTION_PROTOCOL.md). This protocol supplements—not replaces—the account mandate, repository law, existing append-only records, and domain-specific rules in this file. Apply its task contract, evidence-based execution loop, multi-agent coordination, SSOT/provenance, safe change control, REAP, and reproducible handoff. Preserve all existing local rules; surface conflicts instead of silently weakening either instruction.
