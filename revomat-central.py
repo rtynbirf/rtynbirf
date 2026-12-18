@@ -126,6 +126,32 @@ def check_repo(name):
             "архив": archived}
 
 
+def canonize_newborn(name):
+    """Авто-канонизация новорождённых (класс Н-15): тело без релиза получает тег v0.1.0
+    на HEAD и GitHub-release. Не чинит музей: архивные и недоступные — пропуск."""
+    if not TOK:
+        return "нет токена — канонизация не применена"
+    if count_releases(name) > 0:
+        return "канон есть"
+    g = api("GET", f"{A}/repos/rtynbirf/{name}")
+    if "default_branch" not in g or g.get("archived"):
+        return "пропуск (музей/недоступно)"
+    br = g["default_branch"]
+    ref = api("GET", f"{A}/repos/rtynbirf/{name}/git/ref/heads/{br}")
+    head = (ref.get("object") or {}).get("sha")
+    if not head:
+        return "HEAD не получен"
+    tag = api("POST", f"{A}/repos/rtynbirf/{name}/git/refs",
+              {"ref": "refs/tags/v0.1.0", "sha": head})
+    if "ref" not in tag and "already exists" not in str(tag):
+        return f"тег не создан: {str(tag)[:100]}"
+    rel = api("POST", f"{A}/repos/rtynbirf/{name}/releases",
+              {"tag_name": "v0.1.0", "name": "v0.1.0 — newborn canon",
+               "body": f"Авто-канонизация новорождённого (класс Н-15). Тело: {name}.",
+               "draft": False, "prerelease": False})
+    return "канонизировано ✓" if "id" in rel else f"релиз не создан: {str(rel)[:100]}"
+
+
 def heal_repo(name, defect_report):
     """КУЗНЯ: одно предопределённое лекарство — перековка паспорта движком канона.
     Только живые репы и только дефекты G1/G4 (контент паспорта)."""
@@ -190,16 +216,24 @@ for r in reports:
         res = heal_repo(r["репа"], r)
         r["кузня"] = res
         print(f"  ДРЕЙФ {r['репа']} → {res} · {r['дефекты']}")
+canonized = 0
+for r in reports:
+    if r["состояние"] in ("ЗДРАВИЕ", "ДРЕЙФ") and not r.get("архив"):
+        res = canonize_newborn(r["репа"])
+        if res == "канонизировано ✓":
+            canonized += 1
+            r["канон"] = res
+            print(f"  NEWBORN {r['репа']} → {res}")
 counts = {}
 for r in reports:
     counts[r["состояние"]] = counts.get(r["состояние"], 0) + 1
 healed = sum(1 for r in reports if r.get("кузня") == "вылечено ✓")
 doc = {"автомат": "РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ", "канон": CANON, "издание": "ИЗДАНИЕ r19",
-       "флот": len(NAMES), "состояния": counts, "вылечено": healed,
+       "флот": len(NAMES), "состояния": counts, "вылечено": healed, "канонизировано": canonized,
        "тела": reports, "переход_цикла": f"ПЕПЕЛ→ПРОБУЖДЕНИЕ→СВЕРКА→(лечение {healed})→ЗДРАВИЕ",
        "обновлено": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 json.dump(doc, open("automaton-state.json", "w"), ensure_ascii=False, indent=1)
-print("состояния флота:", counts, "· вылечено:", healed)
+print("состояния флота:", counts, "· вылечено:", healed, "· канонизировано:", canonized)
 
 # запись в профиль: state-файл + README-блок + движок центрального автомата + workflow
 fleet_json = json.dumps(doc, ensure_ascii=False, indent=1)
@@ -213,7 +247,7 @@ block = (
     "<!--ФОРЖ:АВТОМАТ:НАЧАЛО-->\n"
     "<div align=\"center\">\n\n"
     f"**РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ** · конечный автомат над флотом · {CANON} · ИЗДАНИЕ r19\n\n"
-    f"> ФЛОТ {len(NAMES)} → {lenta} · вылечено {healed} · цикл: {doc['переход_цикла']}\n"
+    f"> ФЛОТ {len(NAMES)} → {lenta} · вылечено {healed} · канонизировано {canonized} · цикл: {doc['переход_цикла']}\n"
     f"> Доказательство работы: `automaton-state.json` (флот) и `automaton-state.json` в каждом живом теле — "
     f"лента переходов коммитится каждым циклом. Обход ежедневный (`revomat-central.yml`), "
     f"локальные автоматы — суточно в каждом теле (`revomat.yml`).\n\n"
@@ -256,7 +290,7 @@ cm = api("GET", f"{A}/repos/{PROFILE}/git/commits/{head}")
 tr = api("POST", f"{A}/repos/{PROFILE}/git/trees", {"base_tree": cm["tree"]["sha"], "tree": items})
 if "sha" in tr and tr["sha"] != cm["tree"]["sha"]:
     nc = api("POST", f"{A}/repos/{PROFILE}/git/commits",
-             {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: флот {len(NAMES)} — {lenta}; вылечено {healed} · ИЗДАНИЕ r19 · {CANON}",
+             {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: флот {len(NAMES)} — {lenta}; вылечено {healed} · канонизировано {canonized} · ИЗДАНИЕ r19 · {CANON}",
               "tree": tr["sha"], "parents": [head]})
     pr = api("PATCH", f"{A}/repos/{PROFILE}/git/refs/heads/main", {"sha": nc["sha"], "force": False})
     print("коммит в профиль:", "✓ " + nc["sha"][:8] if "object" in pr else str(pr)[:120])
