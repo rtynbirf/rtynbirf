@@ -32,7 +32,7 @@
 
 ### INIT-CONV-001 — Сквозная генеалогия разговоров, решений и артефактов
 
-- **Статус:** ACTIVE — прямой мандат владельца получен 2026-12-18; начальный пакет создан в review-ветке `rtynbirf/nemoy-svidetel` `feat/conversation-provenance-20261218`. Слияние и runtime-автоматизация ещё НЕ подтверждены.
+- **Статус:** ACTIVE — прямой мандат владельца получен 2026-12-18; NEMOY PR #14 открыт и ready-for-review; root registry PR #22 и H-PE11-PHOENIX handoff PR #22 также открыты. Ничего не слито; runtime-автоматизация не подтверждена.
 - **Цель:** сохранять исходные последовательности разговоров и проверяемую генеалогию: от сообщения/идеи → через исследования и изменения → к решению → к артефакту, коммиту и приёмке.
 - **Канонический пакет:** [nemoy-svidetel/conversation-ledger](https://github.com/rtynbirf/nemoy-svidetel/tree/feat/conversation-provenance-20261218/conversation-ledger).
 - **Основная орбита:** `rtynbirf/nemoy-svidetel` — append-only свидетель и генеалогия.
