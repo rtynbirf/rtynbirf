@@ -11,7 +11,7 @@
 |--------------------------|-------|-------------|----------|-------|
 | Full Inventory           | 0     | Evidence delivered | P0       | 2026-12-20 (агент Z.ai): [docs/audits/INVENTORY_2026-12-20.md](audits/INVENTORY_2026-12-20.md) — 91/91 репо + 464 PR классифицированы; ожидает human-разбора |
 | Profile & Control Plane  | 1     | Waiting     | P1       | Unblocked — inventory evidence delivered |
-| CI / Supply-chain        | 3     | Waiting     | P1       | Can start carefully on critical repos |
+| CI / Supply-chain        | 3     | Pin slice delivered | P1 | 2026-12-20 (агент Z.ai): 68 third-party uses запинены, 43 PR открыты, CI 43/43 зелёные (журнал — §8.3 инвентаря); остаток: permissions-харденинг пуш-пломб |
 | Repo Hygiene (batches)   | 2     | Baseline PASSED | P2   | Поверхностный слой 91/91 закрыт волнами ранее; остаток — CODEOWNERS/Dependabot/pinning малыми PR |
 | Genesis coordination     | 4     | Linked      | —        | Follows genesis Operating Board v1.3 |
 | Documentation & Maturity | 5     | Waiting     | P3       | After hygiene baseline |
@@ -29,7 +29,7 @@
 
 **Ждёт Хозяина:** (1) ревью 16 READY_FOR_REVIEW; (2) одобрение списка списания ⚑-тиков; (3) порядок разборки горы dirty-тиков.
 
-**Следующие агенты:** AGENT 1 (control plane) разблокирован; AGENT 3 — deep-слой CI на критичных репо; AGENT 2 — CODEOWNERS/Dependabot/pinning малыми партиями ≤5–8 репо.
+**Следующие агенты:** AGENT 1 (control plane) разблокирован; AGENT 3 — остаток: permissions-харденинг пуш-пломб + решение по first-party `@main` в доктрине; AGENT 2 — глубокие партии гигиены (поверхностный слой и pinning закрыты).
 
 ### Rules in force
 - Read-only preferred for inventory
