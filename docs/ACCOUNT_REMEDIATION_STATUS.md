@@ -10,7 +10,7 @@
 | Package                  | Agent | Status      | Priority | Notes |
 |--------------------------|-------|-------------|----------|-------|
 | Full Inventory           | 0     | Active      | P0       | Глубокий проход выполнен: 464/464 PR — [аудит](ACCOUNT_AUDIT_2026-12-20.md) |
-| GENESIS baseline (#148)  | 1     | Waiting     | P1       | Сверка 20/32 vs 20/24 по факту — следующий пакет |
+| GENESIS baseline (#148)  | 1     | Done        | P1       | Канон 20/32 = 62.50%, fail-closed валидатор, 6 тестов — [PR #207 genesis](https://github.com/rtynbirf/genesis-v05/pull/207) |
 | SUCP stack (singulyar)   | 5     | Waiting     | P1       | Стек #243→#251, 18 PR с failing CI — после инвентаря |
 | CI / Supply-chain        | 6     | Waiting     | P1       | Первый заход: rtynbirf, .github, index, khozyain |
 | Watcher / parser         | 2/3   | Waiting     | P2       | После baseline AGENT 1 |
@@ -28,7 +28,7 @@
 Ключевые факты: 91 репозиторий активен; открытых PR 464 (все прошли глубокий проход: CI на точном HEAD SHA, mergeable, ahead/behind, файлы); открытых issues 171.
 Классификация: NEEDS_REBASE 367 · BLOCKED_CI 55 · NEEDS_HUMAN_DECISION 30 · DEPENDENCY_STACK 5 · POSSIBLE_DUPLICATE 6 · READY_FOR_REVIEW 1.
 
-Готовая база для AGENT 1 (baseline #148) и AGENT 6 (CI-волны по контроль-плану).
+Следующие пакеты: AGENT 2/3 (rebase на baseline), AGENT 5 (SUCP-стек), AGENT 6 (CI-волны контроль-плана).
 
 ### Rules in force
 - Read-only preferred for inventory
