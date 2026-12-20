@@ -9,10 +9,10 @@
 
 | Package                  | Agent | Status      | Priority | Notes |
 |--------------------------|-------|-------------|----------|-------|
-| Full Inventory           | 0     | Active      | P0       | Foundation — in progress |
-| Profile & Control Plane  | 1     | Waiting     | P1       | After inventory |
+| Full Inventory           | 0     | Evidence delivered | P0       | 2026-12-20 (агент Z.ai): [docs/audits/INVENTORY_2026-12-20.md](audits/INVENTORY_2026-12-20.md) — 91/91 репо + 464 PR классифицированы; ожидает human-разбора |
+| Profile & Control Plane  | 1     | Waiting     | P1       | Unblocked — inventory evidence delivered |
 | CI / Supply-chain        | 3     | Waiting     | P1       | Can start carefully on critical repos |
-| Repo Hygiene (batches)   | 2     | Waiting     | P2       | After priority list from inventory |
+| Repo Hygiene (batches)   | 2     | Baseline PASSED | P2   | Поверхностный слой 91/91 закрыт волнами ранее; остаток — CODEOWNERS/Dependabot/pinning малыми PR |
 | Genesis coordination     | 4     | Linked      | —        | Follows genesis Operating Board v1.3 |
 | Documentation & Maturity | 5     | Waiting     | P3       | After hygiene baseline |
 | Human-Only Tracker       | 6     | Standing    | —        | Secrets, Enable Actions, some rulesets |
@@ -21,8 +21,15 @@
 
 ## Current Focus
 
-**AGENT 0 is active.**  
-Goal: produce a reliable inventory + classification of open PRs/issues so that all subsequent work is evidence-based and prioritized.
+**AGENT 0 deliverable is ready (2026-12-20, агент Z.ai — продолжение клейма пакета).**  
+Полный инвентарь: 91 репо (hygiene-бейзлайн PASSED 91/91) + классификация всех 464 открытых PR по канону роадмапа.  
+Артефакт: [docs/audits/INVENTORY_2026-12-20.md](audits/INVENTORY_2026-12-20.md). Мутаций: 0 (только GET).  
+
+**Ключевые числа:** READY_FOR_REVIEW 16 · CHECKS_FAILING 6 · NEEDS_UPDATE 6 · CONFLICTS_NEEDS_REBASE 276 · DRAFT_WIP 136 · STATE_UNKNOWN 24 · ⚑ SUPERSEDED_CANDIDATE 29 (state-тики-дублеты).
+
+**Ждёт Хозяина:** (1) ревью 16 READY_FOR_REVIEW; (2) одобрение списка списания ⚑-тиков; (3) порядок разборки горы dirty-тиков.
+
+**Следующие агенты:** AGENT 1 (control plane) разблокирован; AGENT 3 — deep-слой CI на критичных репо; AGENT 2 — CODEOWNERS/Dependabot/pinning малыми партиями ≤5–8 репо.
 
 ### Rules in force
 - Read-only preferred for inventory
