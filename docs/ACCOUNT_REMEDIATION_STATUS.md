@@ -9,20 +9,26 @@
 
 | Package                  | Agent | Status      | Priority | Notes |
 |--------------------------|-------|-------------|----------|-------|
-| Full Inventory           | 0     | Active      | P0       | Foundation — in progress |
-| Profile & Control Plane  | 1     | Waiting     | P1       | After inventory |
-| CI / Supply-chain        | 3     | Waiting     | P1       | Can start carefully on critical repos |
-| Repo Hygiene (batches)   | 2     | Waiting     | P2       | After priority list from inventory |
-| Genesis coordination     | 4     | Linked      | —        | Follows genesis Operating Board v1.3 |
-| Documentation & Maturity | 5     | Waiting     | P3       | After hygiene baseline |
-| Human-Only Tracker       | 6     | Standing    | —        | Secrets, Enable Actions, some rulesets |
+| Full Inventory           | 0     | Active      | P0       | Глубокий проход выполнен: 464/464 PR — [аудит](ACCOUNT_AUDIT_2026-12-20.md) |
+| GENESIS baseline (#148)  | 1     | Waiting     | P1       | Сверка 20/32 vs 20/24 по факту — следующий пакет |
+| SUCP stack (singulyar)   | 5     | Waiting     | P1       | Стек #243→#251, 18 PR с failing CI — после инвентаря |
+| CI / Supply-chain        | 6     | Waiting     | P1       | Первый заход: rtynbirf, .github, index, khozyain |
+| Watcher / parser         | 2/3   | Waiting     | P2       | После baseline AGENT 1 |
+| Audio provenance         | 4     | Waiting     | P2       | #143 vs #64 |
+| Documentation & Maturity | 7     | Waiting     | P3       | После техстатуса |
+| Human-Only Tracker       | human | Standing    | —        | Secrets, merges, closes, rulesets |
 
 ---
 
 ## Current Focus
 
-**AGENT 0 is active.**  
-Goal: produce a reliable inventory + classification of open PRs/issues so that all subsequent work is evidence-based and prioritized.
+**AGENT 0 — глубокий инвентаризационный проход выполнен (2026-12-20).**
+Датированный отчёт: [ACCOUNT_AUDIT_2026-12-20.md](ACCOUNT_AUDIT_2026-12-20.md) · данные: [docs/data/ACCOUNT_AUDIT_2026-12-20.json](data/ACCOUNT_AUDIT_2026-12-20.json).
+
+Ключевые факты: 91 репозиторий активен; открытых PR 464 (все прошли глубокий проход: CI на точном HEAD SHA, mergeable, ahead/behind, файлы); открытых issues 171.
+Классификация: NEEDS_REBASE 367 · BLOCKED_CI 55 · NEEDS_HUMAN_DECISION 30 · DEPENDENCY_STACK 5 · POSSIBLE_DUPLICATE 6 · READY_FOR_REVIEW 1.
+
+Готовая база для AGENT 1 (baseline #148) и AGENT 6 (CI-волны по контроль-плану).
 
 ### Rules in force
 - Read-only preferred for inventory
@@ -49,6 +55,7 @@ Expected PR / deliverable: ...
 
 ## Quick links
 - [Canonical Roadmap](../ACCOUNT_STANDARDS_ROADMAP_v2026-12-20.md)
+- [Account Audit 2026-12-20](ACCOUNT_AUDIT_2026-12-20.md)
 - [Issue #26](https://github.com/rtynbirf/rtynbirf/issues/26)
 - [Genesis Operating Board v1.3](https://github.com/rtynbirf/genesis-v05/issues/178#issuecomment-7877080773)
 
