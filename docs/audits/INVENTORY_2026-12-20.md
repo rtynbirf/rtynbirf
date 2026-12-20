@@ -644,26 +644,53 @@
 - CI-счёт только для clean/unstable (blocked/dirty не требуют); pending ≠ pass учтён.
 - Нулевые мутации: только GET-запросы. Отчёт — единственный артефакт.
 
-## 8. Глубокий hygiene-срез · CODEOWNERS / Dependabot / pinning (дополнение смены, read-only)
+## 8. Глубокий hygiene-срез · CODEOWNERS / Dependabot / полная перепись `uses:` (read-only)
 
-Поверх базового слоя выполнен второй срез (канон AGENT 2 чек-лист, строки «CODEOWNERS», «Dependabot», «pinning»):
+### 8.1 CODEOWNERS / Dependabot / Renovate
 
 | Проверка | Результат |
 |---|---|
 | Dependabot (.github/dependabot.yml|yaml) | **91/91** настроен |
 | Renovate | 0/91 — осознанно единый стандарт Dependabot |
-| CODEOWNERS (любое из 3 канонических мест) | **91/91** присутствует и содержит владельцев (0 пустых, 0 отсутствующих) |
-| Pinning actions (сэмпл: до 3 workflow/репо, 536 `uses:`) | **523/536 = 98%** pinned на immutable SHA |
+| CODEOWNERS (3 канонических места) | **91/91** присутствует, владельцы заполнены (0 пустых, 0 отсутствующих) |
 
-### Остаток для AGENT 3 (точное, поимённое)
+### 8.2 Полная перепись `uses:` — все воркфлоу всех 91 репо (не сэмпл)
 
-| Репо | Неп pinned `uses:` | Действие |
-|---|---|---|
-| mirror-vault | 7/7 | запинить на SHA, least-privilege `permissions:` заодно |
-| phoenix-engine | 3/3 | то же |
-| polimat-hub | 1/2 | запинить 1 ссылку |
-| lex-domus | 1/6 | запинить 1 ссылку |
-| svobodny-dom | 1/6 | запинить 1 ссылку |
+| Метрика | Значение |
+|---|---|
+| Всего `uses:` | 290 |
+| Pinned на immutable SHA (40 hex) | 57 (19,7%) |
+| Плавающих ссылок | 233, из них: |
+| — first-party reusable workflows (`rtynbirf/khozyain/witness@main` ×75, `rtynbirf/assembly-protocol/{ledger-guard,protocol}@main` ×86, `pasichnik@main` ×1) | **165 — архитектурное решение флота, НЕ дефект** |
+| — локальные actions (`./.github/actions/…`) | 3 — пиннинг неприменим |
+| — **third-party actions — истинный остаток** | **68 в 43 репо** |
 
-Метод среза: contents API (dependabot/CODEOWNERS, 3 канонических пути) + raw-сэмпл воркфлоу (до 3 файлов/репо). Это оценка покрытия по сэмплу, не полная перепись всех `uses:`; полная — следующий срез AGENT 3. Нулевые мутации.
+Урок самокоррекции: первый срез по сэмплу (до 3 воркфлоу/репо) дал оценку «98% pinned» — полная перепись вскрыла реальную картину. Все следующие срезы — только полными переписями (канон «no unverified counts»).
 
+Распределение third-party плавающих: checkout@v4 ×29, checkout@v7 ×25, setup-python@v7 ×7, upload-artifact@v4 ×3, setup-python@v5 ×2, upload-artifact@v7 ×1, download-artifact@v8 ×1.
+
+### 8.3 Доставка исправления (AGENT 3, смена 2026-12-20)
+
+Все 68 third-party ссылок запинены на immutable SHA (резолв тег→commit через Git Data API). **43 PR** открыты (по одному на репо, ветка `fix/ci-pin-actions-2026-12-20`); first-party `@main` не тронуты.
+
+CI-сводка на точных HEAD: **43/43 PR зелёные** — 148 check-runs (CodeQL, zizmor, smoke, protocol/verify и профильные гейты каждого репо), 0 pending, 0 failing.
+
+| Репо | PR | Репо | PR | Репо | PR |
+|---|---|---|---|---|---|
+| POLYMATH-ATLAS-GESTALT-CANON | #9 | assembly-protocol | #7 | cell65-host | #28 |
+| code | #17 | dogovor | #5 | domovoy-ritual | #7 |
+| ekonomika | #20 | fond-host | #17 | free-man | #21 |
+| github-runbook | #27 | global-practice-atlas | #5 | global-video-platforms-registry | #19 |
+| index | #27 | karta | #46 | kb | #17 |
+| khozyain | #17 | lean-canon | #21 | lex-domus | #9 |
+| linguistic-code | #6 | meta | #9 | meta-layer-kit | #6 |
+| mirror-vault | #9 | os-forge | #12 | phoenix-engine | #5 |
+| polimat-hub | #153 | polymath-atlas | #16 | polymath-atlas-v107 | #13 |
+| polymath-core | #19 | polymath-multiagent | #85 | polymath-stckg-core | #19 |
+| polymath-tools-atlas | #13 | red-thread-debt-audit | #11 | release-vault | #21 |
+| rent-mechanism-q43 | #10 | rtynbirf | #29 | rtynbirf.github.io | #30 |
+| rumu | #7 | ruvson-rse2 | #18 | singulyar-llm | #27 |
+| svobodny-dom | #8 | uace-polymat | #16 | web-evolution-1991-2026 | #11 |
+| yazyk-skvoz-epohi | #8 |
+
+Рекомендация AGENT 3 на следующий срез: зафиксировать в доктрине сознательное решение по first-party `@main` (центральная эволюция witness/protocol) и выполнить per-workflow permissions-харденинг пуш-пломб.
