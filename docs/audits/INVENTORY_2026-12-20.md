@@ -643,3 +643,27 @@
 - Классификация по `mergeable_state` detail-эндпоинта (list-эндпоинт отдаёт null — зафиксировано как урок сбора).
 - CI-счёт только для clean/unstable (blocked/dirty не требуют); pending ≠ pass учтён.
 - Нулевые мутации: только GET-запросы. Отчёт — единственный артефакт.
+
+## 8. Глубокий hygiene-срез · CODEOWNERS / Dependabot / pinning (дополнение смены, read-only)
+
+Поверх базового слоя выполнен второй срез (канон AGENT 2 чек-лист, строки «CODEOWNERS», «Dependabot», «pinning»):
+
+| Проверка | Результат |
+|---|---|
+| Dependabot (.github/dependabot.yml|yaml) | **91/91** настроен |
+| Renovate | 0/91 — осознанно единый стандарт Dependabot |
+| CODEOWNERS (любое из 3 канонических мест) | **91/91** присутствует и содержит владельцев (0 пустых, 0 отсутствующих) |
+| Pinning actions (сэмпл: до 3 workflow/репо, 536 `uses:`) | **523/536 = 98%** pinned на immutable SHA |
+
+### Остаток для AGENT 3 (точное, поимённое)
+
+| Репо | Неп pinned `uses:` | Действие |
+|---|---|---|
+| mirror-vault | 7/7 | запинить на SHA, least-privilege `permissions:` заодно |
+| phoenix-engine | 3/3 | то же |
+| polimat-hub | 1/2 | запинить 1 ссылку |
+| lex-domus | 1/6 | запинить 1 ссылку |
+| svobodny-dom | 1/6 | запинить 1 ссылку |
+
+Метод среза: contents API (dependabot/CODEOWNERS, 3 канонических пути) + raw-сэмпл воркфлоу (до 3 файлов/репо). Это оценка покрытия по сэмплу, не полная перепись всех `uses:`; полная — следующий срез AGENT 3. Нулевые мутации.
+
