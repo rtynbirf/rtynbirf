@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-19T17:02:38Z",
-  "generated_date": "2026-12-19",
+  "generated_at": "2026-12-21T13:31:59Z",
+  "generated_date": "2026-12-21",
   "heavyweights": {
     "badge_color": "orange",
     "count": 1,
     "repos": [
       {
         "repo": "singulyar",
-        "size_mib": 836.3
+        "size_mib": 1005.5
       }
     ]
   },
   "open_prs": {
     "badge_color": "orange",
-    "count": 445,
+    "count": 556,
     "query": "is:pr is:open user:rtynbirf"
   },
   "schema": "swarm_health/1",
   "source": {
     "api": "https://api.github.com/users/rtynbirf/repos",
     "coverage": "public",
-    "repos_scanned": 91,
-    "repos_total": 91,
+    "repos_scanned": 92,
+    "repos_total": 92,
     "rules": {
       "fresh_days_max": 8,
       "heavyweights_mib": 512,
@@ -30,8 +30,15 @@
     "unscanned": []
   },
   "wounds": {
-    "badge_color": "brightgreen",
-    "count": 0,
-    "repos": []
+    "badge_color": "red",
+    "count": 1,
+    "repos": [
+      {
+        "conclusion": "failure",
+        "repo": "mirror-vault",
+        "url": "https://github.com/rtynbirf/mirror-vault/actions/runs/50781582180",
+        "workflow": "Account Snapshot — Cloudflare R2 (morning)"
+      }
+    ]
   }
 }
