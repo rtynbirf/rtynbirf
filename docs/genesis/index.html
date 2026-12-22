@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENESIS — One Intent → One Verified Result</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#26344d;--text:#edf3ff;--muted:#9aabc5;--blue:#6ca8ff;--green:#51d6a0;--amber:#f2bd65}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3154 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:34px 22px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:13px;letter-spacing:.18em;color:var(--muted)}h1{font-size:clamp(28px,5vw,48px);line-height:1.08;margin:14px 0 8px;letter-spacing:-.04em}.tag{color:var(--green);font-weight:750;letter-spacing:.04em}.sub{color:var(--muted);max-width:680px;margin:0 0 26px}.pill{border:1px solid #315078;border-radius:999px;padding:5px 10px;color:#b9d5ff;font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tabs button,.node{font:inherit;color:inherit;cursor:pointer}.tabs button{background:#121c30;border:1px solid var(--line);border-radius:10px;padding:9px 14px}.tabs button[aria-selected=true]{border-color:var(--blue);background:#1b3150}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:18px;align-items:start}.map,.detail,.layer{background:linear-gradient(145deg,#141f34,#101829);border:1px solid var(--line);border-radius:18px}.map{padding:18px}.detail{padding:20px;position:sticky;top:16px}.section-label{font-size:11px;letter-spacing:.16em;color:var(--muted);font-weight:750;margin:2px 0 12px}.node{width:100%;text-align:left;background:#17243a;border:1px solid #2a3c58;border-radius:13px;padding:13px 15px;transition:.18s}.node:hover,.node.active{border-color:var(--blue);background:#1b2d49;transform:translateY(-1px)}.node strong{display:block;font-size:14px;letter-spacing:.035em}.node small{display:block;color:var(--muted);margin-top:2px}.node.core{background:linear-gradient(110deg,#123b3a,#172c45);border-color:#287e6c;padding:18px}.node.core strong{font-size:20px}.node.result{border-color:#267d5f;background:#12332e}.arrow{text-align:center;color:#6482a9;font-size:20px;line-height:1.65}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.capgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cap{background:#111c2f;border:1px solid #263650;border-radius:10px;padding:11px 8px;text-align:center;font-size:11px;color:#c6d5eb}.cap b{display:block;font-size:12px;color:var(--text);margin-bottom:2px}.layer{padding:13px 15px;margin-top:12px}.layer strong{display:block}.layer small{color:var(--muted)}.detail h2{font-size:21px;margin:5px 0}.detail p{color:#c3d0e3}.detail .kind{color:var(--green);font-size:11px;letter-spacing:.14em;font-weight:800}.detail ul{padding-left:19px;color:#c3d0e3}.detail li{margin:7px 0}.foot{margin-top:18px;color:var(--muted);font-size:12px}.engine-step{display:flex;gap:12px;align-items:flex-start;padding:12px;border-bottom:1px solid var(--line)}.engine-step:last-child{border:0}.num{color:var(--blue);font-weight:800;font-variant-numeric:tabular-nums}.states{display:grid;grid-template-columns:1fr 1fr;gap:8px}.state{border:1px solid var(--line);border-radius:10px;padding:10px}.state b{display:block}.pass{color:var(--green)}.fail{color:#ff8585}.unknown{color:var(--amber)}.blocked{color:#aab8cd}.hidden{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.detail{position:static}.capgrid{grid-template-columns:repeat(2,1fr)}main{padding:24px 14px 40px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">GENESIS / ARCHITECTURE MAP</div><div class="pill">EVOLVING SYSTEM · CONCEPT 0.2</div></div>
+<h1>ONE INTENT <span class="tag">→</span> ONE VERIFIED RESULT</h1>
+<p class="sub">Единый производственный механизм: использовать существующие возможности, объединять их в работающие композиции, получать результат и подтверждать его соответствие намерению.</p>
+<div class="tabs" role="tablist" aria-label="Режим архитектуры">
+<button role="tab" aria-selected="true" data-view="system">Система</button><button role="tab" aria-selected="false" data-view="engine">Механизм</button><button role="tab" aria-selected="false" data-view="control">Контроль</button>
+</div>
+<div class="layout">
+<section class="map" aria-label="Карта архитектуры">
+<div id="system">
+<div class="section-label">ВХОД</div>
+<button class="node" data-id="intent"><strong>01 · ONE INTENT</strong><small>Намерение · цель · исходные данные</small></button>
+<div class="arrow">↓</div>
+<button class="node" data-id="semantic"><strong>02 · SEMANTIC CORE</strong><small>Смысл · контекст · сущности · отношения</small></button>
+<div class="arrow">↓</div>
+<div class="section-label">СУЩЕСТВУЮЩИЕ ВОЗМОЖНОСТИ · REUSE FIRST</div>
+<div class="capgrid">
+<div class="cap"><b>KNOWLEDGE</b>Знания</div><div class="cap"><b>MODELS</b>Модели</div><div class="cap"><b>CODE</b>Код</div><div class="cap"><b>TOOLS</b>Инструменты</div><div class="cap"><b>PROTOCOLS</b>Протоколы</div><div class="cap"><b>ARTIFACTS</b>Артефакты</div>
+</div>
+<div class="arrow">↓</div>
+<button class="node core" data-id="core"><strong>03 · GENESIS CORE</strong><small>Обнаружение → выбор → композиция → исполнение → восстановление</small></button>
+<div class="arrow">↓</div>
+<div class="row2">
+<button class="node" data-id="integrity"><strong>INTEGRITY</strong><small>Инварианты · ограничения · совместимость</small></button>
+<button class="node" data-id="proof"><strong>VERIFICATION</strong><small>Контракты · тесты · доказательства</small></button>
+</div>
+<div class="arrow">↓</div>
+<button class="node result" data-id="result"><strong>04 · ONE VERIFIED RESULT</strong><small>Результат · реализация · доказательства · происхождение</small></button>
+<button class="node" style="margin-top:12px" data-id="memory"><strong>EIP / MEMORY · ОБЩИЙ СЛОЙ</strong><small>Состояние · история · причинность · версии · артефакты</small></button>
+</div>
+<div id="engine" class="hidden">
+<div class="section-label">ДИНАМИЧЕСКАЯ КОМПОЗИЦИЯ · НЕ ЖЁСТКИЙ КОНВЕЙЕР</div>
+<div class="engine-step"><span class="num">01</span><div><b>DISCOVERY</b><div style="color:#9aabc5">Обнаружить уже существующие возможности.</div></div></div><div class="engine-step"><span class="num">02</span><div><b>MATCHING</b><div style="color:#9aabc5">Сопоставить их с намерением и требованиями.</div></div></div><div class="engine-step"><span class="num">03</span><div><b>COMPOSITION</b><div style="color:#9aabc5">Собрать совместимые компоненты.</div></div></div><div class="engine-step"><span class="num">04</span><div><b>EXECUTION</b><div style="color:#9aabc5">Выполнить операции и получить артефакты.</div></div></div><div class="engine-step"><span class="num">05</span><div><b>RECOVERY</b><div style="color:#9aabc5">Продолжить работу после ошибок и сбоев.</div></div></div><div class="engine-step"><span class="num">06</span><div><b>DELIVERY</b><div style="color:#9aabc5">Передать результат вместе с подтверждениями.</div></div></div>
+<p class="foot">Механизм выбирает только необходимые операции. Повторное использование готового решения предпочтительнее повторной реализации.</p>
+</div>
+<div id="control" class="hidden">
+<div class="section-label">СКВОЗНЫЕ СВОЙСТВА</div>
+<div class="engine-step"><div><b>INTEGRITY</b><div style="color:#9aabc5">Ограничения, инварианты, совместимость и допустимость изменений.</div></div></div><div class="engine-step"><div><b>PROVENANCE</b><div style="color:#9aabc5">Происхождение артефактов и причинная история.</div></div></div><div class="engine-step"><div><b>OBSERVABILITY</b><div style="color:#9aabc5">Трассы, события, состояние и ошибки исполнения.</div></div></div><div class="engine-step"><div><b>VERIFICATION</b><div style="color:#9aabc5">Соответствие фактического результата критериям.</div></div></div><div class="engine-step"><div><b>RECOVERY</b><div style="color:#9aabc5">Восстановление без потери подтверждённого состояния.</div></div></div>
+<div class="states"><div class="state"><b class="pass">PASS</b><small>Проверено</small></div><div class="state"><b class="fail">FAIL</b><small>Проверка не пройдена</small></div><div class="state"><b class="unknown">UNKNOWN</b><small>Недостаточно данных</small></div><div class="state"><b class="blocked">BLOCKED</b><small>Нельзя продолжить</small></div></div>
+</div>
+</section>
+<aside class="detail" aria-live="polite">
+<div class="kind" id="detail-kind">АРХИТЕКТУРНЫЙ УЗЕЛ</div><h2 id="detail-title">GENESIS CORE</h2><p id="detail-desc">Центральный механизм, который выбирает и объединяет существующие возможности для получения результата.</p>
+<ul id="detail-list"><li>Не дублировать уже готовое.</li><li>Согласовывать контракты и интерфейсы.</li><li>Исполнять и проверять реальный результат.</li></ul>
+<div class="foot">Выберите узел на карте, чтобы раскрыть его назначение.</div>
+</aside>
+</div>
+<div class="foot">GENESIS · ONE INTENT → ONE VERIFIED RESULT · Развитие не ограничено текущей реализацией; статусы относятся только к фактически проверенным результатам.</div>
+</main>
+<script>
+const data={
+intent:["ВХОД","ONE INTENT","Единственный вход системы: намерение, желаемый результат, ограничения и исходные материалы.",["Цель и критерии результата","Контекст и исходные данные","Ограничения и предпочтения"]],
+semantic:["СМЫСЛОВОЕ ЯДРО","SEMANTIC CORE","Представляет намерение как согласованную смысловую модель, пригодную для поиска и композиции возможностей.",["Смысл и контекст","Сущности и отношения","Неоднозначности и требования"]],
+core:["ЦЕНТРАЛЬНЫЙ МЕХАНИЗМ","GENESIS CORE","Координирует обнаружение существующего, выбор механизмов, композицию, исполнение и восстановление.",["Выбирать готовое прежде нового","Соединять совместимые компоненты","Управлять исполнением и состоянием"]],
+integrity:["СКВОЗНОЙ КОНТРОЛЬ","INTEGRITY","Сохраняет определяющие отношения и ограничения системы при преобразованиях.",["Инварианты и ограничения","Совместимость интерфейсов","Контроль допустимых изменений"]],
+proof:["СКВОЗНОЙ КОНТРОЛЬ","VERIFICATION","Устанавливает, соответствует ли фактический результат исходному намерению и заданным критериям.",["Проверки и тесты","Формальные доказательства там, где применимы","Воспроизводимые свидетельства"]],
+result:["ВЫХОД","ONE VERIFIED RESULT","Готовый результат с реализацией и достаточными свидетельствами того, что критерии выполнены.",["Результат и артефакты","Подтверждения и ограничения","Инструкция воспроизведения"]],
+memory:["ПАМЯТЬ И ПРОИСХОЖДЕНИЕ","EIP / MEMORY","Сохраняет историю изменений, состояние исполнения, происхождение и причинные связи.",["Версии и события","Связи артефактов и действий","Восстановление контекста"]]};
+const title=document.querySelector("#detail-title"),desc=document.querySelector("#detail-desc"),kind=document.querySelector("#detail-kind"),list=document.querySelector("#detail-list");
+function select(id){const x=data[id];if(!x)return;document.querySelectorAll(".node").forEach(n=>n.classList.toggle("active",n.dataset.id===id));kind.textContent=x[0];title.textContent=x[1];desc.textContent=x[2];list.innerHTML=x[3].map(v=>"<li>"+v+"</li>").join("")}
+document.querySelectorAll(".node").forEach(n=>n.addEventListener("click",()=>select(n.dataset.id)));
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));["system","engine","control"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==b.dataset.view));}));
+select("core");
+</script></body></html>
