@@ -1892,3 +1892,59 @@ Do not collapse project maturity into one arbitrary percentage. Report:
 
 ## Changes made
 Only this separate audit report branch was updated. No GENESIS main code, workflow, branch protection, ruleset, issues, PRs or production assets were modified.
+
+
+---
+
+# Pass 14 — correction of community-health inventory and package metadata (2026-12-23)
+
+This pass adds exact-path checks against GENESIS `main`. It also corrects the prior audit's over-generalized community-file statements.
+
+## Verified present
+- `SECURITY.md` exists. Its current policy contains project-specific assertions (including a claimed 24-hour acknowledgement target and references to a private vulnerability-reporting channel); verify that private reporting is actually enabled and that the contact/response commitment is staffed.
+- `LICENSE` exists and declares MIT.
+- `CITATION.cff` exists but is stale: it identifies `genesis-v05`, version `0.5.0`, release date 2026-11-28, and source repository `rtynbirf/genesis-v05`. It must be updated to the present repository identity, canonical URL, current version/release status and accurate authorship metadata.
+- Root `CODEOWNERS` exists (`* @rtynbirf`).
+- `.github/CODEOWNERS` exists and covers `* @rtynbirf` and `/.github/ @rtynbirf`. Therefore the previous recommendation to add CODEOWNERS was incorrect as a presence/absence finding. Improvement remains: assign subsystem-specific owners only where real teams/maintainers with write access exist; otherwise retain the current single-owner policy and ensure required code-owner review is enabled where intended.
+
+## Verified absent at exact checked paths
+- `CONTRIBUTING.md`
+- `CODE_OF_CONDUCT.md`
+- `SUPPORT.md`
+- `.github/ISSUE_TEMPLATE/config.yml`
+- `.github/pull_request_template.md`
+- `.github/CONTRIBUTING.md`
+- `pyproject.toml`
+- `requirements.txt`
+- `requirements-dev.txt`
+- `pytest.ini`
+- `tox.ini`
+- `Makefile`
+- `.github/workflows/ci.yml`
+- `.github/dependabot.yaml` (but `.github/dependabot.yml` does exist)
+
+Absence was checked only at these exact canonical paths, not every possible equivalent or custom location.
+
+## New maintainability findings
+1. No root Python packaging/build metadata was found at the checked canonical paths. The project currently presents many directly-invoked Python modules and tests, but no standard `pyproject.toml` entry point. Recommendation: introduce `pyproject.toml` with explicit supported Python range, optional extras (media/QA), lint/type/test tool configuration, package discovery, and build backend. Do not convert to a distributable package until import boundaries and compatibility are tested.
+2. README quickstart depends on many direct `python3 file.py` invocations and optional external media tools. Centralize canonical developer commands (Makefile or documented scripts) and declare runtime/dev/optional dependencies in a lockable manifest. Avoid pretending optional ffmpeg/ffprobe/CLI providers are guaranteed.
+3. `CITATION.cff` is materially inconsistent with the current repo identity and README. Update it only after maintainers decide the canonical project name, version and release policy; do not invent a release version.
+4. Community health is incomplete: add CONTRIBUTING, CODE_OF_CONDUCT, SUPPORT, issue forms (bug/feature/security-safe routing), PR template, and config.yml with blank issues disabled only if maintainers have an effective alternate support/security path.
+5. The current CODEOWNERS entries are single-owner catch-alls. Consider explicit ownership for `.github/workflows/**`, runtime/recovery, artifact/provenance, media adapters, and tests, but only if distinct accountable maintainers exist. A CODEOWNERS file does not itself enforce approval; enable the corresponding ruleset/branch-protection requirement.
+6. Existing Dependabot config is specifically for GitHub Actions and ignores major updates to checkout/upload-artifact/setup-python. This can be reasonable for controlled SHA-256 compatibility, but must be paired with a documented, scheduled manual major-version review and pinned-SHA verification; otherwise ignored major updates can accumulate.
+
+## Correction to prior pass
+- Do not say CODEOWNERS is absent. It exists in two locations.
+- Do not say SECURITY.md is absent. It exists.
+- The previous Pass 13 statements about the README and workflow failure semantics remain grounded in the fetched main-branch files.
+- The earlier suggestion to add CODEOWNERS should be reframed as improve ownership granularity and verify enforcement.
+
+## Next evidence required
+- Run a complete test inventory and actual test execution on a reproducible environment, recording command, Python version, dependency set, discovered/passed/failed/skipped counts and exit status.
+- Inspect all 15 workflow files and each workflow's most recent main-branch run, not only the two identified above.
+- Inspect current branch ruleset/branch protection and repository security feature settings directly; do not infer them from workflow YAML.
+- Enumerate root-level and top-level source/test/documentation paths before proposing any mass move.
+- Inspect full PR diffs, review comments, dependency graph and branch ancestry for all open PRs before ranking merge order.
+
+## Changes made
+Only the separate audit report branch was updated. GENESIS main, repository settings, workflows, issues and PRs were not modified.
