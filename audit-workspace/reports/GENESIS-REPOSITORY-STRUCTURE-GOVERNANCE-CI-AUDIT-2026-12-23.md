@@ -484,3 +484,149 @@ P2 — maintainability and discoverability:
 - Secure repository quickstart: https://docs.github.com/en/code-security/getting-started/quickstart-for-securing-your-repository
 - Security settings: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository
 - Security features and SBOM: https://docs.github.com/en/code-security/getting-started/github-security-features
+
+
+---
+
+# Addendum — pass 6: complete recursive Git tree census, active ruleset and CI workflow review
+Inspection timestamp: 2026-12-23 13:32 (UTC+03). Repository: https://github.com/genesis-engine-project/genesis. Default branch: main. Exact main tree SHA: 6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b. Recursive Git tree response reported truncated=false.
+
+## 1. Complete repository tree census (not a sample)
+GitHub recursive tree returned:
+- 1,191 tracked files (blobs).
+- 83 directories.
+- 325,153,500 bytes total blob payload (about 310 MiB decimal/roughly 310 MB; byte total is authoritative).
+- 283 Python files.
+- 240 JSON files.
+- 487 Markdown files.
+- 16 YAML workflow/config files (workflow paths count: 16).
+- 136 media/image files matching wav/mp4/png/jpg/svg.
+- 88 WAV, 10 MP4, 29 PNG, 6 JPG, 3 SVG.
+- 48 Python test files matching test_*.py.
+- 870 tracked files under GENESIS/; 163 Python files under GENESIS/.
+- 15 tracked blobs larger than 10 MB; 3 larger than 25 MB; none above 50 MB or 100 MB.
+
+Top-level inventory includes .dom, .github, AAPS, GENESIS, demo, docs, pentad, production, scripts, tools, numerous root-level engine/runtime modules and tests, plus root governance and reports. The tree is complete at the Git object listing level; content-level reading of all 1,191 files is not complete.
+
+### New structural findings
+- .gitignore is only 23 bytes and contains __pycache__/ and *_run.txt. It does not currently express common Python/build/test/editor/cache/coverage/virtualenv exclusions. Some generated files may be intentionally tracked, so do not blanket-ignore before classifying current artifacts.
+- No .gitattributes file appeared anywhere in the complete recursive tree. This matters because the repository stores substantial binary media (WAV/MP4/images). Decide whether large media belongs in Git, Git LFS, release assets or external content-addressed storage. If adopting LFS, define migration policy and test clone/fetch behavior; do not blindly migrate evidence-bearing media.
+- Root CODEOWNERS contains * @rtynbirf; .github/CODEOWNERS contains a separate, more detailed file and is the higher-priority location GitHub checks first. The root file is effectively shadowed by .github/CODEOWNERS. Keep one canonical file to avoid divergent ownership maps.
+- .github/CODEOWNERS comment says owners are mandatory for review, but the currently active ruleset does not require pull requests, approving reviews or CODEOWNER review. The comment describes intent, not enforced behavior.
+
+## 2. Active main ruleset — material governance gap confirmed
+GitHub returned one active ruleset:
+- Name: main-stream0-gate
+- Target: branch refs/heads/main
+- Enforcement: active
+- Bypass actors: empty
+- Current user can bypass: never
+- Rules: non-fast-forward prohibited; branch deletion prohibited; strict required status checks.
+- Required contexts: agent-pr-gate, selftest, integrity-contracts.
+
+The ruleset does NOT include a pull-request requirement, required approving reviews, CODEOWNER review, or conversation-resolution requirement. Thus the active rule currently protects against deletion/force-push and requires three checks, but it does not enforce the review workflow described by the CODEOWNERS comment.
+
+The classic branch-protection read endpoint returned 403 Resource not accessible by integration. This is a permission limitation, not evidence that no classic rule exists. Ruleset GET was readable and is the basis for the confirmed finding above.
+
+### P0 — RULES-01
+Add to the active ruleset (after testing the required check names against actual PRs):
+- Require pull request before merging.
+- Require at least one approval from an eligible reviewer; require Code Owner approval for owned paths.
+- Dismiss stale approvals on new commits; optionally require approval of the most recent reviewable push.
+- Require conversation resolution.
+- Keep strict up-to-date checks and no routine bypass.
+- Add a merge queue only if concurrency/throughput justifies it.
+- Re-read the effective ruleset after changes and run a test PR that proves every condition blocks merge when unsatisfied.
+
+## 3. CI architecture — 16 workflows inspected
+All 16 workflow files under .github/workflows/ were fetched and inspected for triggers, path filters, permissions, timeouts, action pins and job conditions.
+
+Positive findings:
+- Third-party actions observed in the inspected workflows are pinned to full commit SHAs, not mutable version tags.
+- Many workflows explicitly use contents: read.
+- The agent-pr-gate workflow has a self-test job and attempts to take the PR checker from the base branch, reducing the ability of a contributor to rewrite their own judge.
+- The active ruleset uses strict required status checks.
+
+New risks and improvements:
+
+### CI-01 — required check can be skipped by job condition
+.apo-chemu-agent-pr-gate.yml defines job agent-pr-gate only when the PR head branch starts with agent/ or review/. The ruleset requires the agent-pr-gate context for all main PRs. GitHub documents that required checks with a skipped or neutral conclusion can be considered successful. Therefore a PR from a differently named branch may skip this job while the required context is satisfied as skipped, depending on the emitted check context.
+
+Action: replace conditional required job with an always-present required gate job. Inside it, branch-specific validation can be conditional, but the top-level required job must always execute and explicitly fail or pass according to a complete policy. Test branch names outside agent/* and review/*.
+
+### CI-02 — specialized path filters are not a global PR gate
+Most workflows are path-filtered. This is reasonable for specialist suites, but the required checks must include an always-running broad baseline that runs for every PR and validates changed-file classification, syntax/import safety, tests relevant to changed components, and security-sensitive configuration. A path-filtered check must not be the only validation for a changed path it does not watch.
+
+Action: add a stable pr-required workflow with no path filter, minimal permissions, deterministic changed-file routing, unit/static checks, and explicit outputs. Keep specialized workflows supplemental.
+
+### CI-03 — pentad workflow has write access and pushes to main
+.pentad.yml declares permissions: contents: write, runs on main pushes (excluding dm/**), scheduled events and workflow_dispatch, and commits/pushes journal changes directly to the triggering branch. Its if: github.ref == refs/heads/main and git status --porcelain dm/ constrain the intended operation to the main ledger, which is positive. But a write-capable workflow is still a privileged automation identity; a compromised workflow/script or dependency can write repository contents.
+
+Action:
+- Separate read-only observation from ledger publication.
+- Prefer writing to a bot branch and opening a PR with a minimal diff, or isolate publication in a tiny trusted workflow with only the required path/logic and human review.
+- Keep third-party actions pinned; add explicit concurrency and timeout; validate the ledger schema and append-only transition before publication.
+- Treat the current active ruleset as insufficient to require review because it does not require PRs.
+
+### CI-04 — “read-only source audit” workflow declares contents: write
+.source-account-audit.yml is named read-only and its source-capture steps use read-oriented API behavior, but the workflow declares contents: write because a later snapshot step commits audit outputs. workflow_dispatch can be manually invoked on a selected ref; the write permission is granted at workflow scope to every job in that workflow.
+
+Action:
+- Split capture/discovery/overlap into a contents: read workflow.
+- Split snapshot promotion into a separate job/workflow with narrowly scoped write permission, trusted ref validation, reviewable output and no arbitrary branch code execution with write credentials.
+- Consider upload-artifact as the default output and a human-reviewed PR for archival.
+- Keep the 90-day artifact retention explicit and add privacy/secret checks before persistence.
+
+### CI-05 — timeout policy is inconsistent
+Only a subset of workflows set timeout-minutes. Add explicit bounded timeouts to every job, with longer values only for documented integration jobs. This prevents stuck workers and runaway spend.
+
+### CI-06 — broad contents: write is not path-scoped
+GitHub Actions token permissions are repository-level scopes, not path-scoped file permissions. Where a workflow only needs to append dm/ or archive audit evidence, isolate the write operation into a separate trusted job/workflow rather than assuming a git add dm/ command is a security boundary.
+
+## 4. Current main CI evidence
+GitHub Actions API reports 57 runs for main in the available result window. The latest three main-branch runs are all completed/successful on SHA 6357fead7f43...:
+- GENESIS integrity contracts: success, https://github.com/genesis-engine-project/genesis/actions/runs/51256859424
+- pentad: success, https://github.com/genesis-engine-project/genesis/actions/runs/51256859413
+- genesis-v05-watch: success, https://github.com/genesis-engine-project/genesis/actions/runs/51256859411
+
+These green runs prove those workflow executions passed on that exact SHA. They do not prove all 16 workflows ran, all 48 test files were executed, or production readiness.
+
+## 5. Updated issue and backlog additions
+
+P0:
+1. Add pull-request and review enforcement to active main-stream0-gate.
+2. Make agent-pr-gate required context unconditional for every PR; test non-agent branch case.
+3. Add a global always-running PR baseline gate; path-specific workflows remain supplemental.
+4. Split or isolate privileged write jobs in pentad and source audit workflows.
+5. Correct CODEOWNERS comments and remove duplicate root CODEOWNERS to prevent false governance claims.
+
+P1:
+6. Decide Git vs LFS vs release/external CAS policy for the 136 media/image assets and 15 blobs >10 MB.
+7. Add .gitattributes only after defining binary normalization/LFS rules and preserving evidence hashes.
+8. Expand .gitignore after inventorying generated outputs, test caches, coverage, venvs, build artifacts and local state; avoid hiding evidence files.
+9. Add timeout-minutes to all jobs.
+10. Add tests that assert every workflow has minimal permissions, full-SHA action pins, timeout, safe triggers and a valid required-check contract.
+11. Add artifact secret scanning and retention classification.
+
+## 6. Revised audit coverage
+- Recursive Git tree census: 1,191/1,191 tracked blobs enumerated; truncated=false.
+- Python file count: 283 enumerated; content review remains partial.
+- Test file count: 48 enumerated; tests not executed by this audit.
+- Workflow files: 16/16 fetched and statically inspected.
+- Rulesets: 1 active ruleset fetched and parsed.
+- Main-branch recent CI: 3 latest runs on current main SHA checked; all green.
+- Open PR inventory: 21 open PRs fetched.
+- All source-code contents: NOT read end-to-end.
+- Full test suite: NOT RUN.
+- SAST/secret scan/SBOM: NOT RUN.
+- Classic branch protection: read denied (403); do not infer its absence.
+- Main repository modifications by this audit: 0.
+- Audit report branch only: updated.
+
+## 7. Standards references
+- GitHub repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+- Protected branches and skipped required checks: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+- Rulesets: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+- CODEOWNERS enforcement: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+- Code scanning merge protection: https://docs.github.com/en/code-security/concepts/code-scanning/merge-protection
+- Pull request standardization: https://docs.github.com/en/pull-requests/reference/managing-and-standardizing-pull-requests
