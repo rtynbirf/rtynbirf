@@ -1697,3 +1697,95 @@ P2:
 
 ## Changes made
 This pass updated only the separate audit report branch. No file, setting, workflow, ruleset, branch protection, issue, PR or production asset in `genesis-engine-project/genesis` was changed.
+
+
+---
+
+# Pass 12 — workflow privilege boundaries and live CI evidence (2026-12-23)
+
+## Evidence reviewed
+Re-read all 15 workflow YAML files from the live `main` tree at `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`, then inspected full contents of:
+- `.github/workflows/pentad.yml`
+- `.github/workflows/source-account-audit.yml`
+- `.github/workflows/aaps-genesis-integration.yml`
+- `.github/dependabot.yml`
+- both CODEOWNERS files
+- `.gitignore`, README and SECURITY.
+
+Also queried the current main branch metadata, required status checks, commit check-runs and latest 20 Actions runs.
+
+## Positive findings
+- All 15 workflows declare an explicit top-level `permissions:` block.
+- No `pull_request_target` or `workflow_run` trigger was found in the 15 workflow files.
+- All detected third-party action references in the 15 workflows are full commit-SHA pins; the only detected `uses:` references are pinned SHA values.
+- The active `main` branch metadata confirms protection and required checks `agent-pr-gate`, `selftest`, `integrity-contracts`, with enforcement level `everyone`.
+- `main` current required status-check metadata is readable; the current branch SHA is `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`.
+- The current commit's Actions check-runs endpoint returned completed successful `genesis` runs. The latest 20 repository workflow runs included many successful `genesis-v05-watch` runs and one cancelled run. This does not substitute for the three required status contexts or prove all product tests pass.
+- `aaps-genesis-integration.yml` uses `contents: read`, SHA-pinned checkout/setup-python/upload-artifact, and executes the integration test suite. This is a useful least-privilege pattern.
+
+## P1 — write-capable workflow tokens are broader than the read/audit jobs require
+Two workflows grant repository-wide `contents: write` at workflow scope:
+1. `pentad.yml`: writes its own journal/state files and commits/pushes them to main.
+2. `source-account-audit.yml`: reads and analyzes repository/account metadata, then preserves a snapshot on a feature branch.
+
+For `source-account-audit.yml`, the audit and capability-discovery steps are read-only, but the entire job inherits `contents: write`. A compromised dependency, script, or malicious change on the branch could therefore access a write-capable token during the read-only analysis steps. The workflow currently runs on a named feature branch and workflow_dispatch; it does not use a pull_request_target trigger, but the token scope remains wider than the read-only work requires.
+
+Remediation:
+- Split source-account-audit into a read-only job with `contents: read`, `actions: read`, `issues: read`, `pull-requests: read`, `security-events: read`, and a separate persistence job with `contents: write`.
+- Pass only the required, schema-validated output artifact between jobs; treat it as untrusted input and validate paths, sizes, and expected file names before committing.
+- Scope the write job to the expected branch and use explicit path allowlists.
+- For pentad, isolate the append-only commit/push into a small write job; keep self-test and observation read-only. Add strict validation of generated paths and diff before commit.
+
+## P1 — pentad suppresses rebase failures before attempting push
+In `pentad.yml`, the write step contains:
+`git pull --rebase origin "$GITHUB_REF_NAME" || true`
+This masks every rebase error, not only benign transient races. A conflict or invalid repository state can therefore be silently ignored until push retries fail. This obscures the root cause and makes the recovery loop harder to reason about.
+
+Remediation:
+- Remove unconditional `|| true`.
+- Handle expected non-fast-forward races explicitly: fetch, test rebase result, abort and fail with diagnostics on conflict; retry only a bounded, known-safe path.
+- Add a post-push verification that the remote branch contains the intended commit and journal/state hashes.
+- Add a concurrency group for this workflow so scheduled and push-triggered runs cannot race to write the same ledger.
+- Ensure the main ruleset and branch protection intentionally permit or prohibit this bot write path. The current ruleset observation did not establish a bypass; do not assume the bot can bypass protections.
+
+## P1 — source audit declares broad read scopes at workflow scope
+The source audit declares `actions: read`, `issues: read`, `pull-requests: read`, and `security-events: read` for the whole job. Only the steps that query those API families need them. Once split into collection and persistence jobs, separate scopes further where possible; use per-job permissions and do not pass a token into subprocesses that do not need it.
+
+## P2 — workflow dependency lockfile is absent from the inspected .github/workflows inventory
+The workflows use SHA-pinned actions, which is already strong practice. GitHub now documents an optional workflow dependency lockfile that can record all action dependencies and their verified source repositories. This feature is plan-dependent (GitHub Enterprise Cloud for lockfile generation/enforcement described in current docs), so treat it as a future option, not a universal requirement. If unavailable, retain full SHA pins and Dependabot updates; add a CI validator that rejects mutable tags/branches.
+
+## P2 — explicit permissions are a positive, but need automated regression enforcement
+Although every workflow declares a permissions block, static presence alone does not prove that the grants are least-privilege. Add a policy check that:
+- requires explicit permissions;
+- rejects `write-all`;
+- rejects write scopes outside a small allowlist;
+- requires a documented reason for `contents: write`;
+- detects dangerous triggers and untrusted checkout patterns;
+- verifies every external action is pinned to a full SHA;
+- checks timeout-minutes and concurrency for workflows that mutate shared state.
+
+## Live CI evidence limits
+- Current main SHA and protected-branch status were confirmed.
+- Required status check names were confirmed from branch metadata.
+- Commit check-runs endpoint returned 12 completed checks, including successful `genesis` runs; it did not provide a complete proof that each required context is green on the exact current SHA.
+- The latest 20 Actions runs were mostly successful `genesis-v05-watch` runs, with one cancelled run; this is a bounded sample, not a historical reliability calculation.
+- No full test suite was executed in this audit.
+- No production code, workflow, ruleset, branch protection, secret, or main branch was modified.
+
+## Updated priority backlog
+P0:
+1. Keep the existing main protection and required checks; obtain admin-level verification of PR review and bypass settings.
+2. Keep every external action SHA-pinned and make the pin policy a required CI check.
+
+P1:
+3. Split read-only collection from write-capable persistence in source-account-audit.
+4. Isolate pentad's write job; remove silent rebase error suppression and add bounded conflict-safe recovery.
+5. Verify the bot commit path is compatible with main ruleset/branch protection and has an auditable policy.
+6. Add static least-privilege workflow policy enforcement.
+
+P2:
+7. Add optional action dependency lockfile if supported by the repository plan; otherwise maintain SHA pins plus Dependabot.
+8. Add automated checks for concurrency, timeout, trigger safety, token propagation and output validation.
+
+## Changes made
+Only this separate audit report branch was updated. The GENESIS repository's `main`, production code, workflows, rulesets and settings were not changed.
