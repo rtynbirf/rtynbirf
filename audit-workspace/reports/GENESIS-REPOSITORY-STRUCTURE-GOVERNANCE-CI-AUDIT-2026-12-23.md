@@ -2145,3 +2145,67 @@ The DAG is dynamic inside the execution domain. Governance checks constrain plan
 - GENESIS implementation changes: none in this pass.
 - Existing runtime architecture conformance: NOT ASSESSED in this pass; requires source-level repository inspection.
 - SLSA conformance: NOT CLAIMED.
+
+
+---
+
+# Pass 17 — fresh read-only snapshot of GENESIS main and GitHub repository hygiene (2026-12-23)
+
+## Scope and evidence
+Repository: `genesis-engine-project/genesis`; default branch: `main`; public; repository metadata reports size 218,452 KB. Read-only inspection only.
+Fetched current-main copies of README.md, SECURITY.md, LICENSE, CODEOWNERS, .github/CODEOWNERS, .github/workflows/genesis-v05-watch.yml, .github/workflows/integrity-contracts.yml and .gitignore. Checked presence/absence of CONTRIBUTING.md, CODE_OF_CONDUCT.md, LICENSE.md, .github/pull_request_template.md, pyproject.toml, requirements.txt, and several guessed governance filenames. Queried open PRs and issues. A guessed path returning 404 is evidence only for that exact path, not proof no equivalent file exists elsewhere.
+
+## Repository hygiene findings (confirmed)
+1. `CONTRIBUTING.md` at root: absent (404).
+2. `CODE_OF_CONDUCT.md` at root: absent (404).
+3. `SECURITY.md`: present; contains project-specific disclosure and security claims. Review accuracy and operational ownership; do not duplicate it.
+4. `LICENSE`: present (MIT). Do not add a duplicate LICENSE.md.
+5. `CODEOWNERS` at root: present, currently `* @rtynbirf`.
+6. `.github/CODEOWNERS`: present and also assigns all paths to `@rtynbirf`. Duplicate CODEOWNERS files should be consolidated to one supported canonical location; GitHub's documented search order should be checked and effective ownership tested. Do not invent organization teams.
+7. `.github/pull_request_template.md`: absent at this exact path. Search other supported template locations before concluding there is no template.
+8. `pyproject.toml` and `requirements.txt`: absent at root. This is not automatically a defect for a standard-library-first project; add packaging/dependency metadata only if the project distribution/import model requires it.
+9. `.gitignore` currently contains only `__pycache__/` and `*_run.txt`. Review generated outputs, test caches, local envs, build/dist, coverage, editor/OS artifacts, secrets and temporary evidence; add patterns only after inventorying which generated files are intentionally versioned.
+10. README claims a broad feature surface and gives many direct test commands. It also embeds a visual identity and a hand-maintained file/folder/commit/release passport. The passport is dated 2026-12-16 and should be generated from the exact commit or clearly labelled as a snapshot; stale hand-maintained counts are a documentation drift risk.
+11. README's test section documents numerous suites, including DAG, runtime, pipeline, artifact gate, media and distributed runtime. This is meaningful evidence of implemented test surfaces, but not proof that every capability is production-ready.
+12. `.github/workflows/genesis-v05-watch.yml` has an unrestricted `push` trigger, but its `pull_request` trigger has a narrow explicit `paths` allowlist. Changes to other runtime modules, tests, docs, or governance files may not trigger this workflow unless covered by another workflow. This is a material coverage/bypass risk; replace fragile path lists with always-on lightweight admission checks plus domain-specific path filters, or prove complete coverage with a generated changed-path-to-required-check map.
+13. The same workflow pins checkout and setup-python actions to full commit SHAs and sets `permissions: contents: read`, both positive controls.
+14. `.github/workflows/integrity-contracts.yml` also uses read-only contents permission and SHA-pinned actions. It has path filters on both push and pull_request; coverage must be reconciled with all files that influence integrity behavior.
+15. The fetched `genesis-v05-watch.yml` contains a large sequential test suite and a five-minute timeout only for media-tool installation. Review job-level timeout, total runtime, test sharding, failure diagnostics and caching; do not split jobs until dependency/order requirements are mapped.
+16. Root appears to use a flat Python-module layout: README directly references modules such as `runtime_v06.py`, `planner_v06.py`, `distributed_v09.py` and many test modules. This is a confirmed architectural observation from README/workflow, not a complete file-tree inventory. No bulk move is recommended without full import and workflow dependency graph.
+17. Open PR search returns numerous active, stacked proposals, including #38–#52 and earlier work. PR descriptions explicitly distinguish single-host prototypes, unknown outcomes, no exactly-once claim, no production authority and pending integration. Treat PR status and each exact head's checks as separate evidence; do not count open PR implementations as merged main capabilities.
+18. Open PR descriptions include a tracked-Python graph for 92 source-account repositories and 2,635 files. This is a useful bounded static-analysis result reported by the PR, but it is not a full runtime dependency graph and is not evidence that the PR is merged.
+
+## Current GitHub-oriented recommendations
+### P0
+- Add a concise `CONTRIBUTING.md` explaining supported Python version, exact local test commands, change sizing, evidence requirements, PR process, security-sensitive changes and how to report defects.
+- Add a PR template in a supported location with purpose, scope, risk, changed contracts, tests (including negative tests), migration/rollback, exact head SHA and limitations.
+- Audit every workflow trigger and changed-path filter. Every change must receive at least one baseline admission check; critical runtime/security/governance changes must activate their owning domain checks. Add a meta-test that proves path coverage.
+- Review effective branch protection/rulesets, required checks, required approvals, stale review dismissal, conversation resolution, force-push/deletion restrictions, merge queue need, and who can bypass. Repository metadata alone does not expose these settings; they remain UNVERIFIED.
+- Consolidate duplicate CODEOWNERS files and verify every referenced owner/team is real and has access. Current wildcard owner is a single account; decide whether that single-maintainer model is intentional.
+### P1
+- Add CODE_OF_CONDUCT.md only if maintainers are prepared to enforce it; choose an appropriate policy rather than copying blindly.
+- Add issue forms/templates for bug, security report pointer, feature proposal and architecture decision; validate labels referenced by templates exist.
+- Expand .gitignore after checking actual tracked/generated artifacts; avoid ignoring evidence files that are deliberately part of the project.
+- Generate README project metrics from the same commit being documented; separate facts, aspirational roadmap and unverified claims.
+- Add a reproducible developer setup/test entry point (Makefile, tox/nox, or documented script) only after defining the project's actual environment matrix.
+- Review repository-level Dependabot alerts, secret scanning/push protection, code scanning, private vulnerability reporting, Actions policy and environment protections. These settings were not readable in this inspection and are UNVERIFIED, not presumed disabled.
+### P2
+- Consider package layout migration only after a complete tree/import/workflow inventory, compatibility plan and history-preserving move strategy.
+- Consider a docs index/architecture map, decision records (ADRs), support policy and release notes; prioritize based on contributor friction and project lifecycle.
+
+## Progress accounting — do not fabricate one global completion percentage
+A defensible percentage requires a defined denominator and acceptance criteria. The current snapshot is not a complete tree/settings/CI execution audit, so a single "GENESIS is X% complete" would be misleading.
+For the GitHub hygiene subset explicitly checked:
+- Present: README, LICENSE, SECURITY, root CODEOWNERS, .github/CODEOWNERS, two inspected workflows, .gitignore = 8 confirmed artifacts.
+- Missing at checked canonical paths: CONTRIBUTING.md, CODE_OF_CONDUCT.md, .github/pull_request_template.md = 3.
+- Not assessed: branch protection/rulesets, required checks, repository security settings, Actions policy, issue templates, tags/releases, full workflow inventory, full tracked tree, package/reproducibility policy = 8 categories.
+This is a checklist count, not a quality score or repository-wide percentage.
+
+## Updated work status
+- Current main source inspection: partial, read-only.
+- Governance file presence: partially verified.
+- CI workflow security: two workflows inspected; SHA pinning and read-only token permissions confirmed in both.
+- CI trigger completeness: a concrete narrow-PR-path risk found in genesis-v05-watch.
+- Full repository structure and all workflows: not yet inventoried.
+- Branch protection/security settings: not verified.
+- No changes to GENESIS main, settings, PRs or source code.
