@@ -1260,3 +1260,85 @@ P1:
 - Full Actions history, all workflow definitions, all open branches/PRs, all source-account repositories and security settings were not exhaustively audited in this pass.
 - Latest green checks are scoped to the current commit and sampled workflows, not the entire test inventory or real production acceptance.
 - Target main was not modified.
+
+
+---
+
+# Addendum — pass 8: live GitHub governance, PR gates and branch topology
+Inspection date: 2026-12-23. Target repository: `genesis-engine-project/genesis`. Main SHA observed: `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`.
+
+## 1. Live repository state
+- Repository is public, MIT, default branch `main`; last push observed 2026-12-23 11:52:44 UTC; 21 open PRs.
+- Recursive tree at the observed main SHA: 1,191 blobs and 83 directories (1,274 tree entries; not truncated).
+- 51 branches returned by the first 100-branch page: 1 main, 1 audit branch, 1 Dependabot branch, 3 governance branches, 45 agent branches (classification from returned names). All 51 API branch entries report `protected=false`; protection is provided by the repository ruleset for main, not by classic per-branch protection.
+- 15 workflow files exist under `.github/workflows/`.
+- One active repository ruleset, `main-stream0-gate`, targets only `refs/heads/main`, with enforcement active and no bypass actors.
+- Recent main Actions sample: latest `GENESIS integrity contracts`, `pentad`, and `genesis-v05-watch` runs completed successfully at SHA prefix `6357fead`. This is a sampled CI result, not a full test-suite result.
+
+## 2. P0 governance defect: ruleset does not require pull requests or reviews
+The active ruleset contains only:
+- block non-fast-forward updates;
+- block branch deletion;
+- require status checks `agent-pr-gate`, `selftest`, `integrity-contracts` with strict up-to-date policy.
+
+It does **not** contain `pull_request` requirement, minimum approving reviews, Code Owner approval, stale-review dismissal, approval by someone other than the last pusher, or conversation resolution. This is a material mismatch with `.github/CODEOWNERS`, whose comment says owners are mandatory for review. A CODEOWNERS file does not itself enforce review; GitHub requires a corresponding branch rule/ruleset setting. The classic branch-protection endpoint returned 403 to this integration, so no additional classic protection is claimed.
+
+Recommended remediation:
+1. Add `pull_request` required rule for main.
+2. Require at least one approval from someone other than the last pusher (or two approvals if project staffing supports it); dismiss stale approvals after new commits.
+3. Enable require Code Owner review, and require all review conversations resolved.
+4. Keep required checks, but validate their trigger semantics as described below.
+5. Define explicit bypass policy; current ruleset has no bypass actors, which is fail-closed but may need a documented emergency path.
+
+## 3. P0 CI defect: required check can be absent on a legitimate PR
+The ruleset requires `integrity-contracts`. The workflow `.github/workflows/integrity-contracts.yml` is path-filtered for both `push` and `pull_request` to a narrow set of integrity-related paths. Live PR #48 (`agent/capability-passport-gate-v01` → `main`) changes `capability_acceptance_v01.py`, tests and migration/architecture documents, but does not touch the integrity workflow's path list. Its check-runs contain `selftest`, `agent-pr-gate` and two `genesis` runs, but **no `integrity-contracts` check**. The combined status is pending. This is consistent with the required check not being emitted for that PR and can block merge even though the other PR checks are green.
+
+Remediation options:
+- Best: create a small always-triggered required workflow (e.g. `required-checks.yml`) on every `pull_request` to main, with stable job names. It should aggregate the relevant path-filtered workflows and explicitly treat non-applicable suites as a successful, visible `skipped/not-applicable` result.
+- Or remove `integrity-contracts` as a global required check and replace it with a stable aggregator that knows when the integrity suite is required.
+- Do not rely on a path-filtered workflow as a universally required check unless every PR is guaranteed to emit that check.
+- Test PRs touching unrelated files, integrity files, workflow files, docs only, and non-`agent/*` source branches.
+
+## 4. Branch and PR topology needs governance
+There are 51 branch refs and 21 open PRs. Several PRs are intentionally stacked (e.g. #52 → #51 → #50 and #45 → #43), while others target main. This is not automatically wrong, but it creates merge-order and review-dependency risk.
+
+Recommended:
+- Document stacked-PR policy and base-branch dependency graph.
+- Mark every PR with `depends-on` / `blocked-by` metadata and a clear merge order.
+- Add an automated stale-branch report (last commit date, PR link, ancestor/descendant relation, merged/closed status).
+- Delete merged branches automatically; close abandoned branches only after preserving provenance.
+- Add labels for `stacked`, `needs-independent-review`, `production-blocked`, `audit-only`.
+- Never merge a child PR before its base PR is merged/rebased and its evidence is regenerated.
+
+## 5. Confirmed metadata/structure drift (reconfirmed live)
+- README's opening passport still says 343 files / 29 folders / 188 commits / last updated 2026-12-16 / 1 release, and identifies the project as GENESIS v0.5 and references `rtynbirf/genesis-v05`. The live main tree has 1,191 blobs and 83 directories. The README opening identity and counters are stale.
+- CITATION.cff still identifies `genesis-v05`, version `0.5.0`, date `2026-11-28`, and the old repository URL.
+- Root `CODEOWNERS` and `.github/CODEOWNERS` both exist. Keep `.github/CODEOWNERS` as the canonical GitHub-recognized location and remove the duplicate only after confirming no project-specific tooling reads it. Add ownership for the canonical file itself (already `/.github/`).
+- `.github/dependabot.yml` exists and configures weekly GitHub Actions updates, with major-version ignores for checkout, upload-artifact and setup-python. This is a positive control; it is not evidence that dependency graph, Dependabot alerts, security updates, secret scanning, push protection or code scanning are enabled.
+- `SECURITY.md` exists and directs users to Private vulnerability reporting, but the repository setting could not be verified via available integration permissions. State remains UNKNOWN.
+
+## 6. Production and limitation register check
+At the current main SHA, `KNOWN_LIMITATIONS.md` contains 46 table rows; identifiers L-29, L-30 and L-31 each appear twice. This confirms the duplicate-ID defect previously reported. The file's row count (46) is not the number of unique limitations (43). A uniqueness validator is warranted.
+`MIGRATION_ACCEPTANCE.md` still states G0–G4 PARTIAL and G5 BLOCKED, G6 ABSENT, G7 NOT_RUN. No evidence in this pass authorizes resuming real production.
+
+## 7. Priority actions updated
+P0:
+1. Amend main ruleset to require PRs and independent approvals, Code Owner reviews and resolved conversations.
+2. Replace path-filtered required status check `integrity-contracts` with a stable always-emitted aggregator or equivalent.
+3. Correct duplicate limitation IDs with a non-destructive crosswalk and uniqueness test.
+4. Keep production pause and freeze in force until the existing owner approvals and production gates are satisfied.
+
+P1:
+5. Reconcile README passport and CITATION.cff with the maintained project identity and current tree; preserve historical v0.5 provenance.
+6. Establish stacked PR dependency/merge policy and branch cleanup automation.
+7. Verify repository security settings with an admin-capable path: dependency graph, Dependabot alerts/security updates, secret scanning, push protection, code scanning, private vulnerability reporting.
+8. Add workflow coverage for all change classes and ensure required checks have stable names and always report.
+9. Document a single canonical source of truth for CODEOWNERS; remove duplicate only after confirming consumers.
+10. Add reproducible CI/test environment and test-to-capability evidence.
+
+## 8. Evidence limits
+- Live repository metadata, branch list, active ruleset JSON, recent workflow runs/jobs, open PR list, PR #48 file list/check-runs, README, CITATION, CODEOWNERS, Dependabot, SECURITY, migration acceptance and limitations were inspected.
+- Classic branch-protection endpoint returned HTTP 403; settings not exposed by the active integration are UNKNOWN.
+- Security and analysis toggles are not exposed by the available integration; do not infer them from files.
+- 51 branches and 21 PRs are the observed first-page/current snapshots, not a historical census.
+- No source repository changes were made. Only the separate account audit report branch was updated.
