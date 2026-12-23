@@ -637,3 +637,111 @@ These recommendations use GitHub's current repository, pull-request, workflow-sy
 
 ### Integrity statement
 No target-repository workflow, source file, branch protection rule, PR or main branch was modified in this follow-up. Only this audit report branch is updated. Findings are observations from current fetched files and PR metadata; anything requiring a run log, organization setting, or live ruleset read remains UNKNOWN until directly inspected.
+
+---
+
+## 2026-12-23 follow-up II — complete workflow census, path-filter defects, PR topology
+
+### Evidence snapshot
+Target: `genesis-engine-project/genesis`, `main`, recursive tree SHA `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`.
+All 15 workflow files under `.github/workflows/` were fetched and inspected. All 21 currently open PRs were enumerated from GitHub's open-PR endpoint. This is a source-level audit; no workflow run was launched and no runtime behavior is inferred beyond the source.
+
+### GH-23 — HIGH: two PR path filters omit files covered by push filters
+1. `aaps-genesis-integration.yml`: `push.paths` includes `AAPS/integrations/commons_taskgraph_adapter.py` and `AAPS/integrations/commons-requirements.txt`, but `pull_request.paths` omits both. A PR changing only either file can skip this integration contract.
+2. `aaps-cycle-registry.yml`: `push.paths` includes `AAPS/architecture/cycle_artifact_coverage.v0.1.0.json`, but `pull_request.paths` omits it. A PR changing only the coverage specification can skip its validation.
+Fix: define a single shared path list per workflow (or add an automated parity test) and require push/PR coverage sets to match unless an explicit documented reason says otherwise. Add a regression test that mutates each listed path independently and asserts the intended workflow is scheduled.
+
+### GH-24 — MEDIUM: no explicit job timeout in 11 of 15 workflows
+Explicit `timeout-minutes` exists only in `source-account-audit.yml`, `full-cycle-1585-validation.yml`, `genesis-v05-watch.yml`, and `source-account-audit.yml` (source audit has 30). The source census confirms the actual set with timeout is: `source-account-audit.yml`, `full-cycle-1585-validation.yml`, and `genesis-v05-watch.yml` — **3/15**, not 4/15. Eleven workflows have no explicit timeout. (The first sentence above is superseded by this corrected count.)
+Fix: set explicit, evidence-based job timeouts for every workflow. Separate expected long media/production validations from quick contract jobs; avoid a single excessive timeout for all.
+
+### GH-25 — MEDIUM: concurrency policy is inconsistent
+Concurrency is explicitly configured in 6/15 workflows: `full-cycle-1585-validation.yml`, `genesis-v05-watch.yml`, `production-cycle-212.yml`, `source-account-audit.yml`, `stream0-closeout.yml`, plus one? Recount from fetched source: these are **5/15**. The other ten have no explicit concurrency group.
+Fix: decide per workflow whether runs are independent, replaceable, or mutually exclusive. Use cancellation for obsolete read-only PR checks where safe; never cancel a writer or durable production operation midway without a recovery contract. Use resource-specific group keys, not a global lock.
+
+### GH-26 — MEDIUM: v0.5-named workflow remains active in current CI
+`genesis-v05-watch.yml` runs tests and checks against legacy v0.5-era root modules, with scheduled execution and broad path filters. It may be intentional compatibility surveillance, but its name and root-level file paths can mislead contributors about the supported current product.
+Fix: classify it explicitly as legacy compatibility monitoring, document its owner and sunset/retention condition, or migrate its tests into a clearly named compatibility suite. Do not remove it until its unique coverage is mapped.
+
+### GH-27 — MEDIUM: workflow portfolio lacks a uniform execution contract
+The 15 workflows use a mixture of Python 3.11 and 3.12, some use explicit timeouts/concurrency and others do not, and domain path filters are maintained independently. Action references observed in the workflows are pinned to 40-character commit SHAs; this is a positive control, not a defect.
+Fix: create a small shared policy/checker that validates: explicit minimal permissions, immutable action refs, explicit timeout, concurrency intent, trigger/path parity, and required status-check names. Keep domain test commands independent; do not force all subsystems into one monolithic workflow.
+
+### 15-workflow census (source-level)
+| Workflow | Token permissions | Path filter | Timeout | Concurrency | Review note |
+|---|---|---:|---:|---:|---|
+| aaps-commons-integration.yml | contents:read | yes | no | no | narrow contract; add timeout/concurrency policy |
+| aaps-cycle-registry.yml | contents:read | yes | no | no | GH-23: coverage JSON absent from PR paths |
+| aaps-genesis-integration.yml | contents:read | yes | no | no | GH-23: adapter and requirements absent from PR paths |
+| aaps-singulyar-integration.yml | contents:read | yes | no | no | narrow contract; add timeout |
+| aaps-source-drift.yml | contents:read | yes | no | no | drift contract; add timeout |
+| apo-chemu-agent-pr-gate.yml | contents:read | no | no | no | all PRs trigger; base-branch checker design is useful; add timeout |
+| apo-chemu-production-validation.yml | contents:read | yes | no | no | inspect shell verdict aggregation and test working directory in next pass |
+| full-cycle-1585-validation.yml | contents:read | yes | yes | yes | bounded validation; explicit non-cancel policy |
+| genesis-v05-watch.yml | contents:read | yes | yes | yes | legacy naming/coverage scope requires decision |
+| integrity-contracts.yml | contents:read | yes | no | no | contract gate; add timeout |
+| invariant-witness.yml | contents:read | no | no | no | manual witness artifact only; does not itself persist to repository |
+| pentad.yml | contents:write | paths-ignore | no | no | GH-21; intentional writer needs serialization and explicit failure semantics |
+| production-cycle-212.yml | contents:read | yes | no | yes | useful concurrency control; add timeout |
+| source-account-audit.yml | contents:write + read scopes | yes | yes (30) | yes | GH-20; split read and publish jobs; continue-on-error hides evidence preservation failure |
+| stream0-closeout.yml | contents:read | yes | no | yes | add timeout |
+
+Note: 15/15 observed workflow action references use immutable 40-hex commit SHAs where `uses:` is present. This does not establish that the SHAs are approved, current, or safe; dependency update/review remains necessary. The census shows explicit `contents:write` in exactly two workflows: pentad and source-account-audit.
+
+### GH-28 — HIGH: open PR stack is deep and mixes independent work with chained work
+There are 21 open PRs. Several are intentionally stacked, not independently mergeable:
+- #42 -> base branch from #40; #38 -> base branch from #35; #45 -> base branch from #43; #51 -> base branch from #50; #52 -> base branch from #51.
+- Retry/recovery/fencing work is split across #35, #38, #40, #42, #43, #44, #45, #46, #50, #51, #52, and #28. The titles indicate overlapping runtime semantics and test claims. Treating them as 12 unrelated merge candidates risks duplicate contracts or inconsistent intermediate states.
+- Other main-based work includes #39 source provenance, #41 Python dependency graph, #36 temporal integrity, #37 episode registry, #47 process identity guard, #48 capability passport gate, #49 production preflight, and #30 migration census evidence.
+Disposition: maintain a PR dependency DAG with one canonical contract per capability. Review base/head ancestry, changed-file overlap, tests, and current-main compatibility before merge. Merge stack roots first; rebase dependent PRs only after parent integration. Do not merge a PR merely because its own branch CI is green if its base is an unmerged feature branch.
+
+### PR inventory (all open at snapshot)
+| PR | Topic | Base | Draft |
+|---:|---|---|---:|
+| #52 | Resume DAG Runtime after witnessed supervised continuation | agent/process-kill-restore-drill-v01 | yes |
+| #51 | Prove retry continuation across real OS process termination | agent/dag-retry-runtime-v01 | yes |
+| #50 | Bind supervised retry continuation to DAG execution and artifact publication | agent/retry-continuation-v01 | yes |
+| #49 | Real episode-engine preflight before production mutations | main | yes |
+| #48 | Fail-closed capability passport acceptance pre-gate | main | no |
+| #47 | Reject ambiguous process identities in loop contracts | main | no |
+| #46 | Durable multi-host fencing with fail-closed epochs | main | yes |
+| #45 | Fence process journal creation against concurrent dispatch | agent/os-process-supervisor-v01 | yes |
+| #44 | Prove fail-closed recovery after hard OS-process termination | main | no |
+| #43 | Durable POSIX worker process supervision | main | yes |
+| #42 | Supervised one-shot retry continuation | agent/retry-safety-default-deny-v01 | no |
+| #41 | Full tracked-Python source dependency graph | main | no |
+| #40 | Default-deny runtime retries without explicit worker safety | agent/retry-effect-reconciliation-v01 | no |
+| #39 | Immutable source commit and capability blob provenance | main | no |
+| #38 | Durable side-effect intent and reconciliation ledger | agent/retry-fencing-v01 | no |
+| #37 | Dynamic episode registry validation on current main | main | no |
+| #36 | Event-time temporal integrity and immutable review receipts | main | no |
+| #35 | Durable single-use retry fencing | main | no |
+| #32 | Bind evolved runtime workers to independently tested source bytes | main | no |
+| #30 | G0 census evidence 92/92 + session green-light log | main | no |
+| #28 | Durable OS-process supervision and crash-safe recovery classification | main | yes |
+
+### Revised verified progress (audit work, not engine maturity)
+- 15/15 workflow files fetched and source-level reviewed: **100% inventory/review pass**; runtime log verification and path-trigger experiments remain pending.
+- 21/21 open PRs enumerated: **100% open-PR inventory**; full diff/test/check review remains pending.
+- Two concrete path-filter omissions confirmed (GH-23).
+- 2/15 workflows have contents:write; both need explicit writer threat model, least-privilege review and failure semantics.
+- 3/15 workflows define explicit timeouts.
+- 5/15 workflows define explicit concurrency groups.
+- 2/15 workflows have identified source-level failure-suppression patterns (pentad and source-account-audit).
+- Target `main` changes in this audit: **0**.
+
+### Next tests required before claiming CI correctness
+1. Run a synthetic PR changing only each of the three omitted path entries and verify the corresponding workflow is scheduled.
+2. Validate every required status check against branch protection/rulesets; a skipped workflow must not leave a required check permanently pending or accidentally satisfy acceptance.
+3. Exercise pentad network failure, rebase conflict, rejected push, and empty commit paths; assert exact non-zero/UNKNOWN semantics.
+4. Force source snapshot publication failure and verify the audit verdict is not PASS when durable evidence is required.
+5. Review #41 dependency graph coverage against all tracked Python files and imports; compare it to a fresh generated graph from main.
+6. For the retry stack, test the full ancestry and merged-parent sequence on a disposable branch before any merge to main.
+
+### Sources and practice orientation
+- GitHub Actions secure use: https://docs.github.com/en/actions/reference/security/secure-use
+- Workflow syntax and job-level permissions: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+- Repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+- PR templates, code owners, protected branches, rulesets: https://docs.github.com/en/pull-requests/reference/managing-and-standardizing-pull-requests
+
+These references are a comparison baseline only. They are not a mandatory GENESIS architecture or a substitute for project-specific evidence.
