@@ -376,3 +376,181 @@ Disposition: define a reusable workflow baseline: explicit minimal permissions a
 
 ### Measurement correction — recursive test inventory
 A second exact recursive-tree count shows **141** Python files matching `test_*.py` across the whole repository: **48 at the root and 93 nested**. The earlier figure of 48 was the root-level count, not the repository-wide total. Treat 141 as the correct recursive test-file count. This correction is important for the forthcoming path-filter coverage and test ownership map.
+
+
+---
+
+## 2026-12-23 follow-up: verified root disposition map and corrections
+
+Snapshot: target repository `genesis-engine-project/genesis`, branch `main`, recursive Git tree SHA `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`. The snapshot contains **1,191 blobs, 83 tree entries/directories, and 129 direct root entries**. These counts are snapshot-specific and must be refreshed before a migration PR.
+
+### Root disposition map — all 129 entries
+
+This is a **proposed disposition map, not an instruction to move files immediately**. "Candidate" means dependency/reference analysis and a migration PR are required first. Existing domain directories are retained; their contents require separate inventory.
+
+| Root entry | Kind | Proposed disposition / guard |
+|---|---|---|
+| `.dom` | directory | retain: domain metadata; inspect ownership |
+| `.github` | directory | retain in place pending subtree inventory |
+| `.gitignore` | file | keep at root; expand safely after tracked-artifact census |
+| `AAPS` | directory | retain: AAPS domain |
+| `AGENTS.md` | file | keep at root (agent/repository instructions) |
+| `CHANGELOG.md` | file | keep at root (repository-standard metadata) |
+| `CITATION.cff` | file | keep at root (repository-standard metadata) |
+| `CODEOWNERS` | file | remove only after confirming .github/CODEOWNERS canonical; current root copy is shadowed |
+| `GENESIS` | directory | retain: production domain |
+| `GENESIS_3_1_EVALUATION_2026-12-21.md` | file | manual semantic classification required; retain until evidence |
+| `GENESIS_CONSTITUTION.md` | file | candidate: docs/governance/; preserve root link |
+| `GENESIS_ENGINE_ARCHITECTURE_TARGET_v1.md` | file | candidate: docs/architecture/; preserve links |
+| `INV_LEDGER.jsonl` | file | classify as config, run manifest, ledger or evidence; do not move until consumers found |
+| `KNOWN_ISSUES.md` | file | candidate: docs/status/ or keep root-linked |
+| `LICENSE` | file | keep at root (repository-standard metadata) |
+| `README.md` | file | rewrite at root as current GENESIS Engine landing page |
+| `REPO.txt` | file | preserve; classify as legacy migration source; split/archive only with provenance |
+| `REPORT.md` | file | candidate: docs/status/ or docs/roadmap/; merge only after semantic comparison |
+| `SECURITY.md` | file | keep at root (repository-standard metadata) |
+| `SHA256SUMS.txt` | file | candidate: docs/provenance/; verify exact manifest scope and regeneration procedure |
+| `TODO.md` | file | candidate: docs/status/ or docs/roadmap/; merge only after semantic comparison |
+| `WORK_REPORT.md` | file | candidate: docs/status/ or docs/roadmap/; merge only after semantic comparison |
+| `admitted_worker_registry_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `banner.png` | file | candidate: assets/ or docs/media/; check README/site references |
+| `capability_gap_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `creative_discovery_v10.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `data` | directory | retain: data domain; classify datasets |
+| `decree_verification_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `demo` | directory | retain: examples/demo domain |
+| `distributed_fixtures_v09.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `distributed_v09.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `dm` | directory | retain: append-only journal domain |
+| `docs` | directory | retain: documentation domain |
+| `engine_v0_2.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `event_witness_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `execution_claim_ledger_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `execution_supervisor_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `fixed_point_run.json` | file | classify as config, run manifest, ledger or evidence; do not move until consumers found |
+| `forge-divider.svg` | file | candidate: assets/ or docs/media/; check README/site references |
+| `genesis_contracts_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `genesis_core_v09.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `genesis_loop_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `genesis_pipeline_v07.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `genesis_recovery_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `hologram.json` | file | classify as config, run manifest, ledger or evidence; do not move until consumers found |
+| `independent_witness_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `integrity_criteria_registry_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `integrity_model_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `intent_runtime_v08.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `lattice.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `llm_anthropic_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `llms.txt` | file | keep at root if intentionally published; validate generated/current content |
+| `media_adapters_v07.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `meta_operator.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `noo` | directory | retain: NOO domain |
+| `operator_genesis_run.json` | file | classify as config, run manifest, ledger or evidence; do not move until consumers found |
+| `operator_space_v06.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `pentad` | directory | retain: automation domain |
+| `planner_v06.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `production` | directory | retain: production domain |
+| `real_video_runtime_v08.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `reconcile.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `repo-muse.svg` | file | candidate: assets/ or docs/media/; check README/site references |
+| `revo-page.svg` | file | candidate: assets/ or docs/media/; check README/site references |
+| `run_operator_genesis.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `runtime_v06.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `sandbox_execution_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `sandbox_worker_adapter_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `scripts` | directory | retain: scripts; inventory entrypoints |
+| `semantic_core_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `source_event_import_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `state_reconstruction_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `test_admitted_worker_registry_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_capability_gap_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_capability_registry.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_constitutional_review_register.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_creative_discovery_v10.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_decree_verification_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_distributed_v09.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_event_witness_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_execution_claim_ledger_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_execution_supervisor_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_final_artifact_gate_v07.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_genesis_contracts_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_genesis_core_media_v09.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_genesis_core_v09.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_genesis_loop_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_genesis_pipeline_v07.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_genesis_recovery_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_identifier_ledger.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_independent_witness_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_integrity_criteria_registry_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_integrity_law_document.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_integrity_model_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_intent_runtime_v08.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_mcr_counterexample_register.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_mcr_v030.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_media_adapters_v07.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_media_runtime_bridge_v07.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_one_run_real_media_v07.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_planner_v06.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_real_video_runtime_v08.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_refresh_review_package_digests.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_review_package_manifest.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_runtime_v06.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_sandbox_execution_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_sandbox_worker_adapter_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_semantic_core_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_source_account_audit.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_source_baseline_validator.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_source_capability_discovery.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_source_capability_evidence.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_source_overlap_audit.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_state_reconstruction_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_stream0_closeout_status.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_v05.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_v06.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_visual_qa_v09.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_worker_admission_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `test_worker_evolution_v01.py` | file | candidate: tests/; first preserve discovery and workflow references |
+| `tools` | directory | retain: engineering tools |
+| `validate_capability_registry.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `validate_source_baseline.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `validate_source_capability_evidence.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `visual_qa_v09.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `witness_v05.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `worker_admission_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `worker_evolution_v01.py` | file | candidate: src/genesis/ or tools/ by responsibility; build import graph before move |
+| `ДОРОЖНАЯ-КАРТА.md` | file | candidate: docs/status/ or docs/roadmap/; merge only after semantic comparison |
+
+### GH-18 — HIGH: README is materially stale
+Directly re-read the first 100 lines of root `README.md`. It presents "GENESIS v0.5", uses image assets from `rtynbirf/genesis-v05`, and reports a 343-file / 29-folder passport dated 2026-12-16. The current target main tree is 1,191 files / 83 directories. Its feature descriptions also describe some v0.6–v0.9 capabilities as implemented while the same README explicitly notes limitations later in the document.
+Disposition: replace the landing page with a current GENESIS Engine description, verified architecture map, reproducible setup/test commands, capability maturity labels (implemented/tested/experimental/planned), known limitations, production proof links and governance links. Retain historical v0.5 material as a clearly labelled history section or archived document; do not silently erase lineage.
+
+### GH-19 — HIGH: CODEOWNERS precedence was previously stated incorrectly
+GitHub's documented search order is `.github/CODEOWNERS`, then root `CODEOWNERS`, then `docs/CODEOWNERS`. Therefore the current effective file is `.github/CODEOWNERS`; the root `CODEOWNERS` is shadowed, not preferred. Both files currently assign `@rtynbirf`, while the effective file includes `/.github/ @rtynbirf`. The previous report wording that the root file takes precedence is corrected here.
+Disposition: keep one canonical `.github/CODEOWNERS`; add meaningful path ownership only for actual write-authorized maintainers; explicitly own the CODEOWNERS file; verify required code-owner approval separately in the ruleset/branch-protection configuration. Remove the shadowed root copy only in a dedicated PR after checking links and branch-specific expectations.
+
+### GH-20 — HIGH: source-account audit is not read-only end-to-end
+The workflow name and first three audit steps suggest read-only collection, but the same job has `contents: write`, creates a dated snapshot, commits, rebases and pushes. The publication step has `continue-on-error: true`. This is a confirmed mismatch between the workflow's stated purpose and actual behavior.
+Disposition: separate a read-only audit job from a dependent publication job. Make publication success/failure a distinct required evidence field. If publication is mandatory for the audit to be accepted, publication failure must fail the acceptance gate. Never mark the audit fully successful when its evidence snapshot was not preserved.
+
+### GH-21 — HIGH: pentad can suppress recovery and persistence failures
+The current workflow uses `git pull --rebase ... || true`; after three failed pushes the loop can finish without a final non-zero failure. The observation command also converts errors to a successful shell continuation using `|| echo`.
+Disposition: classify observation failure explicitly; propagate rebase/push exhaustion as failure when durable journal persistence is required; make retries bounded and idempotent; serialize writers; verify branch rules without bypass. Keep transient observation failure separate from persistence failure in the run verdict.
+
+### GH-22 — MEDIUM: repository metadata is inconsistent with current inventory
+Root `.gitignore` contains only `__pycache__/` and `*_run.txt`. It does not yet document a complete safe policy for Python environments, build outputs, caches, IDE files, local secrets and generated media. However, a broad ignore template would risk hiding real production artifacts.
+Disposition: first classify tracked/generated/temporary/secret-bearing paths; then add narrow patterns with explicit allowlists for fixtures and production evidence. Add a CI check that rejects accidentally tracked secrets and unexpected generated files.
+
+### Root inventory migration rules
+- No bulk relocation until a tracked-file reference/import/workflow/documentation graph exists.
+- Root Python modules are candidates for `src/genesis/` or `tools/`; root `test_*.py` are candidates for `tests/`. These are not safe moves until import semantics, unittest/pytest discovery, workflow paths and external scripts are tested.
+- Preserve repository-standard metadata at root: README, LICENSE, SECURITY.md, CITATION.cff, CHANGELOG, CONTRIBUTING and CODE_OF_CONDUCT when added.
+- Preserve `REPO.txt` as source evidence until its history, purpose and consumers are established. Its content begins with an older migration-plan narrative and contains subjective "keep/transform/kill" advice; that text is not an authoritative deletion policy.
+- Keep production manifests, run records, ledgers and evidence distinguishable from examples and test fixtures. Never mix generated evidence into source-code packages merely to achieve a tidy tree.
+
+### Revised progress — audit work only
+- Root tree census: 129/129 entries identified (100% inventory); semantic/dependency validation for each proposed move remains incomplete.
+- README mismatch: confirmed; remediation not yet applied.
+- CODEOWNERS precedence: verified and prior wording corrected.
+- Privileged workflow logic: source-account-audit and pentad step-level findings confirmed.
+- Other workflow semantic review: incomplete; metadata scan does not equal full audit.
+- Target-repository remediation: 0% confirmed. This report-only update does not modify target `main`.
