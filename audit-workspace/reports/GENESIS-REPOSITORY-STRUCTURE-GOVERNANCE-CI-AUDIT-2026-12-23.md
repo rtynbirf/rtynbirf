@@ -860,3 +860,61 @@ P1:
 - GitHub skipped required check behavior: https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks
 - GitHub CODEOWNERS enforcement: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 - GitHub ruleset PR/review/status rules: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+
+
+---
+
+# Addendum — pass 8: open-PR file overlap and integration collision map
+Inspection: 2026-12-23 14:25 UTC+03. Target main SHA unchanged. Read-only inspection of changed-file lists for all 21 open PRs; no target changes.
+
+## 1. Confirmed file collisions
+The PRs are not isolated changes. The following exact paths are modified by multiple concurrently open PRs:
+
+| Shared path | PRs | Integration concern |
+|---|---|---|
+| .github/workflows/genesis-v05-watch.yml | #28, #35, #38, #40, #42, #43, #44, #49, #50, #51 | CI workflow edits can overwrite triggers/jobs or cause inconsistent suite membership |
+| docs/assurance/REVIEW_PACKAGE.json | #28, #35, #38, #40, #42, #43, #44, #45, #48, #50, #52 | Concurrent evidence registry edits; stale content SHA and lost updates likely without sequential integration |
+| docs/migration/KNOWN_LIMITATIONS.md | #28, #35, #38, #40, #42, #43, #44 | Duplicate IDs and concurrent append/renumber conflict |
+| docs/migration/MIGRATION_LOG.md | #35, #38, #42, #43, #44, #45, #46, #49 | Append-only log updates need a single serialized integration sequence |
+| docs/migration/AGREEMENT_IMPLEMENTATION_MATRIX.md | #36, #43, #44, #46, #48, #49 | Status claims can drift or overwrite each other |
+| runtime_v06.py | #40, #50, #52 | Retry policy, DAG continuation and runtime behavior are changing in parallel |
+| process_supervisor_v01.py | #28, #43, #45 | Competing/overlapping supervisor implementations and contract evolution |
+| test_process_supervisor_v01.py | #28, #43, #45 | Same test surface; integration must reconcile test assumptions |
+| retry_effect_ledger_v01.py | #38, #42 | Retry ledger and continuation layer need one canonical interface |
+| docs/provenance/process_supervisor_v01.md | #43 only (new), adjacent provenance in #28/#45 | Ensure one source of truth after supervisor consolidation |
+
+## 2. Concrete integration order recommendation
+Do not merge these PRs in arbitrary chronological order. Suggested sequence after code review and exact-head CI:
+1. #35 single-use retry fence and #40 default-deny retry policy — establish safe primitive and policy.
+2. #38 durable side-effect intent/reconciliation ledger — define side-effect truth and ambiguity handling.
+3. #42 one-shot retry continuation — consume fence + effect ledger under exact NOT_EXECUTED proof.
+4. Choose one canonical process supervisor among #28/#43/#45; compare contracts and implementation before merging. Do not merge duplicate implementations as-is.
+5. #44 process-kill recovery drill — prove the chosen supervisor/journal path under real OS termination.
+6. #46 multi-host fencing — only after durable single-host/process fencing works; require real multi-host test evidence.
+7. #50 DAG retry runtime bridge, then #52 DAG resume — integrate only after lower-level retry/supervisor contracts stabilize.
+8. #51 second process-kill/restore scenario as independent regression coverage, if it adds a distinct fault mode.
+9. #49 real-engine preflight remains separate from retry chain and must preserve the project-wide production freeze.
+10. #41 source dependency discovery and #39 source pin verification can be reviewed/merged as independent read-only audit tooling, subject to their own acceptance.
+
+This is a recommended dependency order based on changed files and PR titles, not a proof of semantic dependency. Before merging, inspect imports/contracts and run exact integrated CI. Any PR may have hidden dependencies not visible from its changed-file list.
+
+## 3. Quantified collision
+- 21 open PRs inspected.
+- 21/21 changed-file lists retrieved.
+- At least 10 shared paths appear across multiple PRs.
+- REVIEW_PACKAGE.json is touched by 10 PRs.
+- genesis-v05-watch.yml is touched by 10 PRs.
+- Runtime, process-supervisor and retry-effect components have direct code/test overlap.
+- This is a material merge-conflict and semantic-integration risk; individual green checks cannot replace combined-stack acceptance.
+
+## 4. New backlog items
+P0:
+- Establish a serialized integration train for shared workflow/evidence/limitations/migration-log files.
+- Select one process-supervisor implementation; document rejected alternatives and differential evidence.
+- Define canonical interfaces for retry fence, side-effect ledger, continuation and DAG resume before merging their consumers.
+- Require combined-stack tests on the merge candidate SHA, not only isolated PR-head tests.
+
+P1:
+- Add automated overlap detection for open PRs and report high-risk shared-file clusters.
+- Store the PR dependency graph and merge order in the audit report or a generated integration plan.
+- Add a check that rejects duplicate IDs in KNOWN_LIMITATIONS and validates append-only log order.
