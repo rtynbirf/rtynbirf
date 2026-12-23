@@ -957,3 +957,116 @@ The latest three main workflow runs remain SUCCESS on exact SHA 6357fead7f43:
 - genesis-v05-watch run 51256859411
 
 These are the three most recent runs returned by Actions API, not the complete CI matrix.
+
+
+---
+
+# Addendum — pass 7: source/test inventory correction, target architecture and production acceptance state
+Inspection date: 2026-12-23. Target: genesis-engine-project/genesis, main SHA 6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b.
+
+## 1. Correction to pass 6 test count
+The previous pass reported 48 Python test files. That was a counting-scope error: the earlier expression only matched root-level test_*.py paths. A complete recursive filename match now finds 141 test files:
+- 48 at repository root;
+- 11 under AAPS/;
+- 82 under GENESIS/production/.
+
+This correction supersedes the earlier 48-total statement. The 141 files are enumerated, not executed. The recursive tree still contains 283 Python files total.
+
+## 2. Build/dependency and contributor metadata
+A recursive exact-path inventory found no standard Python packaging/test/dependency files among:
+pyproject.toml, setup.py, setup.cfg, tox.ini, pytest.ini, requirements.txt, requirements-dev.txt, uv.lock, poetry.lock, Pipfile, Makefile, Dockerfile, compose.yaml.
+No root CONTRIBUTING.md, CODE_OF_CONDUCT.md, or SUPPORT.md was found. The project uses many explicit stdlib unittest commands in README and CI, and some media/sandbox paths require external executables such as ffmpeg, ffprobe and Docker. Absence of a package manifest is not automatically a defect for a stdlib-first repository, but it leaves dependency/tool versions, supported Python versions, reproducible environment setup and a single canonical test command under-specified.
+
+P1 recommendations:
+- Add a minimal pyproject.toml for project metadata, supported Python versions, formatter/linter/type-check/test tool configuration and optional dependency groups; do not introduce runtime dependencies merely for convention.
+- Add a machine-readable external-tool matrix for ffmpeg/ffprobe/Docker and pin or verify versions/digests in CI.
+- Add CONTRIBUTING.md with bootstrap, exact test commands, test-selection rules, formatting, security reporting and PR evidence requirements.
+- Add CODE_OF_CONDUCT.md and SUPPORT.md if the project is intended for external collaboration; use standard, maintained templates and make scope explicit.
+- Provide one deterministic command (or CI matrix) that runs all relevant suites, and distinguish unit, integration, media, Docker and production-gated tests.
+
+## 3. Newly confirmed documentation drift
+- Root README still presents the project as GENESIS v0.5 — Operator Genesis + неподвижная точка, and its decorative repository passport claims 343 files, 29 folders, last updated 2026-12-16, one release. Current main tree is 1,191 files and 83 directories, and the repository now contains the target migration/architecture and GENESIS Core v0.9 material. The README has newer sections later in the file, but the opening identity/count table is stale and internally misleading.
+- CITATION.cff still names the project genesis-v05, version 0.5.0, release date 2026-11-28, and repository-code: https://github.com/rtynbirf/genesis-v05. The current target is genesis-engine-project/genesis. Citation metadata should be reconciled with the actual maintained target, while preserving historical citation/version information in a changelog or release record rather than silently erasing provenance.
+- SECURITY.md describes a private vulnerability reporting route, but this audit did not have permission/evidence to inspect whether the GitHub setting is enabled. Mark setting state UNKNOWN until confirmed in repository settings.
+- Root CODEOWNERS and .github/CODEOWNERS remain duplicated; .github/CODEOWNERS is the canonical candidate location. Its comment says owners are mandatory for review, while the active ruleset does not require PR review or Code Owner approval.
+- Root README links to the old genesis-v05 project identity in its opening presentation. Update badge/image URLs, repository identity, file/folder counters, version/release claims, and primary contribution/architecture links in one reviewed documentation pass.
+
+P1: documentation drift is a concrete maintenance defect because users, citation tools and contributors are directed to a different repository/version than the maintained target.
+
+## 4. Explicit implementation/production state from canonical project registers
+The target's docs/migration/MIGRATION_ACCEPTANCE.md states acceptance is per capability, not per repository; copying a file or passing a unit test does not constitute migration acceptance. Current system gates:
+- G0 source preservation: PARTIAL
+- G1 discovery: PARTIAL
+- G2 contracts: PARTIAL
+- G3 foundation: PARTIAL
+- G4 fault tolerance: PARTIAL
+- G5 real production: BLOCKED by production pause
+- G6 self-evolution/admission: ABSENT
+- G7 parallel operation and independent rollback acceptance: NOT_RUN
+
+The target's docs/migration/KNOWN_LIMITATIONS.md records 43 numbered limitation identifiers but contains duplicate identifiers L-29, L-30 and L-31 (each appears twice in distinct rows). This makes references ambiguous and can cause one limitation to overwrite or conceal another in downstream tooling. Do not silently renumber history: create a correction map (old ID + exact row fingerprint → canonical new ID), update cross-references, and add a CI uniqueness check for future IDs.
+
+Selected material limitations already acknowledged by the repository:
+- Authority approvals are not yet cryptographically authenticated; production key registry/rotation/revocation absent.
+- Distributed runtime is shared-filesystem/multi-process; multi-host deployment not proven.
+- No independent external signed checkpoint custody.
+- Witness still shares some imported primitives with producer-side code.
+- Pixel-statistical QA does not establish semantic, editorial, rights or aesthetic acceptance.
+- No fully proven self-expanding worker admission cycle.
+- End-to-end restore/rollback drill is NOT_RUN.
+- Real EP003 production run is not authorized; current production pipeline is paused.
+- Sandbox has fake-CLI tests but no real Docker daemon isolation/escape acceptance.
+- Binary media store retention/GC and replication policy are not enforced.
+These are not newly invented bugs; they are source-of-truth project limitations, restated here as current acceptance blockers.
+
+## 5. Architecture review — alignment and remaining gap
+Positive architectural alignment:
+- GENESIS_ENGINE_ARCHITECTURE_TARGET_v1.md explicitly defines Intent → Specify → Decompose → Plan → Schedule → Execute → Verify → Accept, with replan/recovery and a prohibition on self-certifying output.
+- GENESIS_CONSTITUTION.md separates intended meaning, interpreted meaning, world claims, evidence, uncertainty and disagreement; it rejects self-certification of semantic claims.
+- docs/architecture/CONTRACTS.md defines distinct statuses (PASS, FAIL, UNKNOWN, ABSENT, UNAVAILABLE, NOT_RUN, INCONCLUSIVE, BLOCKED, PARTIAL) and a causal chain from Intent to Release.
+- docs/architecture/DEPENDENCY_GRAPH.md labels its graph partial and records observed imports/runtime edges instead of claiming a complete executable schedule.
+- Core v0.9 has tests for missing Decree, invalid authority signature, missing checkpoint, worker failure, exact artifact binding and retry authorization.
+
+Remaining architecture gap:
+The target architecture's M1–M8 milestones and definition-of-done include real requested output, interruption-safe resume, injected failure/replan, independently verified acceptance, process improvement and reproducibility. The current migration acceptance table remains PARTIAL/BLOCKED/ABSENT/NOT_RUN for the corresponding system gates. Thus the architecture is a useful target and several mechanisms are implemented, but universal autonomous production is not accepted.
+
+## 6. Test design observations (static review only)
+- test_distributed_v09.py covers contention, leases, stale claim fencing, failure blocking, exact QA-subject binding and an end-to-end distributed pipeline; three tests may skip when ffmpeg is unavailable. CI must report those skips distinctly from executed checks.
+- test_genesis_core_v09.py covers mandatory Decree/Authority, missing checkpoint, exact final artifact binding and retry blocking.
+- GENESIS/production/cycle-212/test_intent_to_film_e2e_v1.py explicitly labels its end-to-end path as synthetic media. It is not proof of a real production film.
+- GENESIS/production/cycle-212/test_engine.py verifies 212-step source parsing, fail-closed missing/duplicate IDs, source-bound evidence, output hashes, path escape and human-attestation fields. The human attestation is an auditable declaration, not cryptographic identity proof (also stated in the package README).
+- Test file count alone does not establish coverage. Coverage mapping, mutation testing, branch coverage, property-based tests and real failure/restore tests remain to be collected.
+
+## 7. Priority backlog additions
+P0:
+1. Keep production pause and freeze intact; do not run or release a real production episode without the existing required owner approvals.
+2. Correct the duplicate L-29/L-30/L-31 limitation identifiers with an explicit crosswalk and uniqueness validation.
+3. Repair required CI check semantics and PR/review enforcement from pass 6; test skipped jobs and non-agent branch names.
+
+P1:
+4. Reconcile README and CITATION.cff with the maintained target repository/version and actual tree counters.
+5. Add a minimal reproducible developer/test environment specification and canonical test runner; inventory external tools and pin/verify versions.
+6. Add contribution/support/conduct documentation if external contribution is intended.
+7. Make security-setting claims evidence-based; verify private vulnerability reporting, secret scanning, push protection, Dependabot and code scanning in GitHub settings.
+8. Add a test-to-capability traceability report, distinguishing tests executed, skipped, failed, and not run.
+9. Add real Docker daemon and process-kill/restart/restore acceptance on an isolated test host; no production side effects.
+10. Define durable binary-store retention, garbage collection, backup and replication policy before admitting production workers.
+
+## 8. Revised audit coverage and confidence
+- Complete recursive tree listing: 1,191/1,191 blobs, truncated=false.
+- Python files: 283 enumerated.
+- Test files: 141 enumerated (48 root + 11 AAPS + 82 GENESIS/production); NOT EXECUTED in this audit.
+- Standard package/dependency/test configuration inventory: exact filename scan completed; none of the listed standard files found.
+- Key project governance/architecture/migration documents: read selectively, not every Markdown file.
+- Core runtime modules: selected files read statically; not all 283 Python modules.
+- Production acceptance: read canonical gate and limitation registers; G5 remains BLOCKED in source of truth.
+- Dynamic tests, full coverage, SAST, secret scan, dependency/license/SBOM, real Docker and restore drills: NOT RUN.
+- Target main modifications: 0.
+- Audit report updated on the separate account audit branch only.
+
+## 9. Official GitHub guidance consulted
+- Repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+- CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+- Rulesets creation and configuration: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository
+- Available ruleset protections, including PR reviews, Code Owner reviews, conversation resolution and code scanning: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+- Dependency review: https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review
