@@ -1141,3 +1141,122 @@ P1: (5) enable PR/review/Code Owner enforcement or correct CODEOWNERS comments a
 - pentad direct-write conflict: statically established design risk; no production push attempted.
 - Settings for private vulnerability reporting, secret scanning, push protection, Dependabot alerts, code scanning and environment protection: UNKNOWN/not inspected.
 - No target main files changed. Audit changes remain isolated to account audit branch.
+
+
+---
+
+# Addendum — pass 8: current main, fail-closed loop, Actions and repository governance
+Inspection time: 2026-12-23 14:46 Europe/Berlin (GitHub commit timestamps UTC). Target main HEAD: `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`.
+
+## 1. Main advanced since earlier audit snapshots
+Recent main commits show active hardening, not a static codebase:
+- `2e0704d`: GENESIS loop v0.1 added; its original commit explicitly stated that generated code was not sandboxed and used a scripted LLM for tests.
+- `6357fea`: programmatic `run_loop()` now fails closed by default, before calling the LLM or executing checks; local execution requires explicit `allow_local_exec=True`. A regression test proves default BLOCKED, no LLM call and no criteria file creation.
+- The latest commit is GitHub-verified (`verification.verified=true`, reason `valid`).
+- The latest commit's Actions sample shows three workflow runs completed successfully: GENESIS integrity contracts, pentad and genesis-v05-watch. The integrity-contracts job's steps all succeeded, including compile, executable integrity/registry tests, normative law/constitution tests, independent Witness regression tests and the GENESIS loop law check.
+- This is a scoped green result for this SHA and these workflows, not a complete 141-file test run, full CI history, production acceptance or proof of model quality.
+
+## 2. Important newly confirmed repository protections
+The current `main` branch metadata reports `protected=true` and `protection.enabled=true`. Required status contexts are:
+`agent-pr-gate`, `selftest`, `integrity-contracts`.
+
+An active repository ruleset exists:
+- ID: `30273547`
+- Name: `main-stream0-gate`
+- Scope: `refs/heads/main`
+- Enforcement: `active`
+- Required checks: the same three contexts above
+- Strict status-check policy: enabled
+- Force-push and branch deletion: blocked
+- Bypass actors: none; current user bypass is `never`
+
+Correction to pass 7: do not describe the main branch as having no protection. It is protected and has an active ruleset. The verified gap is narrower: the ruleset currently contains only non-fast-forward, deletion and required-status-check rules. It does NOT require PR reviews, Code Owner approval, conversation resolution, signed commits, linear history, merge queue or deployment/environment gates. The ruleset's exact JSON was inspected. The branch-protection endpoint itself returned 403 to this integration, so unexposed settings beyond the branch metadata are UNKNOWN, not absent.
+
+A notable policy mismatch remains: root and .github CODEOWNERS are duplicated, and their "mandatory review" wording overstates what the active ruleset enforces. GitHub only treats CODEOWNERS as mandatory when an administrator enables required reviews and Code Owner approval; a CODEOWNERS file alone routes review requests, it does not enforce approval.
+
+## 3. CI state and interpretation
+For latest main SHA:
+- Actions API returned 57 total workflow runs on main; the 10 most recent sampled runs were completed successfully.
+- The latest commit has three workflows in the recent run sample, all SUCCESS.
+- The integrity-contracts job had all 11 listed steps successful.
+- Combined legacy commit statuses endpoint returned no status objects; check-runs endpoint returned 12 completed successful check runs (multiple runs named genesis plus pentad and integrity-contracts).
+- Required status contexts exist in ruleset, but this inspection does not prove that every required context is emitted on every relevant PR event or that every PR path triggers the same gate. Add a PR event matrix test: same-repo branch, agent/* branch, external fork, docs-only, workflow-only, cancelled/skipped job, rerun and stale-head update. A required check that is skipped or has a different name can create either a false block or a missing protection gap.
+
+## 4. Security boundary of the new GENESIS loop
+Static inspection of `genesis_loop_v01.py` and `docs/GENESIS_LOOP.md` confirms:
+- The child runner executes generated code using Python `exec` in a subprocess.
+- `resource.setrlimit` limits CPU and address space where available, but this is not filesystem, network, credential or host isolation.
+- The CLI requires `--allow-local-exec`; programmatic callers separately require `allow_local_exec=True`.
+- Default API behavior returns BLOCKED before LLM invocation and before contract checks. The new regression test covers this.
+- Documentation explicitly says this flag is NOT a sandbox and directs untrusted execution to the digest-pinned fail-closed sandbox adapter.
+This is a good fail-closed improvement, but local opt-in must remain limited to trusted code. Do not call this generated-code execution sandboxed.
+
+Static inspection of `sandbox_worker_adapter_v01.py` shows it requires an immutable image reference of the form `name@sha256:<64 hex>`, an explicit allowlist, and rejects image mismatch. It binds a content-hashed output manifest and supports optional artifact-store publishing. This is source-level evidence only; real Docker daemon isolation/escape acceptance remains open in L-38.
+
+## 5. Migration acceptance document has internal contradictions
+The current `docs/migration/MIGRATION_ACCEPTANCE.md` contains:
+- Compact G0–G7 matrix: G0–G4 PARTIAL, G5 BLOCKED, G6 ABSENT, G7 NOT_RUN.
+- Detailed A–J matrix: A–E and G PARTIAL, F BLOCKED, H NOT_RUN, I PARTIAL in one section.
+- A later "Attached-plan A–J gate mapping" says A/B/C/D/E/G/H PARTIAL, F BLOCKED, I NOT STARTED, J NOT RUN.
+- Another section describes organization/repository creation and an agent PR gate, while the later section calls I NOT STARTED as a new-account transfer.
+This is not necessarily a runtime bug, but it is a governance/documentation defect: "I" conflates repository hardening and account transfer. Split Gate I into I-a target repository governance and I-b independent account/source isolation; define a single canonical status table and have all summaries derive from it. Also clarify whether G6 is ABSENT or PARTIAL (the detailed table says PARTIAL, compact table says ABSENT) by defining whether "admission contract exists" counts as partial implementation or not.
+
+## 6. Limitation register ID duplicates reconfirmed
+The live `KNOWN_LIMITATIONS.md` contains duplicate identifiers:
+- L-29 occurs twice (production pause and Polymath Docker sandbox).
+- L-30 occurs twice (Core interrupted media run and Polymath strict-evidence default).
+- L-31 occurs twice (Lex-Domus event hash metadata and Recovery v0.1 process restart).
+The register has rows through L-43 but 43 unique-looking labels are not 43 unique identifiers. Preserve provenance with an old-ID + row-fingerprint → new-ID crosswalk; do not silently rewrite references. Add a CI parser that fails on duplicate IDs and checks all in-repo references resolve.
+
+## 7. Repository organization — GitHub-conformant target
+Official GitHub guidance was checked on 2026-12-23:
+- A README plus license, citation, contribution guidelines and code of conduct help communicate project expectations.
+- GitHub recommends Dependabot alerts, secret scanning, push protection and code scanning for repository security (where supported by plan and configuration).
+- CODEOWNERS must be under .github/, root or docs; if multiple exist, GitHub uses the first in precedence order: .github/CODEOWNERS, then root, then docs. Keep exactly one canonical file at .github/CODEOWNERS.
+- CODEOWNERS owners need write permission. To make approvals mandatory, enable required PR reviews and "Require review from Code Owners" in branch protection/rulesets.
+- PR templates, issue templates, protected branches and rulesets standardize changes and enforcement.
+- Dependency review can detect newly introduced vulnerable packages and license/dependency changes in PRs; make it a required check where available.
+
+Concrete remediation:
+1. Keep one canonical `.github/CODEOWNERS`; delete the root duplicate only in a reviewed PR after confirming identical coverage. Ensure every owner/team has write access and protect `.github/CODEOWNERS` itself.
+2. Extend `main-stream0-gate` with at least one approving review, Code Owner review for protected paths, conversation resolution, and explicit stale-approval dismissal; consider signed commits and linear history according to maintainer workflow. Keep no-bypass for production-sensitive paths.
+3. Ensure required checks are stable, emitted for all PR sources, and never accidentally skipped. Document exact check names and use a small required PR gate that aggregates optional jobs correctly.
+4. Add PR template with intent, risk, changed contracts, evidence, tests, rollback, migration/limitation impact and production-pause acknowledgement. Add issue templates for bug, security report and feature proposal; do not route sensitive vulnerability details into public issues.
+5. Add `CONTRIBUTING.md` with environment setup, canonical test commands, architecture map, test tiers, coding style, evidence format and PR workflow. Add `SUPPORT.md` and `CODE_OF_CONDUCT.md` if external contributions/support are intended.
+6. Reconcile README passport, current repository identity, old genesis-v05 image/badge URLs, file/folder counts, version and release claims. Reconcile CITATION.cff with the maintained repository/version while preserving historical citation.
+7. Verify repository settings for Dependabot alerts, secret scanning, push protection, code scanning, private vulnerability reporting and dependency graph. This audit cannot assert settings not exposed by the API.
+8. Add dependency review, CodeQL or another supported SAST, secret scanning, SBOM/license inventory and artifact provenance. Scope scanners to the actual dependency/runtime model; no dependency manifest does not mean there are no external tools.
+9. Add a canonical `pyproject.toml` or minimal environment specification only after deciding the Python support matrix. Define external tool versions for ffmpeg, ffprobe and Docker; do not add arbitrary runtime packages.
+10. Add reproducible CI test tiers: fast unit, contract/property, integration, media/Docker sandbox, fault/recovery and release acceptance. Publish passed/failed/skipped/not-run counts separately.
+
+## 8. Revised current-state percentages (scope-specific, not "product completion")
+- Repository tree enumeration: 100% of the tree captured in pass 6 (1,191 blobs; not re-enumerated in pass 8).
+- Test-file inventory: 141 test files counted, NOT EXECUTED as a complete suite.
+- Latest-main workflow sample: 3/3 latest workflow runs SUCCESS; latest integrity-contracts job steps: 11/11 SUCCESS.
+- Main protection: enabled; active ruleset 1/1 confirmed; required contexts 3; review/Code Owner enforcement absent from the ruleset JSON.
+- Migration acceptance: no global product-completion percentage is defensible. Capability-level compact gates are still PARTIAL/BLOCKED/ABSENT/NOT_RUN.
+- Production acceptance: BLOCKED by explicit production pause.
+- Target main modifications made by this audit: 0.
+
+## 9. Priority additions
+P0:
+1. Keep production pause; no production run/release based on this audit.
+2. Fix duplicate L-29/L-30/L-31 identifiers via traceable crosswalk and uniqueness CI.
+3. Resolve G6 and Gate I status contradictions in one authoritative acceptance register.
+4. Ensure required PR checks run reliably on every PR class; do not assume latest push-green proves PR protection.
+
+P1:
+5. Add required PR and Code Owner review enforcement to the active main ruleset.
+6. Remove duplicate CODEOWNERS file after reviewed canonicalization; ensure owners have write permissions.
+7. Add PR/issue templates, CONTRIBUTING, support/conduct docs as appropriate.
+8. Repair README/CITATION identity drift and old asset URLs.
+9. Verify security feature settings and add supported scanners/dependency review/SBOM.
+10. Execute full test matrix, real Docker isolation, process-kill recovery and independent restore acceptance on isolated non-production infrastructure.
+
+## 10. Scope and confidence
+- Current repo metadata, latest main commit, commit verification, branches/main protection metadata, active ruleset JSON, recent Actions sample and selected source/docs were read.
+- Static review only for loop and sandbox adapter; no code was executed in this audit.
+- Branch protection detailed endpoint returned 403; settings not exposed there remain UNKNOWN.
+- Full Actions history, all workflow definitions, all open branches/PRs, all source-account repositories and security settings were not exhaustively audited in this pass.
+- Latest green checks are scoped to the current commit and sampled workflows, not the entire test inventory or real production acceptance.
+- Target main was not modified.
