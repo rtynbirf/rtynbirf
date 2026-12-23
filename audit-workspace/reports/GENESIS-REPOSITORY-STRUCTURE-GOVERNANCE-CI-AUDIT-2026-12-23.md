@@ -1569,3 +1569,131 @@ P2:
 
 ## 6. Changes made
 Only this separate audit report branch was targeted. No production code, ruleset, main branch, PR, workflow, production pause, or release setting was modified by this pass.
+
+
+---
+
+# Pass 11 — GitHub repository structure, community health, ownership and governance (2026-12-23)
+
+## Scope and evidence
+Inspected the live `genesis-engine-project/genesis` default branch `main` via GitHub API. Tree response was complete (`truncated=false`), at commit `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`.
+
+Inventory:
+- 1,191 tracked files; 83 directories.
+- 116 files directly at repository root; 89 of those are Python files.
+- 283 Python files total; 141 files matching the repository's `test*.py` naming convention.
+- 487 Markdown files; 73 files under `docs/`.
+- 240 JSON files; 88 WAV files; 10 MP4 files.
+- GitHub repository API reports size 217,497 KB.
+- 17 tracked files are larger than 5 MiB; largest inspected asset is 37.72 MiB.
+
+## P1 — repository root is an overloaded application namespace
+89 Python files are directly in the root, including production modules, compatibility generations, CLI entry points, validators and 50+ test modules. This makes import boundaries, supported public API, ownership and test discovery harder to reason about. A `docs/` tree already exists, but the code/test separation is not consistently applied.
+
+Recommended target layout (illustrative; do not bulk-move without import and workflow migration):
+```text
+src/genesis/                 # supported import package and production code
+tests/unit/                  # isolated unit tests
+tests/integration/           # provider/runtime integration
+tests/system/                # end-to-end workflows
+tests/fixtures/              # deterministic synthetic fixtures
+docs/architecture/           # current architecture and capability map
+docs/decisions/              # ADRs and accepted design decisions
+docs/operations/             # runbooks, recovery, release procedures
+docs/security/               # threat model and security controls
+examples/                    # runnable examples, no production secrets
+scripts/                     # developer and CI utilities
+artifacts/                   # only small, explicitly versioned evidence
+GENESIS/production/           # governed production project data, if intentionally versioned
+```
+Migration sequence: introduce packaging metadata and stable imports first; add tests against both old and new import paths; move one module family at a time; update all 15 workflows, scripts, docs, and agent instructions; enforce import/test discovery in CI; only then remove compatibility shims. Keep domain production assets separate from engine source.
+
+## P1 — GitHub community-health entry points are incomplete
+Confirmed absent on `main`: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `.github/pull_request_template.md`, and `.github/ISSUE_TEMPLATE/` (directory lookup returned 404). Existing: `README.md`, `LICENSE` (MIT), `SECURITY.md`, `CITATION.cff`, `CHANGELOG.md`, Dependabot config, workflows.
+
+Remediation:
+1. Add `CONTRIBUTING.md`: supported Python versions, environment setup, test tiers/commands, formatting/type/lint checks, branch naming, commit/PR rules, evidence expectations, release process.
+2. Adopt and enforce a real `CODE_OF_CONDUCT.md` with an accountable contact and enforcement path.
+3. Add `SUPPORT.md` with supported channels, what belongs in Issues vs Discussions, response expectations and unsupported-use notice.
+4. Add issue forms for bug, security (private reporting only), feature and documentation; add config with contact links and blank-issue policy.
+5. Add a PR template requiring problem/impact, scope, risk, tests and exact run SHA, migration/rollback, security/data implications, documentation and checklist.
+6. Confirm GitHub Private Vulnerability Reporting is enabled; a SECURITY.md link alone does not prove the feature is enabled.
+
+## P1 — CODEOWNERS currently gives no meaningful subsystem separation
+Both root `CODEOWNERS` and `.github/CODEOWNERS` exist. GitHub prefers `.github/CODEOWNERS`, so the root file is redundant/ignored for ownership resolution. The active file assigns `* @rtynbirf` and `/.github/ @rtynbirf`; every subsystem has the same single owner. This is valid syntax if the account has write access, but does not create independent review or reduce the single-maintainer/bus-factor risk.
+
+Remediation:
+- Keep one canonical `.github/CODEOWNERS`; remove the redundant root copy after validating consumers.
+- Define ownership by subsystem: engine/runtime, media/providers, distributed execution, security/release, CI/workflows, docs and production assets.
+- Use GitHub teams where available; ensure every listed owner has write access.
+- Add an explicit self-ownership line for `.github/CODEOWNERS`.
+- Configure required CODEOWNER approval in branch protection/rulesets if the repository's plan and workflow support it; test a PR to verify review is requested and required.
+- Do not invent teams or reviewers: map only actual maintainers with authority.
+
+## P1 — active main ruleset protects status checks but does not itself require PR review
+Observed active ruleset `main-stream0-gate` targets `refs/heads/main`, disallows non-fast-forward updates and branch deletion, and requires strict status checks `agent-pr-gate`, `selftest`, `integrity-contracts`. It has no bypass actors and current user bypass is `never`. Branch metadata also reports `main` as protected and lists those three required checks.
+
+The branch-protection detail endpoint returned 403 (integration lacks permission), so required approving-review count, stale-review dismissal, conversation resolution, signed-commit requirement and admin enforcement could not be independently confirmed. Do not treat these as verified.
+
+Remediation:
+- Inspect branch protection settings with repository admin access.
+- Require PR before merge; at least one independent approval (two for security/release-critical changes if staffing permits); dismiss stale approvals; require resolution of review conversations; require CODEOWNER review for protected paths.
+- Keep strict required checks and add deterministic test/lint/type/security/dependency-review checks only after they are stable and consistently reported.
+- Prevent force pushes and deletion; document any emergency bypass and require an auditable post-incident review.
+- Ensure required check names are unique and emitted by trusted workflows on the exact commit SHA.
+
+## P1 — README is stale and contradicts the current repository inventory
+The live README still presents the project as `GENESIS v0.5`, references assets under `rtynbirf/genesis-v05`, and displays 343 files / 29 folders / 188 commits, updated 2026-12-16. The inspected live tree has 1,191 files / 83 directories and includes v0.6-v0.9 runtime, distributed and witness modules. This is a material mismatch for contributors and users.
+
+Remediation: make the README a current landing page, not a versioned historical scrapbook. State supported status (experimental/prototype/production), installation, one canonical quickstart, tested commands, limitations, security/reporting, contribution links, architecture map and release evidence. Move v0.5-specific narrative to `docs/history/`. Generate repository statistics in CI or remove them; do not maintain manual counts.
+
+## P2 — .gitignore is too small for a Python engineering repository
+Current file contains only `__pycache__/` and `*_run.txt`. Add justified patterns for bytecode, virtual environments, pytest/mypy/ruff caches, coverage outputs, build/dist/egg-info, local env files, editor/OS files and temporary media/render outputs. Use allow-lists/negation for intentional tracked fixtures and evidence; first audit existing tracked files so a new ignore rule does not hide required artifacts.
+
+## P2 — media binaries need a versioning policy
+The tree contains 88 WAV and 10 MP4 files; 17 files exceed 5 MiB, with a 37.72 MiB MP4 as the largest observed. This is not a current GitHub hard-limit violation (no inspected file exceeds 50 MiB), but binary churn can inflate clone/fetch/history costs.
+
+Remediation: classify each binary as source asset, immutable release deliverable, reproducible generated output, or test fixture. Keep small deterministic fixtures in Git; use Git LFS for large source media that must be versioned; use GitHub Releases or object storage for generated/release binaries, with SHA-256 manifests and provenance retained in Git. Before moving existing files to LFS, plan history migration, bandwidth/storage costs and contributor setup. Never delete or rewrite production asset history casually.
+
+## P2 — Dependabot is configured only for GitHub Actions
+The current `.github/dependabot.yml` schedules weekly GitHub Actions updates and ignores selected major updates. This is appropriate for workflow dependencies but does not demonstrate Python dependency update coverage. Determine the canonical Python dependency mechanism first (requirements/constraints/pyproject/lockfile); then enable Dependabot for that ecosystem and add reproducible lock/constraints and CI validation. Avoid unbounded `pip install` in workflows.
+
+## Positive findings
+- MIT LICENSE and CITATION.cff are present.
+- SECURITY.md exists.
+- Dependabot is enabled for GitHub Actions.
+- 15 workflows exist and had been statically reviewed in Pass 9.
+- `main` is protected; the active ruleset has strict required status checks and no bypass actors.
+- Docs are already partially categorized into architecture, assurance, decisions, engineering, governance, migration, principles, provenance and security. Preserve and strengthen this work rather than flattening it again.
+- Recent workflow history endpoint returned 3,231 runs; the 10 latest listed runs included nine successful completions and one cancellation. These are historical workflow outcomes, not proof that every required check passed on the current main SHA or that product release is ready.
+
+## Updated audit coverage statement
+- Repository tree inventory: complete for the API tree snapshot (1,191 files, 83 directories; not a semantic review of every file).
+- GitHub repository metadata, active ruleset, main branch protection metadata, CODEOWNERS, Dependabot, README, SECURITY and AGENTS: inspected.
+- Community-health file presence checks: completed for CONTRIBUTING, CODE_OF_CONDUCT, SUPPORT, PR template and issue template directory.
+- All 15 workflow definitions: statically reviewed in prior pass.
+- Full semantic review of 283 Python files: NOT DONE.
+- Execution of all 141 identified test files: NOT DONE.
+- Branch-protection review details: NOT VERIFIED (403 access restriction).
+- Full Git history size/churn and Git LFS suitability: NOT fully analyzed.
+- Overall product/repository readiness percentage: NOT ESTABLISHED.
+
+## New priority backlog
+P0:
+1. Preserve protected main and establish verified PR/review/CODEOWNER enforcement; do not weaken existing gates.
+2. Reconcile current README and capability/status claims with the implementation and evidence.
+
+P1:
+3. Add missing community-health files and issue/PR templates.
+4. Replace the flat root module/test namespace with a staged, import-safe package/test layout.
+5. Make CODEOWNERS subsystem-specific and require independent reviews for critical paths.
+6. Confirm branch protection details with admin access; record exact policy and test it with a controlled PR.
+7. Define media asset lifecycle and Git LFS/object-storage policy.
+
+P2:
+8. Expand .gitignore safely; establish Python dependency metadata/lock and Dependabot coverage.
+9. Add CI checks for CODEOWNERS syntax, required docs, markdown links, test discovery, import boundaries, repository inventory and large-file policy.
+10. Generate README badges/inventory from trusted workflow output bound to the exact commit SHA.
+
+## Changes made
+This pass updated only the separate audit report branch. No file, setting, workflow, ruleset, branch protection, issue, PR or production asset in `genesis-engine-project/genesis` was changed.
