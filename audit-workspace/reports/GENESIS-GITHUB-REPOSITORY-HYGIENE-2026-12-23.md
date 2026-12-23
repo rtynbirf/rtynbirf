@@ -652,11 +652,11 @@ All 15 workflow files under `.github/workflows/` were fetched and inspected. All
 Fix: define a single shared path list per workflow (or add an automated parity test) and require push/PR coverage sets to match unless an explicit documented reason says otherwise. Add a regression test that mutates each listed path independently and asserts the intended workflow is scheduled.
 
 ### GH-24 — MEDIUM: no explicit job timeout in 11 of 15 workflows
-Explicit `timeout-minutes` exists only in `source-account-audit.yml`, `full-cycle-1585-validation.yml`, `genesis-v05-watch.yml`, and `source-account-audit.yml` (source audit has 30). The source census confirms the actual set with timeout is: `source-account-audit.yml`, `full-cycle-1585-validation.yml`, and `genesis-v05-watch.yml` — **3/15**, not 4/15. Eleven workflows have no explicit timeout. (The first sentence above is superseded by this corrected count.)
+Explicit `timeout-minutes` exists in `source-account-audit.yml`, `full-cycle-1585-validation.yml`, and `genesis-v05-watch.yml`: **3/15**. The other 12 workflows have no explicit timeout.
 Fix: set explicit, evidence-based job timeouts for every workflow. Separate expected long media/production validations from quick contract jobs; avoid a single excessive timeout for all.
 
 ### GH-25 — MEDIUM: concurrency policy is inconsistent
-Concurrency is explicitly configured in 6/15 workflows: `full-cycle-1585-validation.yml`, `genesis-v05-watch.yml`, `production-cycle-212.yml`, `source-account-audit.yml`, `stream0-closeout.yml`, plus one? Recount from fetched source: these are **5/15**. The other ten have no explicit concurrency group.
+Concurrency is explicitly configured in **5/15** workflows: `full-cycle-1585-validation.yml`, `genesis-v05-watch.yml`, `production-cycle-212.yml`, `source-account-audit.yml`, and `stream0-closeout.yml`. The other ten have no explicit concurrency group.
 Fix: decide per workflow whether runs are independent, replaceable, or mutually exclusive. Use cancellation for obsolete read-only PR checks where safe; never cancel a writer or durable production operation midway without a recovery contract. Use resource-specific group keys, not a global lock.
 
 ### GH-26 — MEDIUM: v0.5-named workflow remains active in current CI
