@@ -2209,3 +2209,114 @@ This is a checklist count, not a quality score or repository-wide percentage.
 - Full repository structure and all workflows: not yet inventoried.
 - Branch protection/security settings: not verified.
 - No changes to GENESIS main, settings, PRs or source code.
+
+
+---
+
+# Pass 18 — complete recursive tree census, active ruleset and live CI snapshot (2026-12-23)
+
+## Scope and exact snapshot
+Repository: `genesis-engine-project/genesis`, public, default branch `main`.
+Recursive Git tree SHA: `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`; GitHub returned `truncated=false`.
+Repository metadata: size 218,452 KB; open_issues_count 21 (GitHub counter includes open PRs); default branch main.
+No files or settings in GENESIS were modified during this pass.
+
+## Corrected full-tree inventory
+The earlier Pass 17 statement that the full tree was not inventoried is superseded for the tracked-tree census: the recursive Git tree was retrieved completely.
+- 1,274 total tree entries: 1,191 blobs and 83 directories.
+- 283 tracked Python files.
+- 487 Markdown files.
+- 240 JSON files.
+- 16 YAML workflow/config files by extension; exactly 15 files under `.github/workflows/`.
+- 88 WAV, 10 MP4, 29 PNG, 6 JPG, 3 SVG, 5 CSV, 10 TXT, 3 JSONL, 2 GZ, 1 SHA256SUMS, 1 CFF, 1 gitignore, and 4 extensionless blobs.
+- Major top-level areas include `.dom`, `.github`, `AAPS`, `GENESIS`, `data`, `demo`, `dm`, `docs`, `noo`, `pentad`, `production`, `scripts`, `tools`, alongside a substantial flat root-level Python module/test layout.
+- This is a tracked Git tree inventory, not a complete semantic dependency map, runtime reachability graph, or code quality score.
+
+## Important correction to earlier governance findings
+- Root `CODEOWNERS` is present (12 bytes) and `.github/CODEOWNERS` is present (196 bytes): two copies exist. The effective CODEOWNERS location/order and contents must be reconciled; do not assume both are applied.
+- `.github/dependabot.yml` is present. Earlier generic recommendation to add Dependabot configuration is withdrawn; inspect its ecosystems/schedules and separately verify whether Dependabot alerts/security updates are enabled.
+- `docs/security/THREAT_MODEL.md` exists; security documentation is more substantial than the earlier root-only check suggested.
+- The repository already has substantial architecture, assurance, provenance, migration, governance and decision documentation under `docs/`. A blanket proposal to create these folders is inappropriate; improve the existing information architecture and remove duplication/drift instead.
+- `docs/architecture/DEPENDENCY_GRAPH.md`, `docs/assurance/REQUIREMENT_TRACEABILITY.md`, `docs/assurance/REVIEW_PACKAGE.json`, `docs/governance/RELEASE_POLICY_v1.0.md`, `docs/security/THREAT_MODEL.md` and provenance domain documents exist. Their freshness and generated-vs-manual status need verification.
+- 283 Python files coexist with a flat root-level module/test layout and multiple domain subtrees. This is a real maintainability/inventory concern, not proof the code must be moved. Use existing dependency-graph work (including PR #41) as evidence, then plan any package migration incrementally.
+- `.gitignore` remains only 23 bytes; review against tracked/generated artifacts, but do not blanket-ignore current media/evidence assets.
+- Earlier Pass 17 exact-path absences remain: root `CONTRIBUTING.md`, root `CODE_OF_CONDUCT.md`, and `.github/pull_request_template.md` were not found at those paths. The complete tree should be queried for alternate template locations before final absence claims.
+
+## GitHub rules and protection — newly verified
+- One repository ruleset exists: `main-stream0-gate`, ID 30273547, enforcement `active`, target `refs/heads/main`.
+- Rules: prevent non-fast-forward updates; prevent branch deletion; require status checks with strict/up-to-date policy.
+- Required contexts: `agent-pr-gate`, `selftest`, `integrity-contracts`.
+- Bypass actors: empty; current user's bypass: `never`.
+- The classic branch-protection endpoint returned 403 (integration lacks permission). Therefore classic branch protection details remain UNKNOWN; do not state that no protection exists. The active ruleset is independently confirmed.
+- Ruleset is a positive control. Next verify that each required context is reliably emitted on every relevant PR and has unique job names, and that ruleset target and bypass semantics match maintainers' intended workflow.
+
+## CI inventory and current run evidence
+- Exactly 15 workflow files are present in `.github/workflows/`: aaps-commons-integration, aaps-cycle-registry, aaps-genesis-integration, aaps-singulyar-integration, aaps-source-drift, apo-chemu-agent-pr-gate, apo-chemu-production-validation, full-cycle-1585-validation, genesis-v05-watch, integrity-contracts, invariant-witness, pentad, production-cycle-212, source-account-audit, stream0-closeout.
+- The prior Pass 17 inspection of two workflows was only a sample; this pass enumerates all 15 names but does not yet inspect all 15 YAML bodies.
+- Actions API reported 3,239 total workflow runs at query time. The 20 most recent visible runs were overwhelmingly `genesis-v05-watch` pushes to `audit/repository-deep-audit-2026-12-23`; 19 of those 20 were completed success and one was cancelled, with the newest run still in progress at query time. This is not a representative success rate for all workflows or PRs.
+- A recent audit-branch run for commit `87cc1955883026abf9ba2e2490cb0bb48c0a2029518b2a2d83c3d30c2998cd98` completed SUCCESS; a newer run for `71d29117...` was IN_PROGRESS when queried. These are audit-branch runs, not evidence that main is green.
+- Workflow list and run snapshot are live at query time and may change.
+
+## Open PR inventory — current snapshot
+20 open PRs were returned. They include:
+- #35 durable single-use retry fencing (base main)
+- #36 event-time temporal integrity and immutable review receipts (base main)
+- #37 dynamic episode registry validation (base main)
+- #38 durable side-effect intent/reconciliation ledger (stacked)
+- #39 immutable source commit/capability blob provenance (base main)
+- #40 default-deny runtime retries (stacked)
+- #41 tracked-Python dependency graph (base main)
+- #42 supervised one-shot retry continuation (stacked)
+- #43 POSIX worker process supervision (base main, draft)
+- #44 fail-closed recovery after hard process termination (base main)
+- #45 process journal concurrency fencing (stacked, draft)
+- #46 multi-host fencing epochs (base main, draft)
+- #47 reject ambiguous process identities (base main)
+- #48 capability passport fail-closed admission (base main)
+- #49 real episode-engine preflight (base main, draft)
+- #50 DAG retry continuation/artifact publication (stacked, draft)
+- #51 continuation across real OS process termination (stacked, draft)
+- #52 resume DAG after witnessed continuation (stacked, draft)
+- #30 G0 census evidence 92/92 (base main)
+- #32 bind evolved runtime workers to independently tested source bytes (base main)
+PR base/head/draft state must be retained as a live snapshot, not inferred from titles. Stacked PRs need dependency ordering and exact-head CI/review verification before integration. Several descriptions explicitly limit claims to single-host and disclaim exactly-once or production authorization; preserve those boundaries.
+
+## Defect/risk register updates
+### Confirmed structural / governance concerns
+1. Dual CODEOWNERS files: consolidate to one canonical `.github/CODEOWNERS`, ensure it owns itself and maps real maintainers to sensitive paths. Confirm team/user access and require code-owner review through ruleset/branch policy if appropriate.
+2. Very large mixed-purpose repository: 1,274 tracked entries spanning engine code, tests, production content, media, research, migration evidence and generated reports. Do not blindly split repositories; define ownership boundaries, artifact retention policy and navigation index first.
+3. Root-level Python module/test concentration: 283 Python files overall; establish authoritative package/import graph, test ownership and module lifecycle before moving.
+4. Workflow sprawl: 15 workflows need a purpose/trigger/required-check/owner matrix; identify overlapping validation, stale workflows, duplicated setup and checks not attached to required contexts.
+5. Current required-check set has only three named contexts. Assess whether domain-specific workflows are advisory or mandatory and ensure release-critical paths cannot bypass required validation.
+6. README/hand-maintained inventory drift risk remains; generate counts and capability status from the exact commit, distinguish merged code, open PRs, prototypes, tests and production-proven behavior.
+
+### Positive controls confirmed
+- Active main ruleset, strict required checks, no listed bypass actors.
+- No force-update and no branch deletion.
+- Dependabot configuration exists.
+- SECURITY.md and a detailed threat model exist.
+- License and citation metadata exist.
+- Existing docs include dependency graph, requirement traceability, review package, release policy and provenance domains.
+- Several workflows use least-privilege read-only permissions and SHA-pinned actions (previously sampled; full audit pending).
+
+## Percentages — defensible scope only
+- Recursive tracked-tree retrieval: 100% of GitHub's returned tree (1,274 entries; not truncated).
+- Workflow name census: 100% of workflow files present in the tree (15/15).
+- Workflow content/security review: partial; not assigned a percentage until all YAMLs and reusable workflows are inspected.
+- Ruleset inspection: 1/1 discovered repository rulesets (100%); classic branch protection remains inaccessible/unknown.
+- Open PR listing: 20/20 from the first returned page (not guaranteed all pages if >100; this snapshot returned 20).
+- Runtime code correctness, feature completeness, full dependency closure, vulnerability status and production readiness: NOT SCORED. A global project percentage would be false precision.
+
+## Next work queue
+P0: inspect all 15 workflow YAMLs; map triggers and changed-path filters; prove required-check coverage for every engine/security/production/contract path; inspect all 20 PR diffs and exact-head checks; resolve duplicate CODEOWNERS and verify owner identity.
+P1: inspect all security and dependency settings (dependency graph, Dependabot alerts/updates, secret scanning/push protection, code scanning, private vulnerability reporting); verify ruleset contexts and main commit status; review .gitignore and tracked binary/media policy.
+P1: reconcile 283 Python files with dependency graph and tests; distinguish production modules from experiments, archived versions and generated artifacts; produce a supported entrypoint/test matrix.
+P2: improve docs index and generated inventories; add CONTRIBUTING and PR template if absent at all supported locations; consider code of conduct based on project/community needs; consider package migration only after compatibility design.
+
+## Pass 18 status
+- Recursive main tree census: complete, not truncated.
+- Workflow file census: complete (15/15 names).
+- Ruleset detail: complete for the one discovered ruleset.
+- Open PR census: 20 open PRs in returned snapshot.
+- Workflow body audit, full PR diff review, security settings and runtime code audit: pending.
+- No changes to GENESIS main, repository settings, workflows, PRs or source code.
