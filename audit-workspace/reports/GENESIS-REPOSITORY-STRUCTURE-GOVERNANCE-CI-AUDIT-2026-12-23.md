@@ -1070,3 +1070,74 @@ P1:
 - Rulesets creation and configuration: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository
 - Available ruleset protections, including PR reviews, Code Owner reviews, conversation resolution and code scanning: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
 - Dependency review: https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review
+
+
+---
+
+# Addendum — pass 8: live GitHub governance and required-check compatibility
+Inspection date: 2026-12-23. Target: genesis-engine-project/genesis. Main SHA: 6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b.
+
+## 1. Live repository facts (GitHub API)
+- Repository is public, MIT-licensed, default branch main, issues and pull requests enabled.
+- Main is protected. Active repository ruleset main-stream0-gate (ID 30273547) targets refs/heads/main, enforcement active, no bypass actors, current_user_can_bypass=never.
+- Ruleset enforces non_fast_forward, deletion restriction, and strict required status checks: agent-pr-gate, selftest, integrity-contracts.
+- Branch protection endpoint independently reports the same three required contexts, with GitHub Actions app ID 15368 as expected source.
+- Ruleset does NOT require a pull request, approving review, Code Owner approval, conversation resolution, signed commits, deployment success or linear history. Main is protected against force-push/deletion and has required-check enforcement, but it is not PR/review governed.
+- Repository metadata allows merge commits, squash and rebase, auto-merge; delete_branch_on_merge=false.
+- Latest main commit is signature-verified by GitHub.
+- Actions API returned 57 total runs for main. Latest three workflows on inspected main SHA (integrity contracts, pentad, genesis-v05-watch) completed successfully. Point-in-time result only.
+- Workflows directory contains 16 YAML workflow files.
+- Root CODEOWNERS and .github/CODEOWNERS both exist and differ. Root is only '* @rtynbirf'; .github version adds a stale genesis-v05 comment and repeats ownership of /.github/. GitHub recognizes CODEOWNERS in .github, root or docs; two copies create maintenance ambiguity. Keep one canonical .github/CODEOWNERS and remove root duplicate after confirming no tooling consumes it.
+- .github/dependabot.yml exists and enables weekly GitHub Actions updates, but excludes major updates for checkout, upload-artifact and setup-python. These exclusions need a documented exception/review policy.
+- LICENSE and SECURITY.md exist. CONTRIBUTING.md, CODE_OF_CONDUCT.md and SUPPORT.md are absent on current main.
+
+## 2. P0: required-check path-filter mismatch risk
+The active ruleset requires context integrity-contracts. Workflow .github/workflows/integrity-contracts.yml creates that check only for pushes/pull requests touching a specific paths allowlist (or manual dispatch). On an ordinary PR changing unrelated files, GitHub Actions may skip the entire workflow; a required check that is not reported remains pending and blocks merging. The workflow has no always-reporting lightweight job.
+Recommended fix:
+- Separate the always-on required check from the path-limited expensive suite. Create a small always-triggered workflow on pull_request and push to main that always reports a stable job named integrity-contracts (or rename the ruleset context consistently).
+- Run a cheap contract/manifest validation on every PR. Gate expensive tests by changed paths within a job step, not by filtering out the entire workflow.
+- Ensure all three required contexts are emitted on every PR targeting main, including documentation-only changes, agent/*, review/*, ordinary feature branches and bot updates.
+- Test changed-path categories before changing required context names. Do not remove the required check to work around missing contexts.
+
+## 3. P0: conditional agent PR gate
+.apo-chemu-agent-pr-gate.yml defines selftest for every pull_request and agent-pr-gate only when github.head_ref begins agent/ or review/. This is a deliberate policy distinction, not necessarily a bug: non-agent PRs receive selftest and agent-pr-gate is skipped. However, the ruleset requires agent-pr-gate globally. Confirm GitHub treats the skipped job as acceptable in this exact configuration and ensure the workflow starts for all PRs. Add PR fixtures for ordinary branch, agent/* and review/* to prove each required context is success or skipped, never absent/pending.
+The workflow has a bootstrap fallback: if checker is absent from base, it copies the PR's checker. This weakens the “agent cannot rewrite its own judge” property during bootstrap. Remove bootstrap mode after checker is merged into main, or fail closed when base copy is absent.
+
+## 4. P0: pentad writes directly to protected main
+.pentad.yml has contents: write and on main push/schedule/manual dispatch. It runs selftest, ticks state, then commits and pushes dm/ directly to main. Active main ruleset has no bypass actors and requires three status checks. A direct bot push does not use a PR and will not have the required checks for the new commit before push. The current successful run only proves that this particular tick did not fail; it does not prove that the branch write path can always publish changed dm/ state under the active ruleset.
+Recommended safe design:
+- Prefer bot branch + pull request for journal updates, with the same required checks, provenance and explicit CODEOWNER policy.
+- If direct push is a deliberate architecture requirement, define a narrowly scoped, auditable GitHub App bypass actor in the ruleset, restrict it to this automation identity, and document why the append-only journal bot may bypass. Do not grant broad admin bypass.
+- Add an integration test that makes a harmless dm/ change in a disposable test branch and verifies publication. Never test by mutating production main.
+- Avoid 'git pull --rebase ... || true' masking a failed rebase before push; handle rebase failure explicitly, abort and emit nonzero failure.
+
+## 5. P1: CODEOWNERS policy is not enforced
+The .github/CODEOWNERS comment says owners are mandatory for review, but active ruleset has no required PR reviews or Code Owner review. CODEOWNERS provides ownership metadata, not enforcement. Either enable PR requirement + approval + Code Owner review, or correct the comment to say it is advisory. For a solo-maintained repository, self-approval is not meaningful; use explicit independent review/automation policy and documented exceptions. Protect .github/CODEOWNERS itself and sensitive paths (workflows, release policy, sandbox, authority, witness, CI gate) with real owners; do not invent team names.
+
+## 6. P1: workflow sprawl and policy clarity
+There are 16 workflows, including old v0.5 naming, subsystem suites and periodic jobs. This is not automatically wrong, but add docs/ci/WORKFLOW_CATALOG.md with workflow path, trigger, jobs/check contexts, scope, runtime, side effects, secrets/permissions, required status and owner. Enforce unique stable job names and required-check contract tests. Keep production workflows manual/approval-gated.
+
+## 7. P1: workflow hardening positives and remaining checks
+Positive: checkout and setup-python actions are pinned to full commit SHAs in inspected workflows; permissions are explicitly restricted in most CI workflows (pentad is a deliberate write exception); Dependabot monitors GitHub Actions weekly.
+Still to inspect across all 16 workflows: third-party action provenance, least privilege, fork PR behavior, pull_request_target usage, untrusted expression interpolation, artifact retention, cache poisoning, environment protection, secret exposure, concurrency cancellation and pin freshness. This pass did not complete exhaustive workflow security review.
+The genesis-v05-watch workflow runs broad suites (including Core v0.9 and distributed v0.9), but a green workflow is not evidence that every one of 141 enumerated test files ran. Report exact test commands/count per workflow and preserve skipped/unavailable distinctions.
+
+## 8. Documentation correction / confirmed drift
+- README top section still shows 343 files / 29 folders, genesis-v05 asset URLs, and title GENESIS v0.5. Update identity and metrics; generate counters automatically or remove volatile decorative counts.
+- CITATION.cff still identifies genesis-v05, v0.5.0 and old repository URL. Preserve historical attribution, but add current citation metadata/version only when corresponding release is actually tagged.
+- SECURITY.md references private vulnerability reporting as active route. The repository setting itself was not confirmed. Status remains UNKNOWN; do not claim enabled until settings prove it.
+- LICENSE is MIT and present.
+- Dependabot is weekly for GitHub Actions, with major updates ignored for three core actions. Record reason and review date for each exception.
+
+## 9. Priority order
+P0: (1) prove/fix always-reported required check contexts, especially integrity-contracts under path filters; (2) prove skipped agent-pr-gate behavior for non-agent PRs and remove checker bootstrap fallback after base contains checker; (3) resolve pentad direct-main push vs no-bypass active ruleset using bot PR or narrowly scoped documented bypass; (4) do not weaken ruleset or remove required checks.
+P1: (5) enable PR/review/Code Owner enforcement or correct CODEOWNERS comments and document solo-maintainer governance; (6) consolidate duplicate CODEOWNERS; (7) add workflow catalog and contract test; (8) update README/CITATION identity and generated metrics; (9) add contribution/conduct/support docs if external collaboration is intended; (10) verify private vulnerability reporting, secret scanning, push protection, dependency review, code scanning and environment protection; (11) reassess ignored Dependabot major updates and pin maintenance.
+
+## 10. Scope and confidence
+- Live repository metadata, active ruleset, main branch protection and latest 15 workflow runs inspected through GitHub API.
+- Latest main SHA signature verified; latest three workflow runs for that SHA: success.
+- 16 workflow files enumerated; selected 5 workflows read in full, not all 16.
+- Required-check mismatch: statically established path-filter risk; not reproduced with a real PR.
+- pentad direct-write conflict: statically established design risk; no production push attempted.
+- Settings for private vulnerability reporting, secret scanning, push protection, Dependabot alerts, code scanning and environment protection: UNKNOWN/not inspected.
+- No target main files changed. Audit changes remain isolated to account audit branch.
