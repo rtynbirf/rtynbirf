@@ -918,3 +918,42 @@ P1:
 - Add automated overlap detection for open PRs and report high-risk shared-file clusters.
 - Store the PR dependency graph and merge order in the audit report or a generated integration plan.
 - Add a check that rejects duplicate IDs in KNOWN_LIMITATIONS and validates append-only log order.
+
+
+---
+
+# Addendum — pass 9: exact ruleset read-back and limitation-register duplicate IDs
+Inspection: 2026-12-23 14:27 UTC+03. Main SHA unchanged.
+
+## 1. Exact active ruleset read-back
+GET /repos/genesis-engine-project/genesis/rulesets/30273547 returned:
+- active ruleset main-stream0-gate;
+- target branch refs/heads/main;
+- bypass_actors: [];
+- rules: non_fast_forward, deletion, required_status_checks;
+- required contexts: agent-pr-gate, selftest, integrity-contracts;
+- strict_required_status_checks_policy: true.
+
+No pull_request rule, required_approving_review_count, required_code_owner_review, or required_review_thread_resolution was present in the returned rules array. This confirms the ruleset-specific gap; classic branch protection remains unreadable to this integration (403), so do not claim that no other protection layer exists.
+
+## 2. KNOWN_LIMITATIONS identifier validation
+A fresh read and exact regex count found 46 limitation-ID rows and three duplicated IDs:
+- L-29 appears twice.
+- L-30 appears twice.
+- L-31 appears twice.
+
+This is a confirmed documentation/data-integrity defect, not merely a style concern. References to these IDs are ambiguous. Create one authoritative unique-ID register, renumber duplicates with a reviewed mapping, and add CI validation that rejects duplicates and dangling cross-references. Preserve the prior IDs in a migration map so historical citations remain resolvable.
+
+## 3. README passport drift confirmed
+The root README passport states 343 files / 29 folders / 188 commits / last update 2026-12-16 / 1 release. The current main tree has 1,191 files / 83 directories and was pushed 2026-12-23. The file/folder counts are stale by a large margin. Replace static inventory counts with a generated workflow or label them as a dated snapshot. Do not silently leave current readers with an incorrect repository census.
+
+## 4. PR #41 exact current state
+PR #41 remains open, not draft, mergeable=true, head SHA 8a41d508de5e2c1b108a047bf49891e2b5d00c47f1c0ce0b0299fad7ed230228. Mergeable metadata is not approval and does not mean accepted. The analyzer test suite and live 92-repository scan were not run by this audit.
+
+## 5. Current main CI read-back
+The latest three main workflow runs remain SUCCESS on exact SHA 6357fead7f43:
+- integrity-contracts run 51256859424
+- pentad run 51256859413
+- genesis-v05-watch run 51256859411
+
+These are the three most recent runs returned by Actions API, not the complete CI matrix.
