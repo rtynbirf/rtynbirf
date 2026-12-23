@@ -1789,3 +1789,106 @@ P2:
 
 ## Changes made
 Only this separate audit report branch was updated. The GENESIS repository's `main`, production code, workflows, rulesets and settings were not changed.
+
+
+---
+
+# Pass 13 — current main, open engineering backlog, release state and workflow failure semantics (2026-12-23)
+
+## Fresh snapshot
+Rechecked `genesis-engine-project/genesis` at main SHA `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`; tree is complete (`truncated=false`):
+- 1,191 files, 83 directories, repository size 217,497 KB.
+- 283 Python files, 141 `test*.py` files, 487 Markdown files, 240 JSON files.
+- 15 workflow files.
+- No GitHub Releases returned by the releases API (zero published releases in the returned list).
+- 21 open pull requests; the API issues list contained no standalone open Issues. The repository metadata's `open_issues_count=21` combines Issues and PRs, so it must not be reported as 21 open issues.
+- 12 check-runs were returned for current main SHA. The check-runs endpoint showed completed successful `genesis` runs plus `integrity-contracts` and `pentad`; combined commit status endpoint returned no legacy status contexts. Do not infer the full required-check result solely from these endpoints.
+- The latest 30 workflow runs were all `genesis-v05-watch` on an audit feature branch, 29 success and one cancelled. This is a bounded sample, not the full CI history or proof of main's required checks.
+
+## P1 — pentad can report a successful workflow after all push retries fail
+Current `.github/workflows/pentad.yml` still has:
+`git pull --rebase origin "$GITHUB_REF_NAME" || true`
+and a three-attempt push loop without a terminal nonzero failure. After the third failed push, the final `echo ... && sleep 3` succeeds, so the step can finish with exit code zero even though the journal/state change was not pushed. The earlier unconditional rebase suppression can also hide a conflict.
+
+Remediation:
+- Use `set -euo pipefail` in the write step, with explicit handling around only expected race conditions.
+- On rebase conflict, abort and fail with diagnostics; do not mask it.
+- Track a `pushed=false` flag; set true only after successful push; after bounded retries, exit nonzero if false.
+- Add a concurrency group (not present in this workflow) so schedule/manual/push runs cannot race on the same ledger.
+- After push, fetch and verify remote commit contains the exact ledger/state digest.
+- Keep the observation's network-unavailable behavior distinct from persistence failure: transient read-only observation may be a recorded PARTIAL/UNKNOWN outcome, but failed journal persistence must fail the workflow.
+
+## P1 — source-account-audit treats persistence failure as success and over-grants token
+Current `.github/workflows/source-account-audit.yml` has workflow-level `contents: write` plus broad read scopes. The audit collection and static-analysis steps are read-only, while only the final snapshot commit requires write. Its persistence step is explicitly `continue-on-error: true`, so a failed preservation/commit/push can still leave the overall audit workflow green with no durable snapshot.
+
+Remediation:
+- Split read-only collection and write/publish into separate jobs; keep collection permissions read-only.
+- Transfer a schema-validated artifact; validate exact expected file allowlist, path traversal, file count and size before publishing.
+- Remove `continue-on-error: true` from required snapshot persistence. If persistence is optional, make it an explicit separate outcome and expose a non-green/partial summary rather than silently green.
+- Scope write permissions to the publisher job only and its intended branch/path.
+- Add a concurrency group for snapshot publishing and verify remote commit plus manifest hashes after push.
+
+## P1 — main README is not an accurate current repository entry point
+The live README still brands the repository as `GENESIS v0.5`, references assets hosted under `rtynbirf/genesis-v05`, and reports 343 files / 29 folders / 188 commits / one release as of 2026-12-16. The live main tree now has 1,191 files / 83 directories and the codebase includes v0.6 through v0.10, media/runtime/distributed/witness and current migration work. README has a rich feature narrative, but its identity, inventory and release statements are stale and can mislead users.
+
+Remediation:
+- Replace top-level identity with current repository/project version and supported maturity (prototype/experimental/production).
+- Separate current supported capabilities from research prototypes, feature branches and unmerged work.
+- Move historic v0.5 presentation to `docs/history/`; use relative assets hosted in this repository rather than another repository's default branch.
+- Generate file/commit/release counts automatically or remove them.
+- Make the quickstart match current test and dependency requirements; label optional ffmpeg/ffprobe/NumPy/Pillow requirements.
+- Include current limitations, security contact, support, contribution and release links.
+
+## P1 — significant engineering capabilities exist only in unmerged PRs
+Live PR inventory includes 21 open PRs, many with explicit single-host/partial boundaries. Examples:
+- #35 single-use retry fencing (single host);
+- #38 durable side-effect intent/reconciliation ledger (single host; no provider dispatch/exactly-once);
+- #40 default-deny runtime retries;
+- #42 supervised one-shot continuation;
+- #43 POSIX process supervision (draft);
+- #44 real OS-process kill/recovery drill;
+- #45 journal reservation/fencing (draft);
+- #46 multi-host fencing (draft);
+- #47 process identity/contract validation;
+- #48 capability passport pre-gate;
+- #49 real production episode-engine preflight (draft);
+- #50 DAG-bound retry continuation (draft);
+- #51 OS process kill/restore retry continuation drill (draft);
+- #52 witnessed DAG resume after continuation (draft);
+- #41 full tracked-Python dependency graph.
+Several are deliberately stacked on other feature branches rather than directly on main. A PR's branch-level tests or mergeable flag do not make its code part of main. The roadmap must mark these as IN REVIEW / NOT IN MAIN until merged and verified on main.
+
+Recommendation: establish a merge train with dependency DAG, one acceptance record per PR, exact-head CI, reviewer, migration note, and rollback plan. Do not merge stacked dependent PRs out of order. Close superseded drafts and reconcile duplicate work. Treat #46 multi-host fencing and #49 preflight as important capability boundaries, not claims already delivered by main.
+
+## P1 — no published release evidence
+The Releases API returned an empty list. README inventory says one release, but no current repository release was returned. There are release-like artifacts and release-gate code, but no published GitHub Release evidence in this snapshot.
+
+Remediation:
+- Decide whether the project is intentionally unreleased/experimental.
+- If releasing: define SemVer policy, release branch/tag protection, changelog, reproducible build, test evidence, SBOM, artifact attestations, immutable release assets and rollback/support policy.
+- If not releasing yet: remove stale release count and clearly state no public release exists.
+
+## P2 — main source graph and tests remain hard to audit as a coherent product
+The root still mixes source modules and test files. The repository contains many numbered production items and a wide body of narrative/evidence documents. This is not prohibited by GitHub, but it obscures the supported package boundary and complicates complete test execution.
+
+Remediation: use the previously proposed staged `src/genesis/`, `tests/unit/`, `tests/integration/`, `tests/system/`, `tests/fixtures/`, `docs/architecture/`, `docs/decisions/`, `docs/operations/`, `examples/`, `scripts/` layout. Add package metadata and stable import tests before moving modules. Keep project-specific production content in a separately governed tree/package.
+
+## Positive current evidence
+- Protected main and active strict ruleset were confirmed in earlier passes.
+- Current main tree remains complete and not truncated.
+- 15 workflow definitions exist; prior static inspection found explicit permissions and full-SHA action references.
+- `aaps-genesis-integration.yml` is a useful read-only integration pattern with `contents: read`.
+- Several open PRs explicitly document boundaries such as single-host scope, UNKNOWN outcomes and no production authority. This is good engineering honesty; keep those boundaries in the status matrix.
+- Main's check-run endpoint returned 12 completed checks, including successful runs; exact required-context satisfaction still needs the branch-protection/ruleset evaluation view.
+
+## Updated status model
+Do not collapse project maturity into one arbitrary percentage. Report:
+- Main implementation inventory: measured by capability and exact file/commit.
+- Test execution: measured by discovered tests actually run and pass/fail/skip.
+- Integration: measured by real end-to-end scenarios.
+- Governance: measured by verified settings and files.
+- Release: measured by immutable tag, release artifact, SBOM/attestation and verification.
+- Unmerged PRs: separately counted as proposed work, never as completed main capability.
+
+## Changes made
+Only this separate audit report branch was updated. No GENESIS main code, workflow, branch protection, ruleset, issues, PRs or production assets were modified.
