@@ -1,0 +1,1299 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-23",
+  "source": "GitHub connected account repository listing via GitHub API",
+  "account_filter": "rtynbirf",
+  "repository_count": 92,
+  "interpretation": "Repositories visible under the requested account filter. This is not a statement of legal ownership, authorship, or rights.",
+  "fields_note": "The connector's list response did not expose privacy, pushed_at, updated_at, license, topics, or language fields; these remain UNKNOWN pending per-repository metadata reads.",
+  "repositories": [
+    {
+      "full_name": "rtynbirf/cell65-host",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6701,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/singulyar",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 1030125,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/singulyar-llm",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 4926,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-os",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 9156,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/H-PE11-PHOENIX",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 17666,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/rtynbirf.github.io",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 11946,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/global-video-platforms-registry",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6010,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/voice-atlas-llm",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 70989,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/ruvson-lyrics",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 7120,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/ruvson-rse2",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6436,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/karaoke-dream",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6401,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/os-forge",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5675,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/nous",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5676,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/windows-chronicle",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 4407,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/repo-doctrine",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6731,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/github-runbook",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5247,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/commons",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 7389,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/domovoy-tweaker",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 7005,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-atlas-v107",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5947,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/neutral-browser",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 7522,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/uace-pml",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 9007,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/task-graph-propagator",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 4799,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/rent-mechanism-q43",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5505,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/red-thread-debt-audit",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 13822,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/cell-swarm",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6784,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polimat-task174",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 15579,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-tools-atlas",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 7264,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/.github",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6949,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/agryp",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 4683,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/runtime-protocol",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6402,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/web-evolution-1991-2026",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5794,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/language-through-the-ages",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 7105,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/universal-agent",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 4540,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/edinyy-svod",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3552,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/release-vault",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 6995,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/cell-rs",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5673,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/markitdown",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 11997,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polimat-hub",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 109884,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/rumu",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3038,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/rtynbirf",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 40364,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-gen",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 14607,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/revo",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 13032,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-stckg-core",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3260,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/uace-polymat",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2270,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/combain-v2",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2826,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-atlas",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 8640,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/domovenok",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3896,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymat-hive",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2712,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-multiagent",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5112,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/POLYMATH-ATLAS-GESTALT-CANON",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3768,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/yazyk-skvoz-epohi",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2775,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/domovoy-ritual",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2709,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/linguistic-code",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2478,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/khozyain",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3634,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/github-doctrine",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5461,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/ekonomika",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 13829,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/uace",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 8286,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/lean-canon",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 12285,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/domovoy",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 19565,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/ekspozicii",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 15905,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/ruvson",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 21202,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/polymath-core",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 55406,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/index",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 73789,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/free-man",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2948,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/hologram",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3566,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/door-zero",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2803,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/singulyar-a0-audit",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2492,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/fond-host",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2507,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/lex-naturae",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2829,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/karta",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 4015,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/kb",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2888,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/code",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2192,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/invariant-manifest",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 4285,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/lfs-core",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3306,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/repo-seed",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2250,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/assembly-protocol",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3118,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/dogovor",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2609,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/relomat",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2265,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/global-practice-atlas",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 3430,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/inv-automat",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 5007,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/meta-layer-kit",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 1929,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/factum",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2615,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/noosetka",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2496,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/meta",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2387,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/nemoy-svidetel",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 1825,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/genesis-v05",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 339085,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/lex-domus",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 2475,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/disciplina-myshleniya",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 1193,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/mirror-vault",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 725,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/svobodny-dom",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 509,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/phoenix-engine",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 1828,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    },
+    {
+      "full_name": "rtynbirf/pid-integrity",
+      "default_branch": "main",
+      "archived": false,
+      "fork": null,
+      "size_kb": 292,
+      "connection_permissions": {
+        "admin": true,
+        "maintain": true,
+        "pull": true,
+        "push": true,
+        "triage": true
+      }
+    }
+  ]
+}
