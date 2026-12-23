@@ -554,3 +554,86 @@ Disposition: first classify tracked/generated/temporary/secret-bearing paths; th
 - Privileged workflow logic: source-account-audit and pentad step-level findings confirmed.
 - Other workflow semantic review: incomplete; metadata scan does not equal full audit.
 - Target-repository remediation: 0% confirmed. This report-only update does not modify target `main`.
+
+---
+
+## 2026-12-23 follow-up 2 — full workflow census and live PR topology
+
+### Evidence snapshot
+Target: genesis-engine-project/genesis, default branch main. GitHub API read at 2026-12-23 22:54 +03.
+- 15/15 workflow files present in .github/workflows; all 15 definitions were fetched and statically reviewed in this pass.
+- 21 open pull requests; current list includes PRs #28–#52 (with gaps in numbering). This supersedes older session counts such as 19.
+- The previous root census (1,191 blobs / 83 directories / 129 root entries) remains a dated snapshot and must not be presented as a live invariant.
+
+### Workflow findings — confirmed from current main
+
+**WF-01 — HIGH: source-account audit still mixes read-only collection with write authority.**
+source-account-audit.yml declares contents: write for the whole job, then combines source reads, snapshot construction and a commit/rebase/push in one job. The snapshot preservation step still has continue-on-error: true. It is not end-to-end read-only and can succeed despite failure to persist the evidence snapshot.
+Recommended design: read-only audit job with contents: read; upload immutable artifact with if-no-files-found: error; separate publication job with narrowly scoped contents: write, dependent on successful audit, and explicit publication result required for final evidence acceptance.
+
+**WF-02 — HIGH: pentad suppresses persistence/recovery failures.**
+pentad.yml still has git pull --rebase ... || true; the push retry loop has no final explicit failure after exhausting attempts; observation errors are converted to a successful shell continuation using || echo.
+Recommended design: distinguish observation-unavailable from journal-persistence-failed; use bounded retries with explicit final non-zero exit; serialize writers; verify resulting commit and journal state after push.
+
+**WF-03 — MEDIUM: asymmetric path filters in AAPS GENESIS integration.**
+aaps-genesis-integration.yml includes AAPS/integrations/commons-requirements.txt in push.paths but omits it from pull_request.paths. A PR changing only this dependency file can skip the corresponding PR validation.
+Recommended fix: make push and pull_request path sets intentionally identical, or document and test a deliberate difference. Add a path-filter coverage test.
+
+**WF-04 — MEDIUM: broad push trigger but narrow PR trigger in legacy watch workflow.**
+genesis-v05-watch.yml runs on every push (empty push filter) while its pull_request trigger watches a hand-maintained subset of files. This is inconsistent and can leave PRs untested for files that trigger the workflow after merge. The workflow name preserves a v0.5 label despite containing v0.9/v0.10 tests and media runtime checks.
+Recommended fix: define one canonical changed-path set or use an always-on lightweight PR gate plus explicit domain gates; rename only after checking required status-check names and branch protection.
+
+**WF-05 — MEDIUM: release readiness and CI integrity are conflated in production validation.**
+apo-chemu-production-validation.yml deliberately treats validator exit status 1 as expected work-in-progress when it finds no configuration violations, while status 2 is fatal. This may be a valid development policy, but a green workflow must not be misread as production acceptance.
+Recommended fix: publish two explicit outputs: validation_integrity=PASS|FAIL and production_readiness=PASS|HOLD|BLOCKED; require release authorization to depend on the latter, not just job success.
+
+**WF-06 — POSITIVE CONTROL: most inspected workflows use read-only contents: read and full-length SHA pins.**
+The current 15-workflow set contains many read-only domain validators and uses 40-character action commit references in the inspected definitions. Preserve this pattern. Remaining checks: validate every SHA belongs to the intended upstream action repository, audit all uses including reusable workflows, and assess lockfile adoption/policy compatibility.
+
+**WF-07 — MEDIUM: path filters are numerous and hand-maintained.**
+Multiple specialized workflows maintain independent path lists. This creates drift risk: a changed shared module may not trigger every dependent contract.
+Recommended feature: machine-readable workflow-to-source/test ownership manifest plus a test that verifies intended workflows are selected for each declared dependency path. Keep a small always-on PR gate that cannot be skipped by path filters.
+
+### PR topology — live observation
+There are 21 open PRs, not 19. Their base branches show that the set is not a flat queue: examples include #40 based on agent/retry-effect-reconciliation-v01, #42 based on agent/retry-safety-default-deny-v01, #50 based on agent/retry-continuation-v01, #51 based on agent/dag-retry-runtime-v01, and #52 based on agent/process-kill-restore-drill-v01. This is a dependency chain and must be integrated topologically, not by PR number or creation time.
+
+Six PRs were inspected at diff level in this pass:
+- #41 full tracked-Python dependency graph: its workflow diff shows GITHUB_TOKEN: \${{ github.token }} (a backslash before the expression opener). This risks passing a literal string rather than expanding the Actions expression, causing authenticated API access to fail or silently degrade. Confirm against the exact committed workflow and run log before merge. Treat as a review blocker until resolved.
+- #49 real episode-engine preflight: adds an input-check option and pinned media Python dependencies; this is not proof that a real production episode was rendered.
+- #48 capability passport acceptance pre-gate: useful completeness control, but it explicitly does not prove supplied evidence is truthful or authorize execution.
+- #50/#51/#52 form a continuation → DAG bridge → process-kill recovery → runtime resume chain. Test them as one integration sequence after base dependencies are available; do not merge child branches against stale base SHAs.
+- The PR API reported the inspected PRs as mergeable at fetch time; mergeable does not mean approved, CI-passing, semantically correct or production-accepted.
+
+A full semantic review of all 21 PR diffs, reviews, checks and cross-branch dependency graphs remains open. This pass is a focused sample, not a declaration that all PRs were approved.
+
+### Revised audit progress — distinct denominators
+| Audit dimension | Verified in this pass | Remaining |
+|---|---:|---|
+| Workflow file inventory | 15/15 (100%) | Refresh when tree changes |
+| Static content review of workflow definitions | 15/15 (100%) | Runtime run-log and adversarial trigger tests |
+| High-risk workflow deep review | 2/2 (100% of selected high-risk pair) | Verify fixes via PR and runs |
+| Path-filter consistency | 1 confirmed omission + 1 asymmetry | Automated coverage across all workflows |
+| Open PR inventory | 21/21 (100% listing) | Full diff/review/check analysis |
+| PR diff deep review | 6/21 (28.6%) | 15 PRs remain |
+| PR dependency topology | Selected chain relationships observed | Full graph and topological integration plan |
+| Remediation in target main | 0% | All proposed fixes still require PRs |
+
+These percentages describe audit coverage only. They are not a GENESIS product-completion score and must not be averaged into one headline percentage.
+
+### New feature proposals
+1. Workflow Contract Registry — machine-readable mapping of source paths → required checks → owning domain → expected evidence.
+2. CI Truth Split — separate code-validation success, evidence-publication success, production readiness and release authorization.
+3. PR Dependency Graph — explicit depends-on metadata and topological merge readiness; detect stale stacked bases automatically.
+4. Action Supply-Chain Lock — use GitHub workflow dependency lockfiles where supported, otherwise full SHA pins plus repository-origin verification.
+5. Trigger Mutation Tests — verify each important changed file selects the required workflow on both push and pull_request.
+6. Evidence Retention Contract — every accepted audit states artifact URI, digest, retention, publication result and independent verification result.
+
+### Reference orientation, not authority
+These recommendations use GitHub's current repository, pull-request, workflow-syntax and secure-use documentation as an engineering baseline, not as an ideal or mandatory architecture. The project may choose another mechanism if it demonstrates equivalent or better outcomes:
+- https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+- https://docs.github.com/en/pull-requests/reference/managing-and-standardizing-pull-requests
+- https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+- https://docs.github.com/en/actions/reference/security/secure-use
+
+### Integrity statement
+No target-repository workflow, source file, branch protection rule, PR or main branch was modified in this follow-up. Only this audit report branch is updated. Findings are observations from current fetched files and PR metadata; anything requiring a run log, organization setting, or live ruleset read remains UNKNOWN until directly inspected.
