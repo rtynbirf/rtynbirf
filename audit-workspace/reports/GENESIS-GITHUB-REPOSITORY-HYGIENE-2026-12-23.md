@@ -21,7 +21,7 @@ It is nevertheless not yet organized as a conventional contributor-ready GitHub 
 - Recursive Git tree: 1191 files, 83 directories, 1274 total entries.
 - Root directory: 129 entries.
 - Python files: 283.
-- Python test files matching test_*.py: 48.
+- Root-level Python test files matching test_*.py: 48; recursive repository-wide count: 141 (93 nested test files were omitted from the original shorthand count).
 - GitHub Actions workflows: 15.
 - Markdown files: 487.
 - JSON files: 240.
@@ -373,3 +373,6 @@ Disposition: define a reusable workflow baseline: explicit minimal permissions a
 - GitHub CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 - GitHub ruleset rules: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
 - GitHub Actions secure use: https://docs.github.com/en/actions/reference/security/secure-use
+
+### Measurement correction — recursive test inventory
+A second exact recursive-tree count shows **141** Python files matching `test_*.py` across the whole repository: **48 at the root and 93 nested**. The earlier figure of 48 was the root-level count, not the repository-wide total. Treat 141 as the correct recursive test-file count. This correction is important for the forthcoming path-filter coverage and test ownership map.
