@@ -1948,3 +1948,103 @@ Absence was checked only at these exact canonical paths, not every possible equi
 
 ## Changes made
 Only the separate audit report branch was updated. GENESIS main, repository settings, workflows, issues and PRs were not modified.
+
+
+---
+
+# Pass 15 — review of four uploaded agent-roadmap packages (2026-12-23)
+
+## Source set and provenance
+Reviewed all four uploaded ZIPs:
+- `genesis_agents_roadmap_tz.zip`: initial TZ, roadmap, agent constitution, `tools/witness.py`, `tools/build_import_graph.py`.
+- `genesis_agents_roadmap_tz (3).zip`: revised TZ, roadmap and constitution.
+- `genesis_agents_roadmap_tz (1).zip`: proposed `.github/workflows/root-drift-gate.yml`.
+- `genesis_agents_roadmap_tz (2).zip`: proposed `tools/root_drift_gate.py`.
+These are proposals, not evidence that the files have been merged into GENESIS main. The four ZIPs contain differing versions; do not treat them as one immutable release.
+
+## High-value ideas to adopt
+1. Fail-closed admission and explicit PARTIAL/UNKNOWN semantics, provided the system distinguishes a failed verification from a legitimate runtime domain outcome.
+2. Keep main protected; all changes via small PRs, exact commit SHA, independent review and required checks.
+3. Least-privilege separation: read-only discovery/test jobs; a separate narrowly-scoped publisher for evidence.
+4. Evidence reports tying task, agent, commit, test command/results and artifact digests together.
+5. Rollback procedure for every change, with migration/rollback tested where stateful.
+6. Import/dependency graph before moving Python modules; use history-preserving git mv and staged migration.
+7. Root inventory/drift check after the baseline is deliberately reviewed and approved.
+8. CI failure injection for timeout, network, malformed output, missing artifacts and persistence failures.
+9. README freshness checks, SBOM, dependency provenance, media inventory and a staged release gate.
+10. Explicit RACI responsibility model and merge dependency DAG for stacked PRs.
+
+## P0/P1 defects in the supplied implementation drafts
+
+### A. root_drift_gate.py is not yet safe to use as an admission gate
+- `--strict` is parsed but has no behavioral effect; strict mode is always effectively active.
+- Manifest entries are merged into a broad allowlist, and there is no schema/version validation, duplicate detection or validation that the manifest is tracked/trusted. An arbitrary item can be blessed.
+- `--update-manifest` blindly records every current root item, including accidental/hostile files; it must never be exposed as an ordinary CI path. Require explicit human-reviewed baseline update in a separate command/workflow.
+- The script scans `os.listdir(root)`, not tracked Git paths. Untracked local files, ignored files and symlink behavior are not clearly distinguished; CI should inspect the PR's Git tree/diff and compare base vs head.
+- `.git` is hard-coded into the allowlist even though it is not part of the tracked repository tree. The check should use Git index/tree semantics.
+- The manifest file is not included in the supplied ZIPs, so the proposed workflow cannot be shown to pass from the supplied materials alone.
+- No tests are supplied for clean baseline, added root file, deleted tracked file, malformed manifest, path traversal, symlink, nested path, update mode or PR modifying its own gate.
+- No safe root inventory baseline or hash/version pin is supplied.
+
+### B. root-drift-gate.yml has a self-modification/trust-boundary flaw
+- It checks out the PR's merge ref and executes `tools/root_drift_gate.py` from that same untrusted PR. A PR can modify the checker to always return success. This violates the no-self-review rule in the supplied TZ.
+- `actions/checkout@v4` and `actions/setup-python@v5` are mutable major tags, not full commit-SHA pins, contrary to the repository's previously observed full-SHA action policy.
+- No concurrency/cancellation strategy or explicit timeout is configured.
+- It runs on PR opened/synchronize/reopened and push to main; validate behavior for merge queues (`merge_group`) if the repository uses them.
+- No test/manifest validation step exists.
+
+Recommended design: run a trusted checker from the protected base branch or a separately pinned trusted action; pass the PR tree as data (not executable checker code). Pin every third-party action to a reviewed full commit SHA. Validate manifest schema and exact tracked top-level entries. Keep baseline updates in a maintainer-only workflow requiring review.
+
+### C. witness.py is a prototype, not a cryptographic attestation system
+- It silently omits requested files that do not exist; a missing required artifact must make the report fail or be explicitly classified optional.
+- Caller supplies `status` without validation; can emit PASSED even if artifacts are missing.
+- It records no target commit SHA, test command, exit code, environment/tool versions, workflow run ID, source tree digest, or verification result.
+- Hash list is not signed and the field `attested_by=Agent-Witness-Local` is self-asserted. SHA-256 integrity hashes alone are not authenticated provenance/attestation.
+- It uses naive `datetime.utcnow()`; use timezone-aware UTC.
+- No schema, deterministic serialization, path containment, symlink handling, duplicate path checks, or tests.
+- A hash calculated after a mutable file is opened is not by itself a durable attestation; bind it to an immutable commit/artifact and signed workflow identity.
+
+### D. build_import_graph.py is only a rough direct-import inventory
+- It silently swallows all parse errors, making the graph incomplete while printing success.
+- It only scans root-level Python files and records raw module names, not resolved project-local edges.
+- It misses dynamic imports, namespace/package behavior, importlib, relative import resolution, entry points and test/runtime import differences.
+- It writes to `scratch/import_graph.json` without checking whether the directory/file is ignored or tracked.
+- It has no deterministic schema/version, parse-error report, tests or completeness status.
+- It is useful as a first diagnostic, not sufficient evidence to migrate 89 modules safely.
+
+### E. Constitution document needs normalization
+- The earliest ZIP has a malformed compressed PR template/example (sections collapsed together).
+- The later version has a much better PR template and JSON example, but still uses a sample SHA/hash that must be clearly marked illustrative, never real evidence.
+- The rule that every PARTIAL/UNKNOWN outcome is FAILURE is too broad for all runtime domains. For CI admission and evidence collection, unknown verification should fail closed; for product runtime, represent domain uncertainty as a typed outcome and apply policy at the boundary.
+- "100% successful all checks" needs an explicit required-check set and treatment for skipped/not-applicable jobs; otherwise skipped checks can be misclassified.
+
+## Cross-document inconsistencies and unsupported assumptions
+1. File count says 1,191; root entries are stated as 129; 89 Python files at root. These are different measures and need a generated inventory, not manual assumptions.
+2. Test metrics vary: 141 test files, 48 test Python modules, and 141 tests in different passages. A file count is not a test-case count. Obtain actual discovery output.
+3. Roadmap says merge PR #43–#52, while earlier inventory includes PR #35–#52 and the dependency DAG is not included in the package. Merge only after fresh PR inventory and ancestry graph.
+4. Proposed CODEOWNERS paths refer to future `src/`, `tests/`, `tools/` ownership. Existing root and .github CODEOWNERS were observed in main; actual organization teams `@genesis-engine-project/core-engine`, `sec-ops`, `qa-team`, `dev-tools` have not been verified to exist or have access. Do not assign fictional teams.
+5. TZ states create SECURITY.md although the file already exists; Pass 14 found it. The task should be "review and correct SECURITY.md", not duplicate it.
+6. Roadmap's milestone says create CONTRIBUTING, SECURITY and PR template; Pass 14 found CONTRIBUTING and PR template absent, SECURITY present. Correct the backlog accordingly.
+7. Root migration says 89 Python files, but later says 129 root elements. Keep these separate and generate an item-by-item manifest.
+8. Claim "SLSA Level 3" is an aspiration, not an outcome. Do not claim conformance until the required build platform, provenance, isolation and verification criteria are independently demonstrated.
+
+## Recommended execution order
+- Gate 0: establish authoritative baseline from exact main SHA, full root tree, PR inventory, required checks and security settings.
+- Gate 1: fix false-green workflows and untrusted-checker execution; add negative tests before enabling gates.
+- Gate 2: canonicalize governance files based on actual existing files and real maintainers; add package metadata/dependency lock only after import/test inventory.
+- Gate 3: build trustworthy inventory/import graph; manually classify every root item; do not bulk-move.
+- Gate 4: perform small migration PRs, each with import compatibility tests, full relevant test run and rollback.
+- Gate 5: evidence manifest and signed provenance; generate SBOM; verify release artifacts; only then claim release maturity.
+- Gate 6: release authorization after independent review and a documented support/security process.
+
+## Current status of uploaded proposal
+- Reviewed: 4/4 ZIPs.
+- Proposal quality: useful direction, not production-ready as-is.
+- Proposed Root Drift Gate: NOT READY (trust boundary and test gaps).
+- Proposed Witness: PROTOTYPE ONLY.
+- Proposed import graph: DIAGNOSTIC ONLY.
+- Main GENESIS repository changes from these ZIPs: none made in this pass.
+- Audit report branch only: appended this review. No GENESIS main code/settings/PRs were changed.
+
+## Evidence limitation
+This pass reviewed the complete contents of the supplied ZIP entries. It did not execute the proposed scripts against a checkout of GENESIS main, and it did not validate the claimed file counts in the ZIP documents against a newly fetched tree in this pass.
