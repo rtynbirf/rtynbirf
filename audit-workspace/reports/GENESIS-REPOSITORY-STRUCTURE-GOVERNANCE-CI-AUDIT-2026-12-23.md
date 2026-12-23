@@ -317,3 +317,170 @@ Do not calculate a product completion percentage from file counts, PR counts or 
 - GitHub repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
 - GitHub protected branches: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
 - GitHub CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+---
+
+# Addendum — pass 5: fresh main-branch documentation and repository-governance audit
+Inspection timestamp: 2026-12-23 13:18 Europe/Berlin. Scope: current default-branch README, SECURITY.md, CITATION.cff, .github/CODEOWNERS, .github/dependabot.yml, docs/migration/KNOWN_LIMITATIONS.md, and fresh open-PR search. This is a new pass, not a claim that the entire repository has been exhaustively read.
+
+## 1. Fresh repository evidence
+Successfully fetched six selected files:
+- README.md — 17,800 characters.
+- SECURITY.md — 990 characters.
+- CITATION.cff — 681 characters.
+- .github/CODEOWNERS — 145 characters.
+- .github/dependabot.yml — 879 characters.
+- docs/migration/KNOWN_LIMITATIONS.md — 11,007 characters.
+
+Exact-path checks returned GitHub API 404 for pyproject.toml, CONTRIBUTING.md and CODE_OF_CONDUCT.md. This proves absence only at those exact paths, not absence of equivalent guidance elsewhere.
+
+## 2. New repository-organization findings
+
+### DOC-01 — README contains mixed identity and stale inventory metadata
+The README is detailed and documents architecture, test commands, limitations and migration governance. Its opening passport says 343 files, 29 folders, 188 commits, updated 2026-12-16, one release. This is a dated snapshot, not a live inventory. It brands the repository as GENESIS v0.5 and uses image assets from rtynbirf/genesis-v05.
+
+Recommendation:
+- Separate stable project identity from dated audit snapshots.
+- Move volatile file/folder/commit counts into a generated inventory artifact with captured_at, exact commit SHA, tool version and reproducible command.
+- State canonical repository name, owner, default branch, support status and current release independently of decorative artwork.
+- Avoid relying on remote images from a predecessor repository as the only source of project identity; preserve accessible alt text and a local fallback.
+
+### DOC-02 — citation metadata points to a different repository identity
+CITATION.cff has title genesis-v05, repository-code https://github.com/rtynbirf/genesis-v05, version 0.5.0, date-released 2026-11-28. The inspected target is genesis-engine-project/genesis, whose README documents a broader v0.6-v0.10 line and GENESIS CORE v0.9.
+
+Recommendation:
+- Confirm authoritative citation identity, release version, authorship and license with the project owner.
+- Update CFF only after confirmation; do not silently substitute a URL or infer a release version.
+- Add CI metadata validation and a test that repository-code resolves to the canonical project.
+
+### DOC-03 — security policy contains unverifiable absolute assertions
+SECURITY.md directs reports through private vulnerability reporting or the owner, promises acknowledgment within 24 hours, and says an append-only GENESIS ledger means “the ledger does not lie.” It also says CI artifacts contain only JSON and therefore contain no secrets by construction.
+
+Concerns:
+- An append-only application log is not automatically tamper-proof, independently witnessed, or immune to deletion/rewrite.
+- JSON artifacts can contain secrets, personal data, tokens, paths or sensitive payloads; serialization format does not guarantee safe content.
+- A response-time promise must be operationally staffed and scoped to supported versions/severity.
+- Security reporting must work even if the primary owner or repository workflow is compromised.
+
+Recommendation:
+- Replace absolute trust claims with verifiable controls and explicit limitations.
+- State supported versions, private reporting route, triage process, response targets, disclosure coordination and emergency fallback.
+- Add artifact allowlists/redaction and secret scanning before upload; test logs, exception traces, manifests and CI artifacts with seeded canary secrets.
+- Keep a separate threat model and incident-response runbook.
+
+### DOC-04 — contributor and community guidance absent at conventional root paths
+CONTRIBUTING.md and CODE_OF_CONDUCT.md returned 404. This is a collaboration and discoverability gap for an actively evolving repository with 21 open PRs.
+
+Recommendation:
+- Add CONTRIBUTING.md describing environment setup, deterministic tests, lint/type/security checks, branch naming, commit/PR format, evidence expectations, generated-file policy, licensing/provenance and review process.
+- Add CODE_OF_CONDUCT.md with a reporting route and enforcement process.
+- Add issue templates for bug, feature proposal and documentation correction; add PR template with risk, test evidence, rollback and compatibility sections.
+- Do not require contributors to disclose vulnerabilities in public issue templates.
+
+### DOC-05 — CODEOWNERS exists, but its enforcement is unproven
+.github/CODEOWNERS assigns * and /.github/ to @rtynbirf. This is a positive baseline and includes ownership of the governance directory itself. File presence does not enforce approval.
+
+Recommendation:
+- Read back effective branch ruleset/protection for the default branch.
+- Require PR review and Code Owner approval for protected paths, dismiss stale approvals after new commits, require conversation resolution and status checks, and restrict bypass.
+- Protect security-sensitive workflows, migration evidence, release manifests and ownership files with specific owners if the project later has multiple maintainers.
+- Do not claim rules are active until the effective ruleset is retrieved and verified.
+
+### DOC-06 — Dependabot configuration only covers GitHub Actions
+.dependabot.yml contains package-ecosystem github-actions, root directory and weekly schedule. It explicitly ignores major updates for checkout, upload-artifact and setup-python.
+
+This is defensible only if it reflects the complete dependency inventory. The checked root paths did not contain pyproject.toml, requirements.txt, requirements-dev.txt or setup.py. This was not a full tree listing; therefore do not conclude that no Python dependencies exist.
+
+Recommendation:
+- Inventory every runtime/dev/test dependency source, including nested manifests, lockfiles, container files and vendored tools.
+- Add Dependabot entries for actual ecosystems and directories only where manifests exist.
+- Document and periodically review ignored major updates; pin actions to immutable full commit SHAs and automate SHA update review.
+- Add dependency review/SBOM generation and scheduled vulnerability scanning.
+- Keep exclusions narrow, with an owner and review date.
+
+### DOC-07 — KNOWN_LIMITATIONS contains duplicate identifiers
+The fetched current-main docs/migration/KNOWN_LIMITATIONS.md repeats L-29 and L-30 in separate sections with different meanings:
+- L-29 first denotes production run paused/blocked, later denotes Docker sandbox opt-in/fallback.
+- L-30 first denotes unaccepted recovery drill, later denotes Polymath strict-evidence gate defaults off.
+
+This makes citations, closure tracking and audit trails ambiguous.
+
+Recommendation:
+- Assign globally unique stable IDs without reusing an existing identifier.
+- Add domain, owner, created_at, last_verified_at, evidence_refs, acceptance_criteria, status, risk and supersedes.
+- Add a validator that rejects duplicate IDs, unknown statuses, missing closure evidence and invalid evidence references.
+- Never close an item by editing its status alone; require an append-only closure record linked to immutable evidence.
+
+### DOC-08 — README overstates or ambiguously phrases distributed guarantees
+The README describes DistributedStore as a durable SQLite/WAL queue on shared storage and uses the phrase “Exactly-once completion”, while also stating coordination is through one shared filesystem and network multi-host storage is a separate task. Current KNOWN_LIMITATIONS says shared-filesystem/multi-process execution is not proven multi-host and interrupted media run resume with exactly-once/idempotent side effects is not yet demonstrated.
+
+Recommendation:
+- Replace “Exactly-once completion” with a narrowly defined property such as “single accepted completion per valid lease owner under tested local/shared-store assumptions.”
+- Explicitly distinguish at-least-once delivery, deduplicated acceptance, idempotent side effects and end-to-end exactly-once effects.
+- Add crash-point tests around lease claim, external side effect, journal commit, artifact publication and acknowledgement.
+- State storage consistency assumptions (local filesystem vs NFS/SMB/object store), SQLite locking/WAL constraints, clock assumptions and supported topology.
+- Add a real multi-host test only when intended shared storage and failure model are specified.
+
+### DOC-09 — README mixes engine, media adapter and production workload
+The README covers core engine, media workers, visual QA, creative discovery and the “А ПОЧЕМУ?” production workload. It also says the production project remains paused/HOLD. The breadth is useful, but a reader can confuse a synthetic fixture passing in CI with production authorization or a finished production deliverable.
+
+Recommendation:
+- Restructure README into product overview, architecture, quickstart, support matrix, security model, testing, release process, migration evidence and production workload status.
+- Keep production workload status in its own document and show explicit HOLD text near production instructions.
+- Separate “tested synthetic path”, “supported operational capability”, “independently accepted capability” and “production-authorized capability”.
+- Add a generated feature matrix with links to exact tests and evidence.
+
+## 3. Fresh PR inventory
+Fresh GitHub open-PR search returned 21 open PRs:
+- Draft: 8 (#50, #52, #51, #49, #46, #45, #43, #28).
+- Non-Draft: 13.
+- Open/non-Draft does not imply CI-green, approved or mergeable.
+
+Fresh titles show work on retry safety (#40), durable side-effect ledger (#38), retry fencing (#35), one-shot continuation (#42), process termination/recovery (#44, #51), DAG resume (#50, #52), process supervision (#43, #28), multi-host fencing (#46), capability passport (#48), source graph (#41), immutable source provenance (#39), temporal integrity (#36), episode registry (#37), production preflight (#49), migration census (#30), worker binding (#32), and process identity validation (#47).
+
+## 4. Updated evidence-based completion percentages
+These percentages are coverage of this audit pass, not product completion:
+- Fresh fetch of six selected governance/architecture files: 6/6 successful (100% for selected paths).
+- Exact-path presence checks: 3/3 returned 404 (pyproject.toml, CONTRIBUTING.md, CODE_OF_CONDUCT.md); absence elsewhere not established.
+- Fresh open PR search: 21 returned and classified by Draft state (100% of returned result set).
+- Full repository tree walk: NOT DONE.
+- All source modules read: NOT DONE.
+- All 21 PR diffs reviewed: NOT DONE.
+- Effective branch ruleset read-back: NOT DONE.
+- Complete dependency manifest inventory: NOT DONE.
+- Full test suite, SAST, secret scan, SBOM, runtime failure drills: NOT RUN in this pass.
+- Main branch modifications: 0.
+- Only this audit report branch was updated.
+
+Do not turn these audit coverage numbers into a GENESIS product completion percentage. A product percentage requires a defined capability inventory and evidence-backed acceptance criteria.
+
+## 5. Priority remediation backlog
+P0 — prevent governance and status misrepresentation:
+1. Fix duplicate limitation IDs and add automated uniqueness/closure validation.
+2. Correct citation identity after owner confirmation.
+3. Reword exactly-once and tamper-proof claims to match demonstrated guarantees.
+4. Read back effective default-branch ruleset; require review, CODEOWNERS, unique stable required CI checks, conversation resolution and no routine bypass.
+5. Ensure a broad always-running PR gate covers all changed paths; path-filtered specialist workflows remain supplemental.
+6. Verify production HOLD cannot be bypassed by a README path, CLI flag or alternate entry point.
+
+P1 — contributor and supply-chain quality:
+7. Add CONTRIBUTING.md, CODE_OF_CONDUCT.md, issue forms and PR template.
+8. Inventory all dependency manifests and broaden Dependabot only to ecosystems actually used.
+9. Add SBOM, dependency review, CodeQL or equivalent SAST, secret scanning and artifact secret-canary tests.
+10. Add test matrix and explicit support policy for Python versions, OS, SQLite/filesystem and ffmpeg/ffprobe.
+11. Add license and provenance validation for imported code and generated assets.
+
+P2 — maintainability and discoverability:
+12. Generate current repository metrics from a pinned commit rather than hand-maintained README numbers.
+13. Split core, adapters, research and production workload documentation.
+14. Generate capability → module → contract → test → workflow → runtime evidence index.
+15. Add architecture decision records (ADR), deprecation policy, changelog and reproducible release process.
+
+## 6. Official GitHub references
+- Repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+- Protected branches: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+- Ruleset status checks: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+- CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+- Secure repository quickstart: https://docs.github.com/en/code-security/getting-started/quickstart-for-securing-your-repository
+- Security settings: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository
+- Security features and SBOM: https://docs.github.com/en/code-security/getting-started/github-security-features
