@@ -735,3 +735,128 @@ P1:
 - Production output acceptance: NOT PERFORMED; release remains governed by DENY policy.
 - Target repo source modifications: 0.
 - Audit report branch updated only.
+
+
+---
+
+# Addendum — pass 7: corrected test inventory, documentation drift, open-PR integration review
+Inspection: 2026-12-23 14:22 UTC+03. Target main SHA remains 6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b (tree not advanced at recheck). No writes to target repository.
+
+## 1. Correction to earlier test-file count
+The previous pass counted only root-level test_*.py files and reported 48. That was incomplete.
+A full recursive path match across the complete 1,191-blob tree finds:
+- 283 Python files.
+- 141 tracked Python test files matching test_*.py or *_test.py.
+- 82 test files under GENESIS/.
+- 11 under AAPS/.
+- 48 at repository root.
+
+Therefore 48 is the root-level count, not the repository-wide count. Correct the previous report wherever it says 48 total. No test suite was executed in this audit, so file counts do not imply passing tests or coverage.
+
+## 2. Open PR inventory — integration surface
+At recheck, 21 PRs are open against main. The active PR set is strongly concentrated on runtime resilience and supervision:
+- #52 DAG runtime resume after supervised continuation (draft)
+- #51 process-kill restore drill (draft)
+- #50 DAG retry runtime binding (draft)
+- #49 real-engine preflight before production mutations (draft)
+- #48 capability passport fail-closed pre-gate
+- #47 ambiguous process identity guard
+- #46 durable multi-host fencing (draft)
+- #45 process journal fencing (draft)
+- #44 hard OS-process termination recovery drill
+- #43 POSIX worker process supervision (draft)
+- #42 one-shot retry continuation
+- #41 full tracked-Python dependency graph
+- #40 retry safety default-deny
+- #39 source pin verifier
+- #38 durable side-effect intent/reconciliation ledger
+- #37 dynamic episode registry
+- #36 temporal integrity assessment
+- #35 single-use retry fencing
+- #32 worker source binding
+- #30 G0 census evidence
+
+This is not 21 independent completed capabilities. Several PRs are adjacent layers of one process-supervision/retry/recovery chain. They need a dependency/overlap matrix and a single canonical contract before merging. Do not merge the whole stack solely because individual PRs have green checks.
+
+### New review priority
+1. Establish exact dependency order and overlapping files for #35/#38/#40/#42/#43/#44/#45/#46/#50/#51/#52.
+2. Require one integrated acceptance scenario: worker executes side effect → process killed → durable journal recovered → stale worker fenced → side effect reconciled → continuation authorized only with exact NOT_EXECUTED evidence → DAG resumes → artifact independently verified.
+3. Prove multi-host semantics separately from multi-process/shared-filesystem semantics.
+4. Keep production mutation preflight (#49) and the project production pause independent from runtime retry readiness.
+
+## 3. PR #41 — static dependency graph review (not merged)
+PR #41 adds:
+- source_dependency_graph_v01.py (413 lines),
+- test_source_dependency_graph_v01.py (152 lines),
+- a pinned 92-repository manifest,
+- a read-only weekly/manual GitHub Actions workflow.
+
+Positive design:
+- pins each source repository's default-branch SHA before downloading its archive;
+- does not modify source repositories;
+- streams archive bytes to a temporary file with limits;
+- bounds workers, archive size, per-repository Python bytes and per-file size;
+- distinguishes PASS/PARTIAL/UNKNOWN;
+- explicitly disclaims full runtime call-graph coverage and dynamic/cross-language resolution;
+- uses full-SHA action pins, contents: read, a 45-minute timeout and artifact retention.
+
+Important caveat / CI semantics:
+- The PR workflow runs unit tests for pull requests but deliberately skips the 92-repository scan on PR events; the full scan runs on push to the feature branch, manual dispatch and weekly schedule. Therefore PR green would prove analyzer unit tests, not that the live 92-repository scan is complete.
+- The PR's discovery process uses unauthenticated git ls-remote and codeload archives; the GITHUB_TOKEN environment variable is present in workflow configuration but the scanner's current run_discovery path passes None to _scan_repository. This is not a functional bug for public repositories, but the token is unused and should either be removed or wired deliberately with a documented need.
+- main() exits 0 when at least one repository is PASS, even if aggregate status is PARTIAL and most repositories are UNKNOWN/PARTIAL. The JSON result preserves PARTIAL, but a green workflow process exit can be misread as successful completion by automation. Recommended: exit 0 only when aggregate status is PASS; use a documented nonzero code for PARTIAL/UNKNOWN, or make the workflow explicitly parse and gate the aggregate status.
+- The manifest is a snapshot captured 2026-12-23, not a live repository inventory. The report must label freshness and require explicit recapture/review when the account inventory changes.
+- The graph is Python-only and the same-file call edges are symbol-name matches, not resolved call targets. Keep the product name “static dependency signals” rather than “complete dependency graph”; its scope note correctly acknowledges this.
+- _scan_repository caps Python bytes at 64 MiB/repository and a single file at 2 MiB. Such repositories become PARTIAL when truncated/oversized; preserve that state and do not silently count them as complete.
+- No execution of PR #41 tests was performed by this audit. Source was read statically; claims about tests passing require exact PR-head CI evidence.
+
+Recommendation: keep PR #41 as a discovery utility and evidence generator, not a merge gate for production readiness. Fix the aggregate exit-code semantics before accepting its output as a machine gate. Review its output schema and persist exact manifest SHA, each repository SHA, scanner SHA, run ID and artifact digest.
+
+## 4. Documentation and repository organization findings
+- Root README passport still reports 343 files, 29 folders, 188 commits and last update 2026-12-16. The live main tree now has 1,191 tracked files and 83 directories, with main pushed 2026-12-23. The README inventory badge/table is stale and should be generated from the current tree or clearly marked as a historical snapshot.
+- README is still framed as “GENESIS v0.5” and lists early version-level commands; later v0.6–v0.10, Core v0.9 and recovery architecture are described in later sections, but the front page's top-level identity/status is not an accurate compact map of current system maturity. Create a generated project index with current modules, exact maturity, canonical run commands, supported Python/platform versions and known production freeze.
+- pyproject.toml, setup.py, setup.cfg, tox.ini, pytest.ini, requirements.txt, and Makefile are absent from root. This may be intentional under the stdlib-only policy; however, no single machine-readable project/test/toolchain entry point was found. Add a minimal pyproject.toml for tool configuration and unittest discovery metadata only if compatible with the stdlib-only rule; do not introduce runtime dependencies just for packaging.
+- SECURITY.md, LICENSE, CITATION.cff, README.md, and AGENTS.md exist.
+- No root CONTRIBUTING.md or CODE_OF_CONDUCT.md appeared in the tree. Add them if external contributions are intended; if contribution is owner-only, document that scope instead of adding ceremonial boilerplate.
+- AGENTS.md requires reading the account initiative registry before work and routing continuity evidence to the account handoff. This audit used the target repo and audit workspace only; it did not read/modify the account initiative registry or create a handoff. Mark cross-account task alignment as NOT CHECKED rather than claiming full compliance with AGENTS.md.
+- The active repository's root CODEOWNERS and .github/CODEOWNERS both assign @rtynbirf, but .github/CODEOWNERS is the canonical file GitHub prefers. Remove or explain the shadow root duplicate; make ownership of /.github/CODEOWNERS explicit in the canonical file.
+- docs/migration/KNOWN_LIMITATIONS.md contains repeated IDs (L-29 and L-30 appear in more than one section). This makes references ambiguous and weakens machine-readable traceability. Renumber once, add a unique-ID validator, and update all cross-references in one reviewed PR.
+- docs/migration/KNOWN_LIMITATIONS.md also accumulates records as separate tables/sections, making lifecycle and supersession hard to follow. Convert to one canonical register (JSON/YAML/CSV or one Markdown table generated from structured source), with unique ID, status, owner, evidence SHA/run, opened/updated dates, closure criteria and supersedes/superseded_by.
+- docs/migration/AGREEMENT_IMPLEMENTATION_MATRIX.md, MIGRATION_ACCEPTANCE.md, KNOWN_LIMITATIONS.md, README and root TODO describe related maturity with differing wording/timestamps. Establish one structured status source and generate summary views to avoid contradictory claims.
+
+## 5. Updated quantitative inventory
+- Main tree SHA unchanged; 1,191/1,191 blobs enumerated, truncated=false.
+- Python: 283.
+- Python test files recursively: 141 (corrected; 48 root-level only).
+- JSON: 240.
+- Markdown: 487.
+- Workflow files: 16.
+- Media/image files by previous census: 136.
+- Open PRs: 21.
+- Main repo writes by audit: 0.
+- PR #41 source read statically; PR tests not run.
+- Full 141-file test suite: NOT RUN.
+- All Python source contents: NOT read end-to-end.
+- Runtime/process-kill/multi-host/production tests: NOT run in this audit.
+
+## 6. Updated priority backlog
+P0:
+1. Correct PR #41 aggregate exit status so PARTIAL cannot be mistaken for successful full scan.
+2. Define integration/dependency order for the 21 open PRs; prioritize a single end-to-end process-kill/recovery/reconciliation acceptance scenario.
+3. Enforce review requirements in main ruleset and verify effective behavior with a test PR (see pass 6).
+4. Make a single canonical machine-readable limitation register with unique IDs; correct duplicate L-29/L-30.
+5. Update README inventory and maturity summary from current tree and evidence, not static historic numbers.
+
+P1:
+6. Add a stable project/test/toolchain entry point while respecting stdlib-only policy.
+7. Make source graph manifest freshness and exact scanner/manifest/source SHAs part of the output contract.
+8. Add workflow tests for aggregate status, truncated scans, unavailable repositories, rate limits and malicious archive edge cases.
+9. Add CONTRIBUTING.md/CODE_OF_CONDUCT.md or explicitly document owner-only contribution policy.
+10. Remove duplicate root CODEOWNERS and explicitly protect .github/CODEOWNERS.
+11. Generate docs summary from one status source; validate IDs, links and evidence references.
+12. Continue code-level audit in bounded batches; never infer code quality from file inventory or green CI alone.
+
+## 7. Standards references
+- GitHub repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+- GitHub skipped required check behavior: https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks
+- GitHub CODEOWNERS enforcement: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+- GitHub ruleset PR/review/status rules: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
