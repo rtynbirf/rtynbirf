@@ -1457,3 +1457,115 @@ P1:
 10. Verify security feature settings via an admin-capable integration; current unknowns remain unknown.
 
 No changes were made to the target GENESIS repository in this pass. Only the separate audit report branch is updated.
+
+
+---
+
+# Addendum — pass 10: architecture-to-code traceability and runtime maturity
+Inspection date: 2026-12-23. Target: `genesis-engine-project/genesis`, branch `main`.
+
+## 1. Evidence reviewed
+Read the target architecture baseline, constitution, README, TODO, KNOWN_ISSUES, 3.1 evaluation, and implementation/test files:
+- `intent_runtime_v08.py` / `test_intent_runtime_v08.py`
+- `planner_v06.py` / `test_planner_v06.py`
+- `runtime_v06.py` / `test_runtime_v06.py`
+- `independent_witness_v01.py` / `test_independent_witness_v01.py`
+- `worker_admission_v01.py` / `test_worker_admission_v01.py`
+- `witness_v05.py`
+
+This is source review, not a local execution of the complete test suite. No claim is made that every test file was executed.
+
+## 2. Positive implementation evidence
+- Intent runtime compiles a typed intent, blocks capability gaps, checks required approval labels, runs the DAG, and returns requested artifact records only when the runtime status is ACCEPTED.
+- Planner v0.6 builds a dependency DAG, validates intent/project brief fields, tracks required approvals, and emits explicit BLOCKED plans for missing capabilities/invalid graph states.
+- Runtime v0.6 supports parallel frontiers, retries, cancellation propagation, output contract checks, content-addressed artifacts, provenance/lineage, cache fingerprints and recovery replanning.
+- ArtifactRegistry supports optional durable local persistence via JSON snapshot, atomic replace, content/provenance hash checks, lineage checks and task cache reload. Execution journal supports append+flush+fsync when a journal path is supplied.
+- Independent Witness v0.1 recomputes event-chain hashes, rejects unknown event fields and timestamp regressions, binds release to manifest/run/artifact hashes, requires external checkpoint verification for PASS, and returns PARTIAL when the external checkpoint is unavailable.
+- Worker admission validates candidate provenance, sandbox limits, test evidence, authority scope/expiry, a trusted policy, a real signature-verifier callback, and distinct producer/verifier identities. Missing policy blocks; missing verifier is UNAVAILABLE.
+- The constitution explicitly rejects self-certification and treats unknown/missing evidence as non-PASS.
+
+## 3. Newly identified documentation and product gaps
+
+### P1 — architecture baseline is stale relative to implemented modules
+`GENESIS_ENGINE_ARCHITECTURE_TARGET_v1.md` still says the README and inspected source do not establish the universal planner, DAG scheduler, artifact registry, recovery engine, etc. as existing; it maps only the earlier v0.5 components. The same repository now contains v0.6 planner/runtime, v0.8 intent integration, media adapters, distributed v0.9 and independent witness modules, documented elsewhere.
+
+Impact: contributors and auditors cannot determine current architecture, authoritative module, maturity, or replacement/deprecation status. This can cause duplicate implementations and incorrect readiness judgments.
+
+Remediation: keep the target architecture document as a target, but add a dated implementation-status matrix: capability → canonical module → API/schema version → test(s) → CI workflow → evidence → limitations → status (implemented/prototype/production-validated/deferred). Remove stale present-tense statements or label them historically.
+
+### P1 — KNOWN_ISSUES conflicts with TODO on durable persistence
+`KNOWN_ISSUES.md` says the runtime registry and task cache live only in memory and there is no durable recovery after restart. `TODO.md` marks durable local registry/resume as complete and describes JSON snapshot, hashes, lineage, cache persistence and JSONL journal.
+
+Code confirms a nuanced state: `ArtifactRegistry(storage_dir=...)` supports local durable JSON persistence, but persistence is optional. `intent_runtime_v08.execute_intent` defaults to `ArtifactRegistry()` without storage_dir and journal_path defaults to None. Therefore the default one-call path is in-memory; durable local resume exists only when explicitly configured. Cross-host durable leases/queues/shared-store locking remain TODO.
+
+Remediation: replace binary statements with a deployment matrix:
+- default intent runtime: in-memory unless caller injects configured registry/journal;
+- optional local durability: implemented, needs crash/restart tests under filesystem fault injection;
+- shared/distributed durability: not implemented/validated;
+- production persistent store and multi-host recovery: not established.
+Add integration tests proving restart recovery using the public intent API, not only direct ArtifactRegistry tests.
+
+### P1 — generic runtime approval evidence is a string-set, not a verified authority envelope
+`ExecutionEngine.execute` checks `required_approvals` against `approval_evidence: set[str]`. This verifies that labels are present, but does not itself validate principal identity, signature, expiry, action scope, revocation or binding to the exact intent/plan/artifact. The separate `worker_admission_v01.py` has stronger policy/signature callback validation, but this is not the same as generic runtime release authority.
+
+Remediation: define a typed signed ApprovalEvidence envelope bound to intent_id, plan_hash, action, artifact hash, principal, role, scope, issued_at, expires_at, policy_version and nonce. Verify signature, trusted key, revocation and expiry in a dedicated authority service at the point of action. Treat plain string labels only as test fixtures, never production authority.
+
+### P1 — planner/runtime acceptance is not equivalent to independent product release
+`intent_runtime_v08.execute_intent` can return ACCEPTED when the runtime has accepted the graph and requested outputs exist in the registry. That is a useful execution contract, but it does not automatically invoke `independent_witness_v01.verify_final_release`, prove external checkpoint availability, or satisfy human/rights/artistic approval for media release.
+
+Remediation: use distinct verdict fields: PLAN_READY, EXECUTION_ACCEPTED, ARTIFACT_VERIFIED, AUTHORITY_VERIFIED, PRODUCT_ACCEPTED, RELEASE_AUTHORIZED. Wire final release only through a composite gate that checks each required independent evidence source. Do not overload ACCEPTED.
+
+### P1 — optional persistence is not yet a production durability guarantee
+The local registry writes JSON via temporary file and `os.replace`, but durability depends on the configured path/filesystem and the code does not show a shared-store transactional lease model. The JSONL journal uses fsync but does not by itself establish atomic coupling between event append, artifact publication, and task state transition.
+
+Remediation: test power-loss/crash at each write boundary; fsync containing directory after replace where required; define recovery of torn JSONL tail; add schema migrations and backup/restore drills; use transactional DB/object store plus lease fencing tokens for multi-process/multi-host deployment.
+
+### P2 — test fixtures are not representative end-to-end validation
+The reviewed unit tests often use lambda workers and synthetic dictionaries. They prove useful state/contract properties, not real provider behavior, quality, rights, latency, cost, or full production delivery. Existing README commands include integration and real-media test suites, but no complete local execution was performed in this audit.
+
+Remediation: build a hermetic acceptance suite with recorded provider fixtures, contract tests against actual adapters, synthetic media with seeded faults, end-to-end run manifest, and repeatability checks. Report unit, integration, system, adversarial and production-evidence coverage separately.
+
+### P2 — README repository passport is stale
+README advertises the old project identity `GENESIS v0.5`, image URLs under `rtynbirf/genesis-v05`, and a passport count of 343 files / 29 folders / 188 commits updated 2026-12-16. Prior current-tree inventory on this audit recorded 1,191 files / 83 directories, and the repository now includes multiple later-generation subsystems. This makes the landing page materially misleading as a current repository guide.
+
+Remediation:
+1. Rewrite top-level title/description to current canonical repository identity and purpose.
+2. Replace hardcoded counts with an automated badge/report generated from the current default branch or remove counts.
+3. Replace external image references if they point to the old repository and verify they render.
+4. Add a concise status panel: current stable baseline, prototype modules, deferred work, production pause, tested commands, known limitations.
+5. Link to CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, architecture map and release evidence.
+6. Move historical v0.5 narrative to `docs/history/` or retain it under a clearly labelled history section.
+
+## 4. Quantitative audit progress — separate scopes
+- GitHub Actions definitions: 15/15 statically reviewed (100% of this file set).
+- Core architecture / constitution / TODO / known issues: reviewed.
+- Selected core runtime/planner/intent/witness/admission source files: reviewed.
+- Full 283-file semantic code review: NOT DONE.
+- Full 141-test execution: NOT DONE.
+- Crash/fault-injection and adversarial runtime campaigns: NOT DONE.
+- Complete production end-to-end acceptance: NOT DONE.
+- Product readiness percentage: NOT ESTABLISHED.
+
+Do not state "repository audit 100%" from these scoped completions.
+
+## 5. Priority backlog
+P0:
+1. Publish one canonical architecture/implementation map and resolve contradictory status statements.
+2. Separate execution ACCEPTED from independently verified product acceptance and release authorization.
+3. Replace generic production approval string-set with signed, scope-bound authority evidence.
+
+P1:
+4. Make durability configuration explicit in the intent runtime API and test restart/resume end-to-end.
+5. Resolve KNOWN_ISSUES/TODO contradiction and document default-vs-optional-vs-distributed persistence.
+6. Update README and automate its repository passport.
+7. Add crash consistency, torn-journal, duplicate delivery, stale lease and concurrent writer tests.
+8. Add a composite final-release gate binding exact artifact hashes, independent witness, external checkpoint and human/rights approvals.
+
+P2:
+9. Create integration test fixtures for actual media/provider adapters.
+10. Add mutation testing, property-based DAG/state-machine tests, dependency invalidation tests and test coverage mapping.
+11. Publish SBOM, build provenance and artifact attestations as release evidence.
+12. Establish reproducible dependency lock/constraints and scheduled dependency maintenance.
+
+## 6. Changes made
+Only this separate audit report branch was targeted. No production code, ruleset, main branch, PR, workflow, production pause, or release setting was modified by this pass.
