@@ -2048,3 +2048,100 @@ Recommended design: run a trusted checker from the protected base branch or a se
 
 ## Evidence limitation
 This pass reviewed the complete contents of the supplied ZIP entries. It did not execute the proposed scripts against a checkout of GENESIS main, and it did not validate the claimed file counts in the ZIP documents against a newly fetched tree in this pass.
+
+
+---
+
+# Pass 16 — architecture review: Intent-driven Dynamic DAG, Evidence Chain and Runtime Governance (2026-12-23)
+
+## Executive assessment
+The colleague's proposal contains a valuable architectural direction: GENESIS should be an intent-driven orchestration system whose execution plan is a dynamically materialized, policy-constrained DAG, with independent verification and recoverable execution. Adopt the principles selectively; do not treat the proposal as an implementation specification or evidence of existing capability.
+
+A dynamic DAG and a CI/CD pipeline are not mutually exclusive:
+- The runtime execution model can be a dynamic DAG.
+- CI/CD remains one governed delivery and verification environment around source changes and release artifacts.
+- The five governance layers are control planes / lifecycle gates, not necessarily five sequential runtime stages.
+
+## Standards and accuracy checks
+1. SLSA v1.2 is an approved specification with Build and Source tracks. Build L3 is not a generic label for a software project or orchestrator; it requires a hardened build platform and stronger provenance integrity, including isolation and resistance to provenance forgery/tampering. GENESIS must not claim "SLSA Level 3" until the actual build platform, provenance generation, identity, isolation and verification satisfy the applicable requirements. Track and level must be stated precisely.
+2. NIST SP 800-204D (final, February 2024) provides strategies for integrating software supply-chain security into DevSecOps CI/CD pipelines. It supports the supply-chain security direction, but does not prescribe GENESIS's exact five-layer architecture.
+3. NIST SP 800-207 defines Zero Trust Architecture around resource-centric access and no implicit trust based on network location or ownership. Apply this to agents, workers, tools, artifacts and control-plane APIs; "short-lived token" alone is not a complete Zero Trust implementation.
+4. SQLite WAL supports concurrent readers and a writer, but all processes using the WAL database must be on the same host; WAL is not suitable as a shared multi-host coordination mechanism over a network filesystem. SQLite WAL can serve a single-host durable execution store; distributed fencing/leases require a proper cross-host coordination and transactional design.
+
+## Architecture principles worth adopting
+- Intent is a typed request with authenticated principal, requested outcome, scope, constraints, risk class, budget and authorization context.
+- Planner produces a versioned execution plan / DAG; policy engine validates the plan before scheduling.
+- DAG nodes have explicit input/output contracts, dependencies, idempotency class, timeout, retry policy, resource budget, capability set and compensation/recovery behavior.
+- Scheduler handles parallelism, backpressure, cancellation, deadlines and bounded retries.
+- State transitions are durable and versioned; execution is resumable from verified checkpoints.
+- Independent Witness verifies evidence against the plan and immutable source/artifact identities; it must not trust executor-supplied PASS claims.
+- Run Manifest should be schema-versioned and bind intent, plan, principal, policy decision, worker/tool identities, source revision, dependency digests, node attempts, test results, artifacts and final acceptance decision.
+- Provenance should use a recognized attestation format and verifiable builder identity; SHA-256 digests provide integrity references, not signer identity or authenticity by themselves.
+- Capability admission is per action/resource and should include audience, scope, expiry, revocation, isolation and audit context, not only a static component passport.
+
+## Required corrections / risks in the proposal
+### P0 — execution correctness and security
+1. "Any UNKNOWN means FAILURE" is too coarse. Separate:
+   - VerificationStatus (PASS/FAIL/UNKNOWN/NOT_APPLICABLE)
+   - ExecutionStatus (SUCCEEDED/FAILED/CANCELLED/TIMED_OUT/RETRYING)
+   - EvidenceStatus (COMPLETE/INCOMPLETE/INVALID)
+   - AdmissionDecision (ALLOW/DENY/REVIEW)
+   Unknown evidence for a mandatory release predicate must block acceptance, while a legitimate domain-level UNKNOWN may be a valid execution result.
+2. Retry is unsafe unless node idempotency is declared. Non-idempotent operations need idempotency keys, deduplication, transactional outbox/inbox or compensating actions. Retries must be bounded and jittered.
+3. Fencing epochs only work when every protected write checks the current epoch atomically at the resource boundary. Merely storing an epoch in the orchestrator does not prevent stale workers from writing.
+4. Dynamic DAG generation must defend against cycles, unbounded fan-out, recursive plan expansion, resource exhaustion, prompt/tool injection, and policy bypass. Enforce graph validation, node/edge limits, depth limits, execution budgets and policy checks on every newly materialized subgraph.
+5. The Witness trust boundary must be independent: do not execute PR-controlled verifier code with privileged credentials; pin verifier/tool versions and bind attestations to trusted workflow identity and immutable commit/artifact digests.
+6. Runtime recovery must define cancellation semantics, partial side effects, compensation, checkpoint consistency, lease expiry, split-brain handling and manual intervention paths.
+
+### P1 — operational reliability and maintainability
+7. Define SLOs, error budgets, queue age, DAG critical-path latency, retry amplification, worker saturation and recovery-time objectives.
+8. Add deterministic replay where feasible, while explicitly marking nondeterministic/external effects and recording their inputs/results.
+9. Define retention, privacy, redaction and access policy for run manifests and logs; "full history" must not mean retaining secrets or personal data.
+10. Add schema evolution and backward compatibility for manifests, node contracts and persisted execution state.
+11. Establish a threat model and abuse cases for agents, tools, plugins, artifacts, dependencies and workflow identities.
+12. Formal verification should be applied to high-risk invariants and small critical components; do not claim the entire dynamic system is formally verified without proof scope and artifacts.
+
+## Suggested conceptual model
+Intent → Authentication/Authority → Plan/DAG proposal → Policy admission → Scheduler/Workers → Durable state & event log → Independent Witness → Acceptance/Release policy.
+
+The DAG is dynamic inside the execution domain. Governance checks constrain plan creation, node execution, evidence publication and release. A failed node may create a recovery subgraph only after policy validation; recovery is not an unrestricted retry loop.
+
+## Proposed acceptance invariants
+- No node executes without an authorized capability for its exact action and resource.
+- No graph executes until structural, budget and policy validation passes.
+- Every side-effecting node declares idempotency or compensation semantics.
+- Every state mutation is conditional on a valid lease/fencing epoch where distributed ownership is used.
+- Every accepted artifact is bound to an immutable digest and verifiable provenance.
+- A release cannot pass if a mandatory verification predicate is UNKNOWN, missing or unverifiable.
+- Executor identity and Witness identity are distinct trust principals.
+- Cancellation and timeout produce durable terminal or recoverable states; never silently mark success.
+- Every manifest is schema-valid, versioned, redacted and linked to immutable source and artifact identities.
+
+## Implementation sequence recommended
+1. Inventory existing GENESIS orchestration, state storage, worker model, authority model, CI workflows and artifact publishing before designing new abstractions.
+2. Write threat model, domain glossary, invariants and sequence diagrams.
+3. Prototype a minimal Intent + typed DAG schema without introducing distributed execution prematurely.
+4. Add graph validator and policy admission with adversarial tests.
+5. Add durable single-host execution state; evaluate SQLite WAL only if deployment topology is single-host.
+6. Add idempotent node execution, bounded retries, cancellation and recovery tests.
+7. Add independent evidence verifier and versioned run manifest.
+8. Add SLSA-compatible provenance/SBOM generation and verification for release artifacts.
+9. Scale to distributed workers only after leases, fencing, storage consistency and failure semantics are demonstrated.
+10. Measure SLOs and operational behavior before claiming production readiness.
+
+## Source references checked
+- SLSA v1.2 specification: https://slsa.dev/spec/v1.2/
+- SLSA Build track levels: https://slsa.dev/spec/v1.2/build-track-basics
+- SLSA build requirements: https://slsa.dev/spec/v1.2/build-requirements
+- SLSA provenance: https://slsa.dev/spec/v1.2/build-provenance
+- NIST SP 800-204D: https://csrc.nist.gov/pubs/sp/800/204/d/final
+- NIST SP 800-207 Zero Trust: https://csrc.nist.gov/pubs/sp/800/207/final
+- SQLite WAL limitations: https://www.sqlite.org/wal.html
+
+## Pass 16 status
+- Architecture proposal reviewed: complete.
+- Standards claims checked against primary sources: complete.
+- Candidate principles and critical caveats documented: complete.
+- GENESIS implementation changes: none in this pass.
+- Existing runtime architecture conformance: NOT ASSESSED in this pass; requires source-level repository inspection.
+- SLSA conformance: NOT CLAIMED.
