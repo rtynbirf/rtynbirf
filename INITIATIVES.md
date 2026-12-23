@@ -64,3 +64,18 @@
 - **Критерий результата:** каждый следующий выпуск проходит полный G0–G7, содержит реальный видео- и аудиомастер, производные, субтитры, QC, контрольные суммы и release record; техническая проверка, независимый review и обязательные человеческие sign-off учитываются раздельно.
 - **Доказательства исходного среза:** [GENESIS README](https://github.com/rtynbirf/genesis-v05/blob/main/README.md) · [PRODUCTION_PIPELINE.json](https://github.com/rtynbirf/genesis-v05/blob/main/GENESIS/production/apo-chemu/PRODUCTION_PIPELINE.json) · [production TZ](https://github.com/rtynbirf/genesis-v05/blob/main/GENESIS/production/apo-chemu/PRODUCTION_TZ_ADDENDUM_v1_1.md) · [ROADMAP](https://github.com/rtynbirf/genesis-v05/blob/main/GENESIS/production/apo-chemu/ROADMAP_v1.1.md).
 
+
+
+#### Correction / evidence update · 2026-12-23
+
+The earlier status sentence above saying GENESIS PR #242 is open/Ready for review is superseded by observed GitHub state:
+
+- `rtynbirf/genesis-v05#242` is **MERGED**; merge commit `2e929a9461debf585ece0b73f21826cf81145c21`.
+- Current audit PR: [genesis-v05#283](https://github.com/rtynbirf/genesis-v05/pull/283), **OPEN / DRAFT**. It contains an append-only capability/GitHub-hygiene audit in `WORK_REPORT.md` and continuation state in `STATE.md`; it is not merged and not accepted.
+- Audit baseline: genesis-v05 main SHA `bec4039c83e6db54bf4708cfebc3404a9313abeb`.
+- Exact-baseline workflows observed SUCCESS: genesis-v05-watch run `51370414377`; pentad run `51370414455`.
+- PR selftest run `51393281087` SUCCESS on prior PR head `4319c53e940655091bd851b571431a3295e1d7b9`; separate `agent-pr-gate` job was SKIPPED because #283 remains draft. Latest PR head is `db7ac812592de67a445883bd20cce054b36276f4`; no workflow run is claimed for that later SHA.
+- Confirmed next engineering issue: GEN-PROD-070 module/test exist, but `GENESIS/production/cycle-212/ALGORITHM_REGISTRY.json` has numeric records only through 069 and `production-cycle-212.yml` validates 001..069 plus the 069→070 pointer, not record 070. This is a static contract finding; no workflow run on the audit baseline is claimed.
+- Production status remains governed exclusively by `GENESIS/production/apo-chemu/PRODUCTION_PIPELINE.json` and the current project freeze; this documentation audit does not resume production, alter gates, authorize assets, or provide human sign-off.
+
+Evidence classification: PR merge status / SHA / workflow run metadata = OBSERVED through GitHub API; registry mismatch = STATIC observation; follow-up changes = PROPOSED. This correction supersedes the stale PR #242 status above without deleting historical context.
