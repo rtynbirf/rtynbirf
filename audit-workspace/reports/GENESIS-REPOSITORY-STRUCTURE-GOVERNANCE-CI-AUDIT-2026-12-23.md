@@ -180,3 +180,140 @@ Percentages above are audit coverage for explicitly enumerated objects, not GENE
 - GitHub rulesets: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
 - GitHub CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 - GitHub standardizing PRs: https://docs.github.com/en/pull-requests/reference/managing-and-standardizing-pull-requests
+
+
+---
+
+# Addendum — pass 4: open engineering work, code-level review and evidence status
+Inspection date: 2026-12-23. This addendum is additive; it does not overwrite the previous findings.
+
+## A. Open PR inventory — 21 open pull requests
+A fresh GitHub search returned 21 open PRs in genesis-engine-project/genesis. Eight are Draft; thirteen are not Draft. None of these 21 is merged at the time of this snapshot. “Not Draft” is not equivalent to approved, green, or merge-ready.
+
+Current PR workstreams:
+- Retry and side-effect safety: #40, #42, #35, #38, #50, #52, #51, #46.
+- Process lifecycle and crash recovery: #43, #44, #45, #28.
+- Migration evidence and source inventory: #48, #39, #41, #30.
+- Contract and temporal integrity: #47, #36.
+- Production preflight and episode registry: #49, #37.
+- Worker source binding: #32.
+
+Selected links:
+- https://github.com/genesis-engine-project/genesis/pull/40
+- https://github.com/genesis-engine-project/genesis/pull/47
+- https://github.com/genesis-engine-project/genesis/pull/48
+- https://github.com/genesis-engine-project/genesis/pull/41
+- https://github.com/genesis-engine-project/genesis/pull/51
+- https://github.com/genesis-engine-project/genesis/pull/46
+- https://github.com/genesis-engine-project/genesis/pull/49
+
+## B. Code-level findings from sampled diffs
+
+### RETRY-01 — retry policy needs independent idempotency evidence
+PR #40 changes Runtime v0.6 default max_retries from 1 to 0 and requires explicit worker retry_safe=True before any retry. It adds a regression test showing a generic worker that may have an ambiguous external effect is invoked once even when max_retries=3 is supplied.
+
+Positive: default-deny is safer and the regression test targets the right failure mode.
+Remaining risk: a boolean worker attribute is a declaration, not independent proof of provider idempotency. The PR description correctly acknowledges this. Keep side-effecting workers behind downstream idempotency keys, durable effect intent, reconciliation and independent read-back. Do not advertise exactly-once semantics.
+
+### CONTRACT-01 — duplicate process IDs could overwrite catalog entries
+PR #47 adds contract validation before execution and explicitly rejects duplicate process IDs, duplicate required outputs, malformed input/output lists, unknown dependencies, self-dependencies and missing output checks. A regression test proves the supplied contract is rejected before the LLM callback runs.
+
+This is a concrete correctness defect, not merely a style concern. Keep this validator at the trust boundary and add property-based/fuzz tests for malformed nested contracts and dependency cycles.
+
+### MIGRATION-01 — capability passport separates completeness from admission
+PR #48 adds a fail-closed completeness gate. A complete passport can reach READY_FOR_INDEPENDENT_ACCEPTANCE, but the code deliberately does not grant admission. It includes source identity, Git object IDs, SHA-256, license evidence, contract compatibility, independent verifier, threat model and rollback evidence.
+
+Positive: it avoids conflating a complete evidence packet with proof of correctness or authorization.
+Remaining risk: evidence references and statuses are still supplied data. Every referenced item must be independently resolved and verified; the passport validator itself cannot establish truth.
+
+### INVENTORY-01 — source dependency graph is a static approximation
+PR #41 introduces a read-only scanner for 92 public repositories, pins each repository to an exact default-branch SHA, downloads exact commit archives, and parses tracked Python files. The module docstring explicitly excludes reflection, dynamic imports, dependency injection, generated code and cross-language calls from its completeness claim.
+
+Positive: immutable source pinning, archive size limits and a clear statement of analytical limits.
+Remaining review tasks: inspect archive member path validation and symlink handling before accepting untrusted archive inputs; verify timeout, retry/rate-limit behavior, HTTP redirect policy, cancellation and reproducibility; distinguish unresolved imports from external packages and syntax errors; never call the output a complete runtime dependency graph.
+
+The new workflow has narrow path filters for its own scanner/manifest and runs the expensive cross-repository discovery only outside pull_request events (manual/scheduled/branch push). Its PR run therefore tests the analyzer but does not refresh the whole 92-repository graph. This is a reasonable cost/safety split if documented as such.
+
+### RECOVERY-01 — crash restore and multi-host proof are still in flight
+PR #51 (Draft) adds real child-process termination drills for retry/effect continuation. PR #46 (Draft) proposes durable multi-host fencing with fail-closed epochs. PR #50/#52 connect supervised continuation to DAG artifact publication and DAG resumption.
+
+These are not interchangeable guarantees:
+- process-kill tests prove a bounded local recovery property;
+- shared SQLite/WAL or shared-filesystem tests do not establish distributed consensus;
+- multi-host fencing must be tested with split-brain, stale owner wake-up, lease expiry, clock skew, partition, delayed writes and provider-side fencing semantics;
+- UNKNOWN side-effect outcomes must remain blocked until independently reconciled.
+
+### PRODUCTION-01 — production preflight is not production authorization
+PR #49 (Draft) adds --check-inputs preflight for the existing episode engine. This is useful because it can validate referenced audio/assets before mutation. It must remain distinct from production authorization and the human sign-offs required by the production gate. A successful preflight is not approval to render or publish.
+
+## C. Important correction to product status
+The current main-branch docs/migration/KNOWN_LIMITATIONS.md still states L-27 as Runtime automatic retries disabled, with only non-executing retry authorization after independently verified NOT_EXECUTED evidence. It also retains L-30 as NOT_RUN for controlled process-kill/restore/duplicate-delivery and post-recovery verification.
+
+The retry, effect-ledger, process-kill and DAG continuation PRs are open and some are Draft. Therefore these capabilities must be reported as IN DEVELOPMENT / NOT YET ACCEPTED on main, not as completed product features. PR branch code and PR descriptions are not main-branch implementation evidence.
+
+The same current-main limitations file also explicitly records important open constraints:
+- L-04: authority approval strings are not cryptographically authenticated decisions;
+- L-05: shared-filesystem/multi-process execution is not proven multi-host;
+- L-07: Witness shares imported primitives with producer-side code;
+- L-08: pixel-statistical QA is not aesthetic/editorial/semantic QA;
+- L-10: no accepted end-to-end restore/rollback drill;
+- L-12: independence from all source-account resources is UNKNOWN;
+- L-15: Git LFS object and branch/ruleset inventory across all 92 repositories not run;
+- L-16: only six source capability families have code-level evidence passports;
+- L-24: provider processes lack OS-level isolation/network/credential/resource isolation;
+- L-34: untrusted production execution is BLOCKED pending a real fail-closed sandbox;
+- L-35: generic media QA is not complete episode acceptance;
+- L-36: adapter to canonical apo-chemu real_video_engine.py contract remains partial;
+- L-38: Docker sandbox has no accepted real-daemon escape/isolation test;
+- L-43: artifact retention, GC and replication policies are not enforced.
+
+These are product acceptance blockers or explicit partials, not necessarily software defects in the currently supported scope.
+
+## D. Updated risk and priority queue
+P0 — prevent false acceptance:
+1. Keep PR/review gate gap on main visible until effective settings are read back; legacy protection endpoint remained inaccessible (403).
+2. Keep path-filtered specialist workflows supplemental; implement a stable always-running PR validation check that covers all changed Python/config/docs/security surfaces.
+3. Require a reviewed retry/idempotency contract for side-effecting workers, not only retry_safe=True.
+4. Keep UNKNOWN provider outcomes and unverified evidence fail-closed.
+5. Keep all draft recovery/multi-host/production PR work out of done metrics.
+
+P1 — correctness and security:
+6. Fuzz/process-contract validators, JSON schema boundaries, artifact descriptors and recovery ledgers.
+7. Review source archive scanner against malicious tar paths, symlinks, oversized members, decompression bombs, redirects, rate limits and timeouts.
+8. Test real process-kill, fsync/atomic rename, SQLite WAL reopen, duplicate delivery, disk-full and crash-between-write boundaries.
+9. Define separate trust domains for producer, witness, key custody, checkpoints and evidence storage.
+10. Add a real OS sandbox acceptance test before untrusted worker execution.
+
+P2 — engineering maturity:
+11. Build a full import/call/dependency graph with explicit unresolved edges and confidence labels.
+12. Add a module-to-test-to-workflow coverage matrix and a scheduled full-repository test.
+13. Add release manifests, SBOM, checksums, signed provenance and artifact retention/GC.
+14. Separate core engine, adapters, production workload, generated reports and media deliverables in the documentation and asset policy.
+
+## E. Revised completion accounting
+- Open PR inventory: 21/21 returned by search (100% inventory coverage of returned open PR results).
+- Draft state: 8/21.
+- Non-Draft state: 13/21; approval and CI acceptance not implied.
+- Sampled code diffs reviewed: #40, #47, #48, #41, #51 (5/5 sampled).
+- Full diff review of all 21 open PRs: NOT DONE.
+- Current-main Known Limitations cross-check: completed for the fetched file.
+- Full application test suite: NOT RUN by this audit.
+- Security/SAST/dependency scan: NOT RUN by this audit.
+- Main-branch changes from this audit: 0.
+- Existing audit workspace report updated by this addendum only.
+
+Do not calculate a product completion percentage from file counts, PR counts or the number of passing workflows. Product completion requires a capability denominator, acceptance criteria, test evidence, runtime evidence, independent witness evidence and operational status.
+
+## F. Source evidence
+- Open PR search: https://github.com/genesis-engine-project/genesis/pulls
+- Main limitations: https://github.com/genesis-engine-project/genesis/blob/main/docs/migration/KNOWN_LIMITATIONS.md
+- Retry safety: https://github.com/genesis-engine-project/genesis/pull/40
+- Process contract validation: https://github.com/genesis-engine-project/genesis/pull/47
+- Capability passport: https://github.com/genesis-engine-project/genesis/pull/48
+- Source dependency graph: https://github.com/genesis-engine-project/genesis/pull/41
+- Process kill/restore: https://github.com/genesis-engine-project/genesis/pull/51
+- Multi-host fencing: https://github.com/genesis-engine-project/genesis/pull/46
+- Production preflight: https://github.com/genesis-engine-project/genesis/pull/49
+- GitHub repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+- GitHub protected branches: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+- GitHub CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
