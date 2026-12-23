@@ -293,3 +293,83 @@ Not confirmed:
 
 ## Scope and next work
 This is a high-level repository structure/configuration audit, not a full source-code security review. Next inspect every workflow step and changed source module, test exact path filters against the 283 Python files and 48 test files, validate CODEOWNERS behavior, and obtain owner/admin confirmation of organization settings and branch rules. Then propose small PRs in priority order; do not perform bulk moves or weaken protections.
+
+## Revalidation addendum — 2026-12-23 (direct target-repository inspection)
+
+### Exact target and revision
+- Target repository: `genesis-engine-project/genesis` (confirmed installed repository; administrative access reported by GitHub connection).
+- Target branch inspected: `main`.
+- Inspected main commit: `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`.
+- Target repository metadata: public, Python, MIT, 21 open items (the returned open-items page consists of 21 PRs), 15 workflow files.
+- This addendum is stored in the separate audit workspace branch of `rtynbirf/rtynbirf`. No files or settings in `genesis-engine-project/genesis` were changed by this audit.
+
+### Reconfirmed structure
+- Recursive Git tree: 1,274 entries = 1,191 files + 83 directories.
+- Root: 129 entries = 116 files + 13 directories.
+- Python files: 283; root-level and nested tests matching the existing test naming pattern: 48; workflows: 15.
+- `REPO.txt`: 860,816 bytes.
+- The previous inventory counts are therefore reproduced on the inspected target revision.
+
+### New / refined findings
+
+#### GH-13 — HIGH: README still presents inherited v0.5 identity and stale repository passport
+Directly re-read `README.md` on `main`. It still opens with “GENESIS v0.5 — Operator Genesis + неподвижная точка”, describes the inherited genesis-v05 lineage, and displays a passport of 343 files / 29 folders / 188 commits / 2026-12-16. The inspected tree has 1,191 files and 83 directories. It also loads visual assets from the old `rtynbirf/genesis-v05` repository via jsDelivr.
+Disposition: confirmed defect in repository identity/status communication. Rewrite the landing page for the target GENESIS Engine; move historical v0.5 narrative into lineage/migration docs; replace manually maintained counts with generated data or remove them; bring assets into the target repository or use versioned release assets.
+
+#### GH-14 — MEDIUM: root CODEOWNERS shadows the .github copy
+Directly re-read both files:
+- `/CODEOWNERS`: `* @rtynbirf`
+- `/.github/CODEOWNERS`: catch-all plus `/.github/` ownership.
+GitHub uses the root CODEOWNERS when multiple supported locations exist, so the .github copy is not an additive layer. Both are catch-all single-user rules and do not express subsystem accountability.
+Disposition: retain one canonical file, preferably `.github/CODEOWNERS`; define path-specific ownership only where real maintainers with write access exist; add explicit self-ownership for the CODEOWNERS file; verify required code-owner review in repository rules.
+
+#### GH-15 — HIGH: pentad can report success after failed persistence
+Directly re-read `.github/workflows/pentad.yml`. It has workflow-level `contents: write`, default checkout credential persistence, an observation command ending in `|| echo`, and a push retry loop. The loop does not fail the job after all three pushes fail. Its `git pull --rebase ... || true` also suppresses rebase errors.
+Disposition: make observation failure a structured state, not a swallowed success; fail non-zero when required journal persistence cannot be completed; bound and classify retries; use a dedicated write job/token; serialize journal writers; test the workflow against active branch rules. Do not grant bypass merely to make the workflow green.
+
+#### GH-16 — HIGH: source-account audit's evidence publication is explicitly non-blocking
+Directly re-read `.github/workflows/source-account-audit.yml`. The analysis steps use read APIs, but the workflow has workflow-level `contents: write` and a later step that commits/pushes a snapshot. That publication step has `continue-on-error: true`.
+Disposition: split read-only audit from publication. Give the audit job read-only permissions. Give a dependent publication job only the minimum write permission, only on trusted refs/environments. If publication is part of acceptance, remove `continue-on-error`; otherwise expose a separate persistence verdict and never label the complete evidence chain as successful when persistence failed.
+
+#### GH-17 — MEDIUM: workflow fleet has uneven guardrails
+Static inventory of all 15 current workflow files:
+- 13 use `contents: read`; 2 use `contents: write` (`pentad`, `source-account-audit`).
+- 13 have path filters; 2 are unfiltered.
+- Only 4 declare `timeout-minutes`.
+- Only 1 explicitly sets `persist-credentials: false` on checkout.
+- Only `source-account-audit` contains `continue-on-error: true`.
+This is a metadata scan, not a complete semantic review of every workflow step.
+Disposition: define a reusable workflow baseline: explicit minimal permissions at job level, checkout credential policy, timeout, concurrency policy, stable check names, bounded artifact retention, explicit failure semantics, and reviewed path-filter coverage. Keep at least one lightweight PR gate unfiltered so path-filter omissions cannot silently skip all required checks.
+
+### GitHub governance: what is now confirmed and what remains UNKNOWN
+- GitHub reports `main` as protected and lists required status contexts: `agent-pr-gate`, `selftest`, `integrity-contracts`.
+- Active repository ruleset `main-stream0-gate` targets `refs/heads/main`. Its visible rules prohibit deletion and non-fast-forward updates and require those three status checks with strict up-to-date policy. It has no bypass actors; current user cannot bypass it.
+- The ruleset payload itself does not include a pull-request requirement, approval count, CODEOWNERS-review requirement, or conversation-resolution rule.
+- The branch-protection detail endpoint returned HTTP 403 to the connected integration. Therefore other classic branch-protection settings are UNKNOWN; do not infer they are absent.
+- The exact combined effective policy must be checked by an organization/repository admin in GitHub UI or another authorized endpoint. Do not weaken existing protection to accommodate direct-push automation.
+
+### Progress percentages — audit work only, not GENESIS product readiness
+- Recursive tree and root-count inventory: 100% for the defined snapshot.
+- Workflow inventory and permission/path-filter metadata scan: 100% (15/15 files).
+- Deep step-level review of the two privileged write-back workflows: 100% (2/2).
+- Deep step-level review of all other workflows: not complete (13/15 remain).
+- Exact path-filter coverage against all source, shared helpers, tests and configuration: 0% completed as a systematic mapping.
+- Disposition map for all 129 root entries: not yet completed.
+- Full Python source/security review: not completed.
+- Remediation in the target repository: 0% confirmed; this audit made no target-repository changes.
+- GENESIS product/production readiness: NOT SCORABLE from repository counts or this hygiene audit. It requires a separate denominator of required capabilities and end-to-end accepted production outputs.
+
+### Next audit sequence
+1. Build the 129-entry root disposition map (retain / move / split / archive / generated / fixture / production artifact), with importers, workflow references, owners, provenance and migration risk.
+2. Finish all 15 workflow reviews, including triggers, expressions, untrusted input handling, action pins, checkout credentials, path filters, artifact retention, and actual failure semantics.
+3. Validate path-filter coverage against the complete tracked dependency graph and all test/config/shared paths.
+4. Inspect the 21 open PRs for dependency chains, conflicting branches, stale bases, duplicate implementation and merge order; do not merge automatically.
+5. Produce bounded remediation PRs: README and CODEOWNERS first; workflow write-path separation next; then contributor health, CI contract, packaging decision and staged layout migration.
+6. Re-run checks on each PR and attach evidence. No bulk moves, history rewrite, force-push, or branch-protection weakening.
+
+### Reference updates
+- SLSA v1.2 Build requirements: https://slsa.dev/spec/v1.2/build-requirements
+- NIST SP 800-204D: https://csrc.nist.gov/pubs/sp/800/204/d/final
+- GitHub CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+- GitHub ruleset rules: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+- GitHub Actions secure use: https://docs.github.com/en/actions/reference/security/secure-use
