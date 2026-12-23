@@ -55,6 +55,7 @@ Account-wide rollups will show both weighted and unweighted views, explain weigh
 ## Initial scope snapshot (2026-12-23)
 
 - **OBSERVED:** owner-filtered repository listing returned 92 repositories, all with default branch `main`; returned metadata reports 0 private, 0 archived, 0 forks and 0 empty repositories.
+- **OBSERVED:** reconciliation against the prior inventory's actual repository table yields 91/91 prior names still present, exactly one addition (`pid-integrity`), and zero missing repositories. The 92nd repository is therefore a real delta, not a count inferred from prose.
 - **OBSERVED:** the previous full inventory artifact dated 2026-12-20 covers 91 repositories and classifies 464 open PRs at that historical snapshot. It is evidence for its own timestamp, not today's state.
 - **OBSERVED:** current search calls returned 100 PR records and 100 issue records each, which is the tool's returned page/result cap in this call. These are not total account-wide counts. Full queue enumeration remains open.
 - **UNKNOWN:** all 92 repositories' current source trees, tests, workflows, releases, runtime behavior, dependency graphs, branch protections, security posture and semantic-core contribution have not yet been inspected.
