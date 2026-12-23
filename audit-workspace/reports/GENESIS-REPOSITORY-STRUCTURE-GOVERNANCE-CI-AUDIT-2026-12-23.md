@@ -630,3 +630,108 @@ P1:
 - CODEOWNERS enforcement: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 - Code scanning merge protection: https://docs.github.com/en/code-security/concepts/code-scanning/merge-protection
 - Pull request standardization: https://docs.github.com/en/pull-requests/reference/managing-and-standardizing-pull-requests
+
+
+---
+
+# Addendum — pass 7: content-level architecture, product identity, traceability and documentation consistency
+Inspection: 2026-12-23. Target: `genesis-engine-project/genesis`, main SHA `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`. This pass reads selected primary architecture, governance, limitation, runtime and test files. It is not a full review of all 1,191 blobs.
+
+## 1. Scope/authority boundary discovered in the account SSOT
+The target repository's local `AGENTS.md` declares its role as “Operator Genesis, lattice and fixed-point experiments”. The account-wide `INITIATIVES.md` declares the active GENESIS production initiative (INIT-GEN-001) with main orbit `rtynbirf/genesis-v05`, and the account role matrix lists `genesis-v05` as the research/runtime organ. It does not list `genesis-engine-project/genesis` as the initiative's primary orbit. INIT-GEN-001 explicitly says not to create a parallel engine, registry or production process and defines the canonical production pipeline under `genesis-v05`.
+
+Interpretation: the user explicitly selected `genesis-engine-project/genesis` as the audit target, so read-only inspection is in scope. But no automatic inference is authorized that this target replaces the canonical production home or that its product pipeline may be changed. Keep this as an architecture/SSOT alignment decision for the owner. Do not copy production artifacts or merge the two repositories merely because their names and code overlap.
+
+## 2. P0 — repository identity and documentation are copied/stale
+The target's root README still presents itself as “GENESIS v0.5 — Operator Genesis + неподвижная точка”, and its generated passport claims 343 files, 29 folders, 188 commits, updated 2026-12-16, one release. The current target tree contains 1,191 files and 83 directories, so those inventory figures are stale for this repository. The README images and several links point to the separate `rtynbirf/genesis-v05` repository/CDN.
+
+`CITATION.cff` is also still for `genesis-v05`, version 0.5.0, released 2026-11-28, with `repository-code: https://github.com/rtynbirf/genesis-v05`. This is a material citation/provenance mismatch for the target repository.
+
+`SECURITY.md` title and body describe the genesis-v05 canon and refer to `witness_v05.py`, `genesis-v05-watch.yml`, old append-only journal assumptions and an old “stdlib-only, no network” statement for `engine_v0_2.py`. The current target has new core/runtime/distributed/media/security modules, so the document does not adequately describe the complete target attack surface or its actual reporting/response workflow.
+
+`KNOWN_ISSUES.md`, `TODO.md` and `REPORT.md` are titled genesis-v05. The known-issues file still describes runtime v0.6 as in-memory-only with no durable queues, restart recovery or binary media store. The TODO file, however, marks durable local registry/resume, binary media storage, media adapters, v0.8 production video runtime and v0.9 distributed queues as completed. The two documents contradict each other. REPORT.md is dated 2026-11-28 and reports 31 tests and the old repository URL. This is not a minor cosmetic issue: it can cause operators and agents to make incorrect decisions about implemented capability and release readiness.
+
+### Required remediation
+1. Establish canonical repository identity/version and relationship to `rtynbirf/genesis-v05` (successor, mirror, migration target, experimental fork, or separate organ). Record a decision with exact source and target commit SHAs.
+2. Rewrite root README for the actual target: mission, scope, current version, install/run, supported environments, actual tests, architecture links, limitations, security model, contribution process and release state. Generate inventory counts from the Git tree in CI rather than hand-maintaining them.
+3. Correct `CITATION.cff` title, version, date, repository-code and abstract only after identity decision. Validate it in CI.
+4. Rewrite SECURITY.md for this repository's actual threat model, supported versions, private disclosure path, response SLA, security contacts and safe handling. Remove stale genesis-v05-only references unless explicitly retained as lineage.
+5. Reconcile KNOWN_ISSUES/TODO/REPORT against executable source and current evidence. Every item should have status, exact file/test/CI evidence, date and owner. Mark historical claims as historical.
+6. Add CONTRIBUTING.md, Code of Conduct (if accepting community contributions), PR template and issue templates. These are currently absent from the root tree inventory.
+7. Update changelog and release metadata so tags/releases correspond to this repository's own source history.
+
+## 3. Positive architecture evidence (source-level, not production acceptance)
+The target contains substantial engineering layers:
+- `genesis_contracts_v01.py`: canonical schemas/statuses, canonical JSON/hash helpers, structural validators, fail-closed authorization boundary; it explicitly requires external authority policy and signature-verifier callbacks.
+- `genesis_core_v09.py`: additive integration of Decree, contracts, planner/runtime, state reconstruction and witness; the code itself says external checkpoint adapter is required for release.
+- `runtime_v06.py`: task execution, content-addressed JSON artifacts, persistence hooks, cache and recovery behavior.
+- `distributed_v09.py`: SQLite WAL durable task queue, leases, fencing and shared-filesystem/multi-process coordination. Its own module doc correctly says this is not demonstrated multi-host operation.
+- `media_adapters_v07.py`: content-addressed binary store, explicit command workers and structural ffprobe QA.
+- `real_video_runtime_v08.py`: integration with existing production renderer and independent final-master checks.
+- `independent_witness_v01.py`: recomputes serialized event/artifact claims rather than calling producer-side runtime and explicitly distinguishes absent external checkpoint.
+- `sandbox_execution_v01.py`: fail-closed Docker boundary requiring digest-pinned images and explicit allow-list; a PASS only means command exit and cleanup, not semantic/artifact acceptance.
+
+These are meaningful implementation artifacts. Their existence and unit tests do not establish deployment hardening, operational availability, real media provider credentials, external trust-anchor custody, or production acceptance.
+
+## 4. Explicit, documented blockers (not defects to hide)
+`docs/assurance/REQUIREMENT_TRACEABILITY.md` classifies most system-wide requirements as PARTIAL, NOT EXECUTED, NOT VERIFIED or BLOCKED. In particular:
+- production key custody, expiry/revocation and signer independence remain open;
+- full event-chain trust requires independently retained signed checkpoints;
+- recovery requires real process kill/restart, side-effect reconciliation and rollback drills;
+- worker isolation is policy-implemented but not admitted; Docker daemon, pinned approved image, escape/resource tests and cleanup proof remain open;
+- witness and producer still have common-mode trust concerns;
+- visual QA is pixel/statistical, not aesthetic/editorial/semantic acceptance;
+- multi-host distributed operation is not proven;
+- autonomous capability-gap-to-worker-admission cycle is not proven;
+- production pipeline is paused and production release is blocked by active project freeze;
+- independent source-account-free operation and final migration acceptance remain unknown/not run.
+
+`docs/migration/KNOWN_LIMITATIONS.md` records L-01 through L-21 with statuses. These are useful controls and should remain visible. In particular, L-17 notes a candidate runtime may execute without DecreeLog; L-18 notes namespace setup may fall back to ordinary fork; L-19 notes a witness dossier's 48-bit links/fixed in-code anchor; L-20 distinguishes hypothesis journaling from actual OS/process sandboxing; L-21 notes a SQLite ledger class is not exercised by the inspected test suite. These are candidate source-account findings and must not be misrepresented as confirmed defects in the target until their precise target implementation/path is verified.
+
+## 5. Contract design quality and unresolved engineering proof
+Positive:
+- Canonical status vocabulary preserves PASS/FAIL/UNKNOWN/ABSENT/UNAVAILABLE/NOT_RUN/INCONCLUSIVE/BLOCKED/PARTIAL rather than collapsing absence into false.
+- The constitution says semantics is a research hypothesis, not self-certifying truth.
+- Release policy defaults to DENY and separates merge/green CI from release authorization.
+- Requirement traceability preserves explicit dispositions and does not claim global completion.
+- The dependency graph documentation explicitly prohibits inferring runtime dependency from a module or graph edge alone.
+
+Still needed:
+- Property-based and mutation testing for canonical serialization, state transitions, event sequencing, idempotency, cache invalidation, recovery and release gates.
+- Golden vectors shared across implementations/languages for hashes and contract serialization.
+- Differential testing between legacy and canonical contract paths.
+- Adversarial tests for path traversal, symlink races, TOCTOU, command environment injection, archive bombs, untrusted media metadata and resource exhaustion.
+- Independent signer/key lifecycle integration and actual external checkpoint retention.
+- Multi-process and crash-recovery tests that kill processes between every durable state transition, not just happy-path restarts.
+- Multi-host deployment and network partition tests before claiming distributed production support.
+- End-to-end real media provider and production rendering runs under the actual production freeze/authorization policy.
+- Human semantic/editorial acceptance remains separate from structural media QA.
+
+## 6. Test evidence caveat
+The tree contains 48 files matching `test_*.py`; selected test files were read, but this audit did not execute them. The README contains manually listed commands for numerous suites, but command lists are not test results. Workflow runs must be inspected per exact SHA and job to establish which suites actually ran. Do not infer total test coverage from the number of test files.
+
+## 7. Updated priorities
+P0:
+1. Resolve repository identity/relationship to canonical GENESIS initiative before any cross-repository migration or production changes.
+2. Fix stale/cross-repository README, CFF and security identity.
+3. Reconcile contradictory KNOWN_ISSUES vs TODO claims about runtime v0.6/v0.9 and release readiness.
+4. Keep production release blocked until real artifact, independent evidence and human sign-offs satisfy release policy.
+
+P1:
+5. Add contributor/issue/PR governance documents and CI validation for them.
+6. Convert traceability matrix into executable mapping from requirement → implementation → test → workflow → runtime evidence → release evidence.
+7. Expand adversarial/property/mutation/differential and crash-recovery test suites.
+8. Close external trust-anchor, signer lifecycle, sandbox admission and multi-host proof gaps.
+9. Add automated README inventory/CFF validation and stale-document detection.
+10. Audit all 870 GENESIS/ files in bounded domain batches, starting with the active production apo-chemu pipeline, then core/runtime, then research/archive material.
+
+## 8. Coverage update
+- Account-level INITIATIVES.md, role matrix and handoff read; target role/initiative boundary identified.
+- Root identity/docs: README, CITATION.cff, SECURITY.md, KNOWN_ISSUES.md, TODO.md, REPORT.md, LICENSE, AGENTS.md read.
+- Architecture/assurance: Constitution, target architecture, contracts, dependency graph, requirement traceability, release policy and known limitations sampled/read.
+- Core/runtime: canonical contracts, core v0.9, runtime v0.6, distributed v0.9, media adapters v0.7, video runtime v0.8, independent witness, supervisor, sandbox source read.
+- Tests: selected test files read; no tests executed.
+- Full content review of all 1,191 blobs: NOT COMPLETE.
+- Production output acceptance: NOT PERFORMED; release remains governed by DENY policy.
+- Target repo source modifications: 0.
+- Audit report branch updated only.
