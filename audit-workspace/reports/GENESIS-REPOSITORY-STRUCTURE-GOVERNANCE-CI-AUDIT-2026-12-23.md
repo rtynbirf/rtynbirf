@@ -1342,3 +1342,118 @@ P1:
 - Security and analysis toggles are not exposed by the available integration; do not infer them from files.
 - 51 branches and 21 PRs are the observed first-page/current snapshots, not a historical census.
 - No source repository changes were made. Only the separate account audit report branch was updated.
+
+
+---
+
+# Addendum — pass 9: full workflow-definition review and CI security posture
+Inspection date: 2026-12-23. Target main SHA: `6357fead7f43e62bc147872d26b5ae53d7e534846198eebb845e0153dbcac74b`.
+
+## 1. Scope completed
+All 15 files in `.github/workflows/` were fetched and inspected for triggers, path filters, explicit permissions, action SHA pins, dependency installation, credential persistence, concurrency, error handling and write operations. The 15 names are:
+`aaps-commons-integration.yml`, `aaps-cycle-registry.yml`, `aaps-genesis-integration.yml`, `aaps-singulyar-integration.yml`, `aaps-source-drift.yml`, `apo-chemu-agent-pr-gate.yml`, `apo-chemu-production-validation.yml`, `full-cycle-1585-validation.yml`, `genesis-v05-watch.yml`, `integrity-contracts.yml`, `invariant-witness.yml`, `pentad.yml`, `production-cycle-212.yml`, `source-account-audit.yml`, `stream0-closeout.yml`.
+
+All explicit third-party `uses:` action references inspected are full commit-SHA pins. This is a positive control. Most workflows explicitly set read-only `contents: read`; the two write workflows are identified below.
+
+## 2. P0/P1 findings from workflow review
+
+### P1 — write-capable Pentad workflow operates on main
+`.github/workflows/pentad.yml` grants workflow-level `contents: write`, checks out with default credential persistence, then commits generated `dm/` state and pushes directly to `$GITHUB_REF_NAME` (main). It also runs on a schedule and manual dispatch, not just code-change CI.
+
+Risks:
+- a scheduled automation has write credentials available for its full job;
+- direct main mutation complicates immutable review/audit expectations;
+- retry loop ignores `git pull --rebase` failure (`|| true`) and can proceed with an unresolved or stale rebase state;
+- the workflow has no explicit job-level permission reduction or dedicated narrowly scoped GitHub App identity.
+
+Remediation:
+1. Prefer generate-only workflow plus artifact, then a PR for journal updates.
+2. If direct append is an explicit design requirement, isolate the write job after all read-only tests; use a dedicated GitHub App token with only required repository/content permissions and an explicit path/branch policy; document ruleset bypass behavior.
+3. Set `persist-credentials: false` on checkout steps that do not need authenticated Git operations; inject a short-lived token only in the final write step.
+4. Replace `git pull --rebase ... || true` with fail-closed error handling, explicit rebase abort on conflict, bounded retry, and post-push verification.
+5. Add concurrency and idempotency tests for simultaneous scheduled/manual invocations.
+
+### P1 — source-account audit is read-only against source account, but writes into target repository
+`.github/workflows/source-account-audit.yml` calls the source inventory tools with GET-only semantics as documented, but its final step commits the resulting snapshot into the target repository branch. The workflow grants `contents: write`, `actions: read`, `issues: read`, `pull-requests: read`, `security-events: read`; it pushes directly to the triggering branch. The snapshot persistence step has `continue-on-error: true`, so snapshot-commit failure can be hidden while the workflow continues to artifact upload.
+
+This is not source-account mutation, but the phrase "read-only audit" can be misunderstood as no writes anywhere.
+
+Remediation:
+1. Clarify naming/docs: source-account API access is read-only; target-repository snapshot persistence is a separate write action.
+2. Split discovery and persistence into separate jobs; keep discovery read-only and persistence least-privilege.
+3. Make persistence failure visible as a warning output or separate non-blocking job conclusion; do not silently mark snapshot publication complete.
+4. Use a dedicated bot identity and branch/PR workflow; disable credential persistence until the publish step.
+5. Reassess whether `security-events: read` and the other read scopes are needed by the actual scripts.
+
+### P1 — production validation installs floating package versions
+`.github/workflows/apo-chemu-production-validation.yml` runs `pip install numpy Pillow` without version constraints or a lock/hash file. This makes the same commit's environment time-dependent and weakens reproducibility.
+
+Remediation: use a checked-in, platform-appropriate lock/constraints file with pinned transitive dependencies and hashes; install with `--require-hashes` where practical; record Python and runner versions; update dependencies via reviewed Dependabot PRs.
+
+### P1 — agent PR gate has a bootstrap self-judge fallback
+`.github/workflows/apo-chemu-agent-pr-gate.yml` normally loads `agent_pr_gate.py` from the PR base branch, preventing an agent from changing its own judge. If that file is absent from base, it falls back to copying the checker from the PR head and emits a warning.
+
+This is understandable as a one-time bootstrap, but it creates a self-validation window while the base lacks the trusted checker.
+
+Remediation: once the base branch contains the canonical checker, remove the fallback and fail closed if the base copy is absent. Until then, protect the bootstrap PR with independent human review and a pinned checker from a separate trusted ref.
+
+### P2 — workflow validation does not yet prove whole-repository coverage
+Many workflows are intentionally path-filtered, which is efficient. However, the ruleset globally requires a path-filtered check name (`integrity-contracts`), already shown to be absent on PR #48. A stable always-triggered aggregator is required. Also test that edits to workflow files, dependency manifests, shared utility modules, test helpers and docs trigger the intended validation.
+
+### P2 — checkout credential persistence is default
+Read-only workflows mostly declare `contents: read`, and all third-party actions are SHA-pinned, both good. Still, checkout's persisted token is unnecessary in jobs that never push or fetch authenticated resources. Set `persist-credentials: false` for all non-writing jobs to reduce token exposure to later scripts/actions.
+
+## 3. Recent Actions evidence, correctly interpreted
+Latest observed main runs at 2026-12-23 05:30:45Z / SHA prefix `6357fead`:
+- `GENESIS integrity contracts`: completed SUCCESS.
+- `pentad`: completed SUCCESS.
+- `genesis-v05-watch`: completed SUCCESS.
+
+Additional completed runs at 2026-12-22 23:45:22Z / SHA prefix `3852a2c0`:
+- `А ПОЧЕМУ? — production validation`: SUCCESS.
+- `GENESIS full production cycle — 1,585 item integrity`: SUCCESS.
+- `AAPS GENESIS read-only integration`: SUCCESS.
+- `AAPS reconstructed cycle registry validation`: SUCCESS.
+- `AAPS source artifact drift gate`: SUCCESS.
+- `production-cycle-212`: SUCCESS.
+- `GENESIS integrity contracts`: SUCCESS.
+- `GENESIS STREAM-0 closeout contract`: SUCCESS.
+
+Important interpretation: `apo-chemu-production-validation.yml` intentionally treats a validator exit code of 1 as expected work-in-progress if the evidence/configuration check reports zero violations; therefore a green workflow does not imply all production release gates are PASS. Likewise, a successful registry/contract workflow proves the checked invariants and tests passed, not that an end-to-end production output has been delivered. Preserve production pause until acceptance matrix says otherwise.
+
+## 4. Positive controls
+- All 15 workflows were enumerated; all explicit third-party action references inspected use full commit SHAs.
+- Most workflows declare `contents: read`.
+- Several workflows use explicit timeouts, concurrency groups and fail-closed tests.
+- `aaps-commons-integration.yml` pins the external COMMONS dependency to a commit hash.
+- `production-cycle-212.yml` uses `persist-credentials: false` on checkout.
+- `genesis-v05-watch.yml` contains a broad contract/regression sequence and uses a read-only contents permission.
+- Multiple workflows separate syntax/contract validation from production completion status.
+
+## 5. Updated quantitative progress (audit work, not product readiness)
+- Workflow file inventory: 15/15 (100%).
+- Static workflow-definition review: 15/15 (100%).
+- Recent workflow run sample: 30 latest run records reviewed; selected job summaries checked.
+- Full execution of every test file across the repository: NOT DONE.
+- Full semantic review of all 283 Python files: NOT DONE.
+- Full security scan / runtime adversarial test campaign: NOT DONE.
+- Product/production readiness percentage: NOT ESTABLISHED.
+
+Do not convert the 100% workflow-definition review into a 100% repository audit or product-readiness claim.
+
+## 6. Next actions
+P0:
+1. Fix required-check path-filter mismatch with stable always-emitted aggregator.
+2. Add PR/review/Code Owner/conversation-resolution rules to main ruleset.
+3. Fix duplicate limitation identifiers and add CI uniqueness validation.
+
+P1:
+4. Redesign Pentad write path or isolate and harden its write job.
+5. Split source-account discovery from snapshot persistence and expose publication failures.
+6. Pin/lock production validation dependencies.
+7. Remove agent PR gate bootstrap fallback after trusted checker is present in base.
+8. Set `persist-credentials: false` in non-writing workflows.
+9. Add workflow trigger matrix tests and PR fixture matrix.
+10. Verify security feature settings via an admin-capable integration; current unknowns remain unknown.
+
+No changes were made to the target GENESIS repository in this pass. Only the separate audit report branch is updated.
