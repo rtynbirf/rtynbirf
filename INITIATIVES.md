@@ -92,3 +92,9 @@
 - Test suite now contains 22 test methods; added cascade invalidation for tampered upstream artifacts and a regression ensuring worker stdout/stderr are not persisted.
 - Worker stdout/stderr now go to DEVNULL; run ledger stores only structured status/evidence, not raw worker output.
 - This is a follow-up to the previous #287 record; exact-HEAD CI must be rerun after these commits. No test PASS is claimed here.
+
+### 2026-12-24 · exact-HEAD CI after final PR #287 update
+
+- HEAD: `4087fcad45ce75ea7567af1638ab7e404f78bd44`.
+- Exact-HEAD pull-request workflows: 51663651899 (Production orchestrator recovery tests), 51663651852 (production validation), 51663651884 (source artifact drift), 51663651845 (agent PR gate), 51663651880 (AAPS read-only integration).
+- All five were observed as QUEUED at the last poll; results remain UNKNOWN/PENDING, not PASS. Do not merge until these checks finish and review requirements are satisfied.
