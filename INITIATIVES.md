@@ -77,3 +77,14 @@
 - **Проверки:** добавлено 18 регрессионных тестов; PR CI запущен, все пять workflow на момент записи находятся в QUEUED (run IDs: 51663158228, 51663158255, 51663158325, 51663158217, 51663158273). PASS не заявляется до завершения.
 - **Ограничения:** PR открыт, не слит и не принят; production PAUSE РШ-027 остаётся ACTIVE; G0–G7, release authorization и episode artifacts не менялись; реальное производство не запускалось.
 - **Следующий шаг:** получить результаты exact-HEAD CI, исправить обнаруженные дефекты, затем независимое review. Не сливать без всех обязательных проверок.
+
+### 2026-12-24 · DAG recovery: artifact-integrity reconciliation
+
+- **Область:** основная орбита `rtynbirf/genesis-v05`; только механизм исполнения. Производственная пауза РШ-027 сохранена.
+- **Результат:** открыт [genesis-v05#287](https://github.com/rtynbirf/genesis-v05/pull/287), ветка `agent/production-dag-recovery-verified-v01`, точный HEAD `c162e581cc2035a39680d43c520d1647503fdad0`. PR #286 закрыт как superseded из-за неподходящего префикса ветки; реализация перенесена без потери и дополнена. PR #246 ранее помечен владельцем do-not-merge.
+- **Исправленный дефект:** раньше узел со статусом SUCCEEDED пропускался при resume без повторной проверки его выходных файлов. Теперь сверяются список объявленных outputs, path confinement, размер и SHA-256. Удалённый/изменённый/некорректный артефакт переводит узел в UNKNOWN; зависимые задачи не используют устаревший результат.
+- **Изменённые файлы:** `GENESIS/production/apo-chemu/production_orchestrator.py`, `tests/test_production_orchestrator.py`, `PRODUCTION_ORCHESTRATOR.md`, `DECISIONS_LOG.md`; добавлен workflow `.github/workflows/production-orchestrator.yml`.
+- **Тесты:** 20 test methods; добавлены проверки изменения и удаления ранее подтверждённых outputs.
+- **CI exact HEAD:** agent PR gate run `51663401906`; production validation `51663401916`; recovery tests `51663401997`; AAPS source drift `51663401934`; AAPS read-only integration `51663401911`. На момент записи все QUEUED; PASS не заявляется.
+- **Границы:** production execution не запускалось; G0–G7, human sign-off, release authorization, episode assets и project freeze не менялись.
+- **Следующий шаг:** проверить все пять workflow на точном HEAD; устранить ошибки; получить независимый review; не сливать до штатного прохождения обязательных гейтов.
