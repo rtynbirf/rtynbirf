@@ -103,3 +103,10 @@
 - **Current main:** `rtynbirf/genesis-v05` HEAD `704d99883aa5b268333e055cbeca2eb4474a707b` (verified by fetching `main` commit); `PRODUCTION_PIPELINE.json` v1.9 was read from current main. `project_status=PAUSED`, `operational_freeze.status=ACTIVE`, gate coverage 20/32 (62.5%); EP001/EP002 historical G0–G7 PASS, EP003 G0–G3 PASS and G4–G7 NOT_STARTED, EP004 G0–G7 NOT_STARTED. These historical PASS records do not lift the freeze.
 - **Current engineering follow-up:** PR #287 on branch `agent/production-dag-recovery-verified-v01`; current exact head `4087fcad45ce75ea7567af1638ab7e404f78bd44`, 22 regression test methods. Five CI workflows are QUEUED at the time of this check: `51663651845`, `51663651852`, `51663651899`, `51663651884`, `51663651880`.
 - No production execution, episode edits, sign-off or release authorization changes were made.
+
+
+### 2026-12-24 · canonical snapshot reconciliation
+
+- PR #242 was verified MERGED on 2026-12-21; merge commit `2e929a9461debf585ece0b73f21826cf81145c21`. The previous registry entry saying it remained open was stale.
+- Current `genesis-v05/main` HEAD is `704d99883aa5b268333e055cbeca2eb4474a707b`. Pipeline v1.9 was read from that current main: `project_status=PAUSED`, `operational_freeze.status=ACTIVE`, 20/32 gates PASS (62.5%); EP001/002 historical G0–G7 PASS, EP003 G0–G3 PASS and G4–G7 NOT_STARTED, EP004 all NOT_STARTED.
+- The pause remains binding; historical PASS records do not authorize production.
