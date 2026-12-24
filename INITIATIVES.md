@@ -52,7 +52,7 @@
 
 ### INIT-GEN-001 — GENESIS: единый контур производства образовательной анимации
 
-- **Статус:** ACTIVE — прямая производственная орбита восстановлена 2026-12-20; исполнительный слой v0.6 расширен до intent-driven durable runtime; PR #242 открыт и переведён в Ready for review (не слит). CI на точном HEAD `b5e55bce117768daab60f09021f7b549c8381c9c` — оба workflow SUCCESS (runs `50676620444`, `50676623992`).
+- **Статус:** ACTIVE — прямая производственная орбита восстановлена 2026-12-20; исполнительный слой v0.6 расширен до intent-driven durable runtime; PR #242 MERGED 2026-12-21 (merge `2e929a9461debf585ece0b73f21826cf81145c21`); его CI на head `b5e55bce117768daab60f09021f7b549c8381c9c` — оба workflow SUCCESS (runs `50676620444`, `50676623992`). Текущий main HEAD `704d99883aa5b268333e055cbeca2eb4474a707b`; pipeline v1.9, production PAUSE ACTIVE. Инженерное продолжение — PR #287, exact head и CI указаны в журнале ниже.
 - **Цель:** довести существующий GENESIS от исследовательской/творческой подготовки до реальных, проверенных и выпущенных образовательных видео. Не строить параллельный движок, реестр или отдельный производственный процесс.
 - **Операционный мандат:** Полимат (ChatGPT) действует как производственный руководитель / INT / прораб: самостоятельно выбирает следующий технический шаг, организует исполнение, вносит изменения в код и производственные артефакты, интегрирует, проверяет, устраняет дефекты и фиксирует доказательства. Техническую работу, аудит и координацию не перекладывать на PID1. Явные человеческие sign-off, права правообладателя и публикация с канала владельца остаются отдельными человеческими воротами; их нельзя имитировать или заменять CI.
 - **Основная орбита:** `rtynbirf/genesis-v05`.
@@ -96,3 +96,10 @@
 - **Тесты:** 22 test methods, включая downstream cascade и non-persistence worker output.
 - **CI на этом HEAD:** agent gate `51663651845`; production validation `51663651852`; recovery tests `51663651899`; source drift `51663651884`; AAPS read-only integration `51663651880`. Все QUEUED на момент повторного чтения; PASS не заявляется.
 - **Границы без изменений:** production pause ACTIVE; episode assets, G0–G7, sign-off и release authorization не изменялись.
+
+### 2026-12-24 · correction of canonical snapshot
+
+- **PR #242:** verified through live PR API as MERGED at `2026-12-21T07:56:45Z`, merge commit `2e929a9461debf585ece0b73f21826cf81145c21`; the previous registry status saying OPEN was stale.
+- **Current main:** `rtynbirf/genesis-v05` HEAD `704d99883aa5b268333e055cbeca2eb4474a707b` (verified by fetching `main` commit); `PRODUCTION_PIPELINE.json` v1.9 was read from current main. `project_status=PAUSED`, `operational_freeze.status=ACTIVE`, gate coverage 20/32 (62.5%); EP001/EP002 historical G0–G7 PASS, EP003 G0–G3 PASS and G4–G7 NOT_STARTED, EP004 G0–G7 NOT_STARTED. These historical PASS records do not lift the freeze.
+- **Current engineering follow-up:** PR #287 on branch `agent/production-dag-recovery-verified-v01`; current exact head `4087fcad45ce75ea7567af1638ab7e404f78bd44`, 22 regression test methods. Five CI workflows are QUEUED at the time of this check: `51663651845`, `51663651852`, `51663651899`, `51663651884`, `51663651880`.
+- No production execution, episode edits, sign-off or release authorization changes were made.
