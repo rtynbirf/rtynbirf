@@ -117,3 +117,10 @@
 - Current PR #289 HEAD after schema/docs evidence append: `41c9b22edfadea299fc1e4966441072a6ea46ffb`.
 - Store v1→v2 migration is now exercised by a test that removes the new schema elements before reopening; 20 test methods total.
 - Workflow runs for recent candidate SHAs are still QUEUED (latest observed run 51666144958); no PASS. PR #289 remains OPEN / mergeable / no independent review.
+
+### 2026-12-24 · R0 final implementation checkpoint for this session
+
+- Current PR #289 HEAD: `b6bb95dea7e0bf3dd2b70054d275405fe46c5015`; branch `agent/int-r0-derivation-revision-v1`.
+- Test file contains 22 test methods. Additional coverage now includes true v1→v2 migration, pinned worker read under a latest-pointer race, full iterative ancestor verification, derivation tamper detection, generation fencing, targeted invalidation, retry-budget semantics, and non-persistence of raw worker exception messages.
+- Exact-HEAD workflow `genesis-v05-watch` run 51666537977 is QUEUED; no PASS. PR is OPEN / mergeable / no independent review / unmerged.
+- TODO now distinguishes existing shared-filesystem multi-process runtime from remaining networked multi-host execution, external provider adapters, independent aesthetic/editorial QA and release adapters.
