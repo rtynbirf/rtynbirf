@@ -88,3 +88,11 @@
 - **CI exact HEAD:** agent PR gate run `51663401906`; production validation `51663401916`; recovery tests `51663401997`; AAPS source drift `51663401934`; AAPS read-only integration `51663401911`. На момент записи все QUEUED; PASS не заявляется.
 - **Границы:** production execution не запускалось; G0–G7, human sign-off, release authorization, episode assets и project freeze не менялись.
 - **Следующий шаг:** проверить все пять workflow на точном HEAD; устранить ошибки; получить независимый review; не сливать до штатного прохождения обязательных гейтов.
+
+### 2026-12-24 · exact-head follow-up (PR #287)
+
+- **Обновлённый HEAD:** `4087fcad45ce75ea7567af1638ab7e404f78bd44`; PR #287 переведён в Ready for review, mergeable=true, не слит.
+- **Дополнительное усиление:** каскадная инвалидация уже успешных downstream-узлов, если upstream артефакт изменён; stdout/stderr workers направлены в DEVNULL, чтобы секреты не попадали в журнал запуска.
+- **Тесты:** 22 test methods, включая downstream cascade и non-persistence worker output.
+- **CI на этом HEAD:** agent gate `51663651845`; production validation `51663651852`; recovery tests `51663651899`; source drift `51663651884`; AAPS read-only integration `51663651880`. Все QUEUED на момент повторного чтения; PASS не заявляется.
+- **Границы без изменений:** production pause ACTIVE; episode assets, G0–G7, sign-off и release authorization не изменялись.
