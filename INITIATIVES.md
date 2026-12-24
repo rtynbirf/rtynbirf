@@ -124,3 +124,9 @@
 - Test file contains 22 test methods. Additional coverage now includes true v1→v2 migration, pinned worker read under a latest-pointer race, full iterative ancestor verification, derivation tamper detection, generation fencing, targeted invalidation, retry-budget semantics, and non-persistence of raw worker exception messages.
 - Exact-HEAD workflow `genesis-v05-watch` run 51666537977 is QUEUED; no PASS. PR is OPEN / mergeable / no independent review / unmerged.
 - TODO now distinguishes existing shared-filesystem multi-process runtime from remaining networked multi-host execution, external provider adapters, independent aesthetic/editorial QA and release adapters.
+
+### 2026-12-24 · PR #289 pull-request gate checkpoint
+
+- On exact HEAD `b6bb95dea7e0bf3dd2b70054d275405fe46c5015`, the pull-request workflow has also appeared: run 51666540819, jobs `selftest` and `agent-pr-gate`, both QUEUED.
+- Push workflow run 51666537977 (`genesis`) is also QUEUED. Combined status has no completed status entries; independent review list is empty.
+- No PASS/FAIL conclusion is yet available. PR #289 remains open and unmerged.
