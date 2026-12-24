@@ -106,3 +106,8 @@
 - Scope is limited to the existing v0.9 Distributed Runtime / Artifact Registry / Event Ledger: separate content and derivation identity, pin exact input revision pairs, generation fencing, targeted descendant invalidation, versioned execution descriptors, recursive provenance verification, and exact derivation in release manifests.
 - Regression suite: 20 test methods. Exact-HEAD CI has not yet been observed for this final SHA; independent review is absent. PR #289 remains OPEN and unmerged; no ACCEPTED claim.
 - Production PAUSE remains ACTIVE. No screenplay, episode assets, G0–G7, release authorization or human sign-off changed.
+
+### 2026-12-24 · R0 candidate SHA correction
+
+- The append-only `WORK_REPORT.md` update created one final documentation commit after the prior entry. Current PR #289 HEAD is `180409f5b39df26a11aaa3cb818d73f2d45e3a90` (not the earlier 4eb9... checkpoint).
+- Exact-HEAD `genesis-v05-watch` run 51665999084 is QUEUED; no PASS. PR remains open, mergeable, unreviewed and unmerged.
