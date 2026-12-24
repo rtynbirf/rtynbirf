@@ -98,3 +98,11 @@
 - HEAD: `4087fcad45ce75ea7567af1638ab7e404f78bd44`.
 - Exact-HEAD pull-request workflows: 51663651899 (Production orchestrator recovery tests), 51663651852 (production validation), 51663651884 (source artifact drift), 51663651845 (agent PR gate), 51663651880 (AAPS read-only integration).
 - All five were observed as QUEUED at the last poll; results remain UNKNOWN/PENDING, not PASS. Do not merge until these checks finish and review requirements are satisfied.
+
+### 2026-12-24 · correction and current R0 integration candidate
+
+- Supersession correction: PR #287 and PR #246 are CLOSED without merge; the competing dispatcher direction is not an authorized parallel runtime. PRs #275 and #277 are also CLOSED without merge as partial inputs.
+- Current R0 candidate: [genesis-v05#289](https://github.com/rtynbirf/genesis-v05/pull/289), branch `agent/int-r0-derivation-revision-v1`, HEAD `4eb9c8c5f37375dd85a635cbb6d2a252fd6a4a4e`.
+- Scope is limited to the existing v0.9 Distributed Runtime / Artifact Registry / Event Ledger: separate content and derivation identity, pin exact input revision pairs, generation fencing, targeted descendant invalidation, versioned execution descriptors, recursive provenance verification, and exact derivation in release manifests.
+- Regression suite: 20 test methods. Exact-HEAD CI has not yet been observed for this final SHA; independent review is absent. PR #289 remains OPEN and unmerged; no ACCEPTED claim.
+- Production PAUSE remains ACTIVE. No screenplay, episode assets, G0–G7, release authorization or human sign-off changed.
