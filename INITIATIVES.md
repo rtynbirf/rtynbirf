@@ -111,3 +111,9 @@
 
 - The append-only `WORK_REPORT.md` update created one final documentation commit after the prior entry. Current PR #289 HEAD is `180409f5b39df26a11aaa3cb818d73f2d45e3a90` (not the earlier 4eb9... checkpoint).
 - Exact-HEAD `genesis-v05-watch` run 51665999084 is QUEUED; no PASS. PR remains open, mergeable, unreviewed and unmerged.
+
+### 2026-12-24 · R0 schema-version checkpoint
+
+- Current PR #289 HEAD after schema/docs evidence append: `41c9b22edfadea299fc1e4966441072a6ea46ffb`.
+- Store v1→v2 migration is now exercised by a test that removes the new schema elements before reopening; 20 test methods total.
+- Workflow runs for recent candidate SHAs are still QUEUED (latest observed run 51666144958); no PASS. PR #289 remains OPEN / mergeable / no independent review.
