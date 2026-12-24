@@ -64,3 +64,16 @@
 - **Критерий результата:** каждый следующий выпуск проходит полный G0–G7, содержит реальный видео- и аудиомастер, производные, субтитры, QC, контрольные суммы и release record; техническая проверка, независимый review и обязательные человеческие sign-off учитываются раздельно.
 - **Доказательства исходного среза:** [GENESIS README](https://github.com/rtynbirf/genesis-v05/blob/main/README.md) · [PRODUCTION_PIPELINE.json](https://github.com/rtynbirf/genesis-v05/blob/main/GENESIS/production/apo-chemu/PRODUCTION_PIPELINE.json) · [production TZ](https://github.com/rtynbirf/genesis-v05/blob/main/GENESIS/production/apo-chemu/PRODUCTION_TZ_ADDENDUM_v1_1.md) · [ROADMAP](https://github.com/rtynbirf/genesis-v05/blob/main/GENESIS/production/apo-chemu/ROADMAP_v1.1.md).
 
+
+---
+
+## Журнал выполнения INIT-GEN-001 · append-only
+
+### 2026-12-24 · fail-closed production dispatch recovery
+
+- **Область:** только механизм исполнения и блокировки; производственный контент «А ПОЧЕМУ?» не изменялся.
+- **Результат:** открыт [genesis-v05#286](https://github.com/rtynbirf/genesis-v05/pull/286), ветка `polymath/fail-closed-production-dispatch-recovery`, HEAD `790ba6c9344863c815e5808ba35add5a530a8ad3` на момент записи.
+- **Реализация:** точный fingerprint плана в журнале; RUNNING после рестарта → UNKNOWN; таймаут → UNKNOWN; FAILED/BLOCKED/UNKNOWN не повторяются автоматически; POSIX-блокировка сериализует контроллеры; fsync состояния; запрет повторного использования журнала для изменённого плана; строгая проверка operational_freeze.
+- **Проверки:** добавлено 18 регрессионных тестов; PR CI запущен, все пять workflow на момент записи находятся в QUEUED (run IDs: 51663158228, 51663158255, 51663158325, 51663158217, 51663158273). PASS не заявляется до завершения.
+- **Ограничения:** PR открыт, не слит и не принят; production PAUSE РШ-027 остаётся ACTIVE; G0–G7, release authorization и episode artifacts не менялись; реальное производство не запускалось.
+- **Следующий шаг:** получить результаты exact-HEAD CI, исправить обнаруженные дефекты, затем независимое review. Не сливать без всех обязательных проверок.
