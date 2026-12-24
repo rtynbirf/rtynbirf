@@ -85,3 +85,10 @@
 - Набор расширен до 21 тестового метода; добавлена каскадная инвалидация downstream-узлов при дрейфе upstream-артефакта.
 - Exact-HEAD CI: run IDs 51663551903, 51663551883, 51663551879, 51663551874, 51663551924; на момент записи все QUEUED. Ни один PASS не заявляется.
 - PR #287 открыт для review, не слит. Глобальная производственная пауза остаётся в силе.
+
+### 2026-12-24 · additional runtime hardening
+
+- PR #287 branch `agent/production-dag-recovery-verified-v01` extended to HEAD `4087fcad45ce75ea7567af1638ab7e404f78bd44`.
+- Test suite now contains 22 test methods; added cascade invalidation for tampered upstream artifacts and a regression ensuring worker stdout/stderr are not persisted.
+- Worker stdout/stderr now go to DEVNULL; run ledger stores only structured status/evidence, not raw worker output.
+- This is a follow-up to the previous #287 record; exact-HEAD CI must be rerun after these commits. No test PASS is claimed here.
