@@ -142,3 +142,12 @@
 - PR #289 and #290 are closed as superseded; their changes are consolidated into #291. No parallel runtime line is to be merged.
 - Independent review is still absent. Do not mark accepted or merge until independent review is recorded.
 - No production episode content, assets, G0–G7, human approvals, release authorization, or production execution changed. Production pause remains ACTIVE.
+
+
+### 2026-12-25 · PR #291 scoped-integrity follow-up — exact HEAD reverified
+
+- Consolidated branch advanced to exact HEAD `193a3bb4f617d5226ec90cebed7acdddacf4bd43`; PR #291 remains ready for review, mergeable, open and unmerged.
+- Added scoped-integrity regression: `verify_integrity(names=[...])` retains full invalidation ancestry context, preventing a descendant from escaping detection when its invalidated parent is outside the requested audit subset. Distributed runtime suite: 28 methods.
+- Exact-head `genesis-v05-watch` run `51736861214`: SUCCESS; `agent-pr-gate` + `selftest` run `51736868391`: SUCCESS.
+- Independent review remains absent. Do not merge or mark ACCEPTED until review is recorded.
+- Production remains PAUSED / operational freeze ACTIVE; no episode content, assets, G0–G7, human approvals, release authorization or production execution changed.
