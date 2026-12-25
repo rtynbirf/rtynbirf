@@ -130,3 +130,12 @@
 - On exact HEAD `b6bb95dea7e0bf3dd2b70054d275405fe46c5015`, the pull-request workflow has also appeared: run 51666540819, jobs `selftest` and `agent-pr-gate`, both QUEUED.
 - Push workflow run 51666537977 (`genesis`) is also QUEUED. Combined status has no completed status entries; independent review list is empty.
 - No PASS/FAIL conclusion is yet available. PR #289 remains open and unmerged.
+
+
+### 2026-12-25 · Intent Envelope torn-tail append safety — exact-HEAD verification pending
+
+- **Finding:** `load_events()` correctly identifies an incomplete final JSONL record as a torn tail, but appending another event could concatenate it to the damaged bytes and turn recoverable tail damage into permanent middle-file corruption.
+- **Implementation:** GENESIS PR [#291](https://github.com/rtynbirf/genesis-v05/pull/291), branch `agent/genesis-r0-intent-spine-v11`, exact candidate HEAD `8bec4ea6cbf26cc62f9ed0364f5a3cc6c64b09c4`. `append_event()` now refuses writes after an incomplete tail without changing the existing bytes; a complete valid JSON record lacking only its final newline is terminated before the next append.
+- **Regression coverage:** incomplete tail blocks dispatch and preserves bytes; complete unterminated record is separated and remains readable after append.
+- **Verification:** exact-HEAD full workflow `51744378571` is still IN_PROGRESS. Ten early steps completed successfully; `Install real media tools` remains IN_PROGRESS, with real-ffmpeg and downstream runtime tests not yet run. No full-CI PASS claimed.
+- **Governance:** PR #291 remains OPEN/unmerged and has no independent review. Production pause, episode assets, G0–G7, human sign-offs and release authorization remain unchanged.
