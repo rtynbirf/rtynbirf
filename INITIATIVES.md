@@ -130,3 +130,15 @@
 - On exact HEAD `b6bb95dea7e0bf3dd2b70054d275405fe46c5015`, the pull-request workflow has also appeared: run 51666540819, jobs `selftest` and `agent-pr-gate`, both QUEUED.
 - Push workflow run 51666537977 (`genesis`) is also QUEUED. Combined status has no completed status entries; independent review list is empty.
 - No PASS/FAIL conclusion is yet available. PR #289 remains open and unmerged.
+
+
+### 2026-12-25 · GENESIS unified runtime spine
+
+- Canonical production repository `rtynbirf/genesis-v05` main at verification: `252373989ae9cdf4ca69592f14e48d91176ba9b5`. Current `PRODUCTION_PIPELINE.json`: `project_status=PAUSED`, operational freeze `ACTIVE`; resume conditions remain binding.
+- Single consolidated PR #291: https://github.com/rtynbirf/genesis-v05/pull/291. Branch `agent/genesis-r0-intent-spine-v11`, exact HEAD `3f6d5ce50452db1a4213dcf5bb56132de29a61ff`, ready for review, mergeable, not merged.
+- Exact-head full workflow `genesis-v05-watch` run `51736262116`: SUCCESS. Agent PR gate + selftest run `51736269781`: SUCCESS.
+- Integrated exact derivation identity, claim-generation fencing, targeted invalidation, Intent Envelope durable dispatch, adaptive one-call replanning, measured video VERIFY, independent witnesses, and fail-closed distributed replacement recovery.
+- Distributed suite: 27 test methods. Store Schema v3 adds the append-only/idempotent v2→v3 migration for `tasks.spawned_by`. Replacement preserves the failed task's acceptance rules and validates external seed inputs.
+- PR #289 and #290 are closed as superseded; their changes are consolidated into #291. No parallel runtime line is to be merged.
+- Independent review is still absent. Do not mark accepted or merge until independent review is recorded.
+- No production episode content, assets, G0–G7, human approvals, release authorization, or production execution changed. Production pause remains ACTIVE.
