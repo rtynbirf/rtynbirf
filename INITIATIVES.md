@@ -139,3 +139,15 @@
 - **Regression coverage:** incomplete tail blocks dispatch and preserves bytes; complete unterminated record is separated and remains readable after append.
 - **Verification:** exact-HEAD full workflow `51744378571` is still IN_PROGRESS. Ten early steps completed successfully; `Install real media tools` remains IN_PROGRESS, with real-ffmpeg and downstream runtime tests not yet run. No full-CI PASS claimed.
 - **Governance:** PR #291 remains OPEN/unmerged and has no independent review. Production pause, episode assets, G0–G7, human sign-offs and release authorization remain unchanged.
+
+---
+
+## Журнал прямых мандатов владельца · append-only
+
+### 2026-12-27 · Восстановление недостающего корпуса «Проточеловек» (genesis corpus + kb указатель)
+
+- **Область:** archival/docs-уровень: `corpus/Проточеловек/**` и `accountability/records/**` в `genesis-engine-project/genesis`; канон-указатель в `rtynbirf/kb`. Производство, CI, конфигурации не затронуты.
+- **Результат:** открыт [genesis PR #185](https://github.com/genesis-engine-project/genesis/pull/185) (ветка `agent/corpus-restoration-2026-12-27-v01`, HEAD `148180f117c7556a1237b7926a1c3cf62dcb9d75fe0a24967ef845503f0896e5`): `ADD_Проточеловек.txt` (196 984 байт, 2 429 строк) внесён; `Проточеловек.txt` обновлён до полного накопительного 2 741 230 байт / 28 030 строк — прежняя версия (2 458 286 байт, `6ce6ae5f874a5a4e59c1e48702c7fdc8aa854d99617d8cd26394eb47382391bd`) является точным байтовым префиксом нового (проверено побайтово); `SHA256SUMS.txt` и `MANIFEST.md` обновлены (состав 23 → 24 файла); accountability-запись `2026-12-27-protochelovek-corpus-restoration.json` приложена. В `rtynbirf/kb` внесён `canon/ПРОТОЧЕЛОВЕК-УКАЗАТЕЛЬ-2026-12-27.md` — указатель по канону §4, оригинал не дублируется.
+- **Проверки:** SHA-256 внесённых файлов независимо пересчитаны и совпадают с владельческими копиями (ADD `a472500b3e5519851cc62bc229b196d42c1414a1f78b717c6cb1c1cfddfb62a9`; Проточеловек.txt `21b313fcb78224a7df0c04a1dfc9a810752a687a55e30961f1258e3790a6cf0f`). CI на точный HEAD ветки — наблюдение через check-runs API на момент записи не завершено; PASS не заявляется.
+- **Ограничения:** PR открыт, не слит; производственная приостановка не снималась; изменения ограничены `corpus/**` и `accountability/**`; kb-тело получило только указатель (правило «оригинал не дублируется»).
+- **Следующий шаг:** штатный review и слияние по требованиям защиты main (без обхода); после слияния — сверка `SHA256SUMS.txt` на HEAD main; при падении exact-HEAD CI — разбор по журналам прогонов, не правка ассертов.
