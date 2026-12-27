@@ -1,10 +1,17 @@
 {
  "schema": "poryadok-state/1",
- "generated_at": "2026-12-26T13:01:00Z",
+ "generated_at": "2026-12-27T13:15:07Z",
  "канон": "ORNAMENTAL MYTHO-REALISM",
- "тел": 93,
+ "тел": 94,
  "здорово": 93,
- "починено": [],
+ "починено": [
+  {
+   "repo": "protochelovek",
+   "actions": [
+    "превью: канон-фолбэк вписан"
+   ]
+  }
+ ],
  "тревоги": [
   {
    "repo": "pid-integrity",
@@ -14,8 +21,17 @@
     "нет forge-divider.svg"
    ],
    "issue": 1
+  },
+  {
+   "repo": "protochelovek",
+   "alarms": [
+    "нет revo-page.svg",
+    "нет repo-muse.svg",
+    "нет forge-divider.svg"
+   ],
+   "issue": 1
   }
  ],
  "лицо": "ЛИЦО старший",
- "итог": "здорово 93/93, починено 0, тревог 1"
+ "итог": "здорово 93/94, починено 1, тревог 2"
 }
