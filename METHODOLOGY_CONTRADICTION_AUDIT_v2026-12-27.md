@@ -611,3 +611,67 @@ Workflow:
 Тестовый контракт должен следовать выбранной модели хранения: single-writer linear log либо branch-aware DAG/segments.
 
 Ни код, ни тесты, ни workflow в этом аудиторском проходе не изменялись.
+
+
+
+## 18. Контрадикция на уровне аккаунта: существующий Nemoy — не готовый merge raw event ledgers
+
+### 18.1. Найденный существующий орган
+
+Проверен отдельный репозиторий [rtynbirf/nemoy-svidetel](https://github.com/rtynbirf/nemoy-svidetel), README, AGENTS.md, `branch_reconciliation.py`, `genesis.py`, тесты `tests/test_branch_reconciliation.py` и `tests/test_metamorphic.py`.
+
+Это не повод создавать новый reconciliation engine. В Nemoy уже существует Branch Reconciliation Engine v1.1.1:
+- неизменяемая модель `Branch` с `branch_id`, `parent_ids`, `provenance`, отношениями и ограничениями;
+- результаты MATCH / CONTINUATION / CROSSING / SYNTHESIS_CANDIDATE / INCOMPATIBLE / UNKNOWN;
+- гиперсвязи с provenance;
+- non-compensatory gates, MutationLab, detached statements и IndependentChecker;
+- инвариант `H_до ⊆ H_после` как принцип сохранения истории.
+
+Тесты действительно проверяют явную parent-ссылку и результат CONTINUATION, неизменность входных ветвей, порядок входа, мутации, detached statements и round-trip dossier.
+
+### 18.2. Критическая граница применимости
+
+Найденный механизм сопоставляет абстрактные объекты `Branch`; он не реализует импорт, сохранение и слияние двух исходных Pentad JSONL-ledgers:
+- `DGFNCGEngine.reconcile()` получает Iterable[Branch], сортирует ветви и сравнивает пары;
+- `parent_ids` порождает Finding типа CONTINUATION, но не превращает две истории событий в единый event DAG;
+- `AppendOnlyLedger` внутри `branch_reconciliation.py` — in-memory список `LedgerEvent`, а не persistent branch-aware ledger;
+- `LedgerEvent` не содержит `previous_hash` / parent event IDs;
+- `AppendOnlyLedger.verify_chain()` пересчитывает event_id из тела и текущего индекса. Это проверка самохеша событий и последовательного индекса, но не криптографическая цепочка predecessor-ссылок; удаление хвостового события не обнаруживается по оставшимся событиям;
+- отдельный persistent `WITNESS_LEDGER.jsonl` в `nemoy_witness.py` имеет prev_hash-chain, но его append-путь читает текущий ledger и затем пишет строку без обнаруженной compare-and-swap/межпроцессной сериализации. Это отдельный механизм, не merge двух forked histories.
+
+Следовательно, Nemoy — существующий и обязательный кандидат для повторного использования, но утверждение «Nemoy уже решает F-08» пока НЕ ДОКАЗАНО.
+
+### 18.3. Дополнительная контрадикция независимого verifier
+
+В `IndependentChecker.verify_dossier()`:
+- вычисляется `all_hash_ok` для statement hashes;
+- вычисляется список expected finding IDs;
+- но итоговый `valid` возвращается как `True` без включения `all_hash_ok` в условие;
+- `dossier_hash` не пересчитывается и не сравнивается с ожидаемым значением.
+
+Это означает, что текущий положительный флаг `valid` может сосуществовать с неверным statement hash. Тест `test_dossier_round_trip` проверяет только валидный неизменённый dossier и не проверяет tampered dossier. Это самостоятельная контрадикция заявленной границы независимой проверки; необходим отдельный adversarial test.
+
+### 18.4. Вердикт F-11
+
+**F-11 — подтверждённая граница существующего решения и пробел в verifier.**
+
+1. Не создавать второй reconciliation engine: сначала адаптировать/испытать существующий Nemoy.
+2. Не считать текущий `BranchReconciliationEngine` готовым raw-ledger merger: его входная модель и storage contract другие.
+3. Не считать `AppendOnlyLedger.verify_chain()` доказательством branch-safe event genealogy: он не связывает события predecessor-хешами.
+4. Не считать `verify_dossier().valid == True` достаточным доказательством: tampered statement/dossier должен давать отрицательный verdict.
+
+### 18.5. Обязательные эксперименты перед интеграцией
+
+- **Raw-ledger import:** представить две реальные версии Pentad ledger как две неизменяемые ветви, не теряя ни одной исходной строки.
+- **Fork preservation:** обе записи с одним parent и разными event hashes остаются различимыми; ни одна не переписывается и не получает чужой identity.
+- **DAG ancestry:** каждый исходный event сохраняет собственную родословную; merge event ссылается на обе ветви, если выбранная модель это допускает.
+- **Deterministic replay:** повторная сборка из одного и того же набора ветвей даёт идентичную структуру и projection.
+- **Tail truncation:** удаление любого суффикса обнаруживается внешним checkpoint/manifest или явной границей полноты; самохеши оставшихся событий не выдаются за доказательство полноты.
+- **Verifier mutation:** изменить statement, receipt, список statements и dossier_hash по отдельности; каждый неподлинный пакет обязан fail closed.
+- **Independent recomputation:** независимый проверяющий повторно вычисляет не только хеши, но и вердикт по исходным данным и зафиксированной версии алгоритма.
+
+### 18.6. Границы и полномочия
+
+- Немой Свидетель прочитан в режиме аудита; его файлы, тесты, workflow и журналы не изменялись.
+- Корневой `INITIATIVES.md` не содержит активной инициативы, прямо назначающей Nemoy орбитой этой задачи. Локальный `AGENTS.md` Nemoy требует не вмешиваться при отсутствии прямой задачи. Поэтому изменения в Nemoy не выполнялись.
+- Этот раздел добавлен в аудиторский артефакт корневого репозитория как проверка существующего решения, а не как разрешение на изменение Nemoy.
