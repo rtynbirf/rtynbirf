@@ -176,3 +176,14 @@
 - GitHub Actions observed on this exact SHA: push workflow 52252042413 SUCCESS; PR workflow genesis-v05-watch 52252047603 SUCCESS (26/26 steps); agent PR gate 52252047605 SUCCESS. No failed steps.
 - PR #291 remains OPEN/unmerged and has no independent review submission. CI success is not acceptance and does not authorize merge by itself.
 - Production pause remains ACTIVE; no EP003 G4 assets or production gates were changed.
+
+
+### 2026-12-28 · GENESIS PR #291 — temporal validity of recovery evidence
+
+- **Орбита:** INIT-GEN-001 / `rtynbirf/genesis-v05`; только механизм исполнения. Производственный контент не затрагивался.
+- **Наблюдаемый дефект:** integrity/hash binding NOT_EXECUTED evidence не гарантировал временную применимость наблюдения к неизвестному окну исполнения. Pre-dispatch или pre-lease-expiry evidence могло формально разрешить повтор.
+- **Исправление:** в PR [#291](https://github.com/rtynbirf/genesis-v05/pull/291), ветка `agent/genesis-r0-intent-spine-v11`, добавлена проверка временной границы: после DISPATCH_INTENT либо после истечения lease; evidence не может быть future-dated относительно recovery или записано раньше своего наблюдения. STARTED не может предшествовать dispatch; lease deadline не может предшествовать STARTED.
+- **Изменения:** implementation commits `63b9b64`, `94c9a36`, `37ba594`; test commits `74e7c34`, `3a56eef`, `18fa059`, `9ff713b`, `b2c16fa`; append-only report commit `cd88842`.
+- **Текущий PR HEAD:** `cd8884237712423123a7961970cedbecc147b265`. Exact-HEAD CI после последнего документационного коммита ещё должен быть проверен; предыдущий кодовый кандидат `b2c16fa` имел queued workflows `52267190148`, `52267198030`, `52267198038`. PASS на новом HEAD не заявляется.
+- **Состояние:** PR OPEN, не слит; независимое review отсутствует. Производственная пауза «А ПОЧЕМУ?» остаётся ACTIVE; G0–G7 и творческие артефакты не изменялись.
+- **Следующий шаг:** получить exact-HEAD CI для `cd88842`; при любом падении разбирать первопричину и добавить регрессию. Затем продолжить self-audit PR #291; merge не выполнять без штатного review.
