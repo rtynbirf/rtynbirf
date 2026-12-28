@@ -280,3 +280,40 @@ Read-only audit across the existing SINGULYAR, EHC, H-PE11-PHOENIX and GENESIS-V
 - Minimal correction reapplied on current main in [genesis-v05#316](https://github.com/rtynbirf/genesis-v05/pull/316), HEAD `184fc04482067bfc62fd72921769e584dfbd47b0`: Windows directory-fsync skip; writable file descriptor for file fsync. Exact-HEAD watcher run 52289044078 SUCCESS, independent-witness 52289044055 SUCCESS, agent PR gate 52289044218 SUCCESS.
 - Capability-completion run 52289044107 FAILED on the known synthetic-merge-HEAD false-negative (`baseline_matches_head=false`); PR #311 is the intended checker correction but remains unmerged because its PR gate is blocked by the repository's global freeze. PR #316 remains OPEN / NOT MERGE-READY; no gate bypass or merge attempted.
 - «А ПОЧЕМУ?» project-wide production pause remains ACTIVE; no episode assets or G0–G7 state changed.
+
+
+---
+
+## Журнал продолжения · 2026-12-28
+
+### INIT-S-001 · партия 2: семья ЕДИНОЕ ОКНО
+
+- **База:** `rtynbirf/singulyar@rumu` SHA `1edd1ccad31fbde654446f9ee254b5e63fb717b9`.
+- **Живая сверка:** 107 HTML/HTM; 53 записи `data/versions.json`; 52 локальных маршрута + 1 внешний; missing local routes = 0; 55 HTML вне локального реестра. Старый снимок 102/50 от 2026-12-15 сохранён как исторический.
+- **Семья ЕДИНОЕ ОКНО:** существующая страница с историческим именем `СИНГУЛЯР_43_ЕДИНОЕ_ОКНО_КОММУНИКАЦИИ.html` зарегистрирована как дверь ·55. Отдельные карточки созданы для `communication-map.html`, `legacy-proposal-43.html`, `one-screen-mockup.html`; ранее существовавшая карточка `EMERGENT/prototype/index.html` перепроверена по точному SHA. Итого 4/55 вне-реестровых объектов имеют карточки; это не подтверждает runtime и не закрывает поиск внешних потребителей.
+- **Изменение:** [singulyar#294](https://github.com/rtynbirf/singulyar/pull/294) OPEN, ветка `docs/einnoe-okno-family-audit`, HEAD `4eedf3b9cfa516e0d62af761c0025bcbd7f0aa7c`; 4 документа, mergeable=true, CI workflows не обнаружены. Ни код, ни двери, ни URL/ID/контракты не менялись.
+- **Блокер SINGULYAR:** [singulyar#292](https://github.com/rtynbirf/singulyar/pull/292) OPEN, HEAD `8f2c988893a298c7335cb887819d2b9f141e8f53`; Windows drive-qualified manifest path fix. 6/7 workflows SUCCESS, sovereign oracle FAILURE. Его собственная проверка сообщает `cell-swarm` state `ОСТАНОВ/TAMPERED`; живой `dm/ledger.jsonl` имеет 166 записей, `dm/state.json` сообщает chain.n=26 и chain.ok=false. Ledger/state не переписывались; pin не менялся; gate не обходился.
+- **Следующий шаг:** продолжить доказательную трассировку потребителей по конкретным связанным веткам/репозиториям; не массово регистрировать или удалять 55 объектов. Для PR #292 сначала требуется штатное восстановление целостности cell-swarm по его локальному закону.
+
+### PROTOHUMAN · V6-FUTURE-TEST-001 readiness
+
+- **Основная орбита:** `rtynbirf/protochelovek`, main SHA `12fbc408a4035bf16c6dbf11606d0078ef11799e`.
+- Прочитан протокол V6 v1.1 и связанные отчёты/проверка X.3.4. Создан [protochelovek#2](https://github.com/rtynbirf/protochelovek/pull/2), HEAD `dbad0b385e91f547109cb7ac63cc3fe581c508b4`: аудит 11 обязательных условий запуска. Статус **NOT READY — ЗАПУСК ЗАПРЕЩЁН**. PR содержит только новый отчёт; workflows в репозитории не обнаружены.
+- Критически не подтверждены: preregistration с hash/date, пилот 3–5 проектов, power calculation, опубликованная N=20 выборка, код измерений с синтетическими тестами, фактическое межкодировочное согласие, операционная матрица ослепления и независимые назначения.
+- Перед реализацией анализатора нужно закрыть неоднозначности спецификации П2 и индекса: идентичность/категория j, знаменатель базовой частоты, оценка условной вероятности, конкретная перестановочная нуль-модель, сохранение маргиналов, число перестановок/seed, нормировка избытка и правило обработки пропусков. Иначе код зафиксирует неутверждённую методику.
+- Никакой пилот или анализ реальных проектов не запускался. Следующий технический шаг — отдельная предрегистрационная спецификация вычислительного метода и только затем синтетические тесты; запуск остаётся закрыт до выполнения всех 11 условий.
+
+### Account SSOT · сверка флота
+
+- Live owner listing: 94 репозитория, 0 archived, 0 forks (срез 2026-12-28).
+- `index/projects.json` содержал 92 записи. Точное сравнение имён показало два отсутствующих активных тела: `pid-integrity` и `protochelovek`.
+- Создан [index#29](https://github.com/rtynbirf/index/pull/29), HEAD `79c6bd87ecaabdb681648261f4c4bec1a9db8fd5`: добавлены оба тела с live refs, API-размерами и описаниями. Read-back: 94/94, missing=0, extra=0; mergeable=true. PR открыт; CI workflows не обнаружены.
+- Роль-матрица и полный аудит новых тел не обновлялись этим PR; не объявлять их роль/контракт полностью проверенными только по записи в projects SSOT.
+
+### GENESIS-V05 · live state
+
+- [genesis-v05#315](https://github.com/rtynbirf/genesis-v05/pull/315) MERGED; multi-source CLI and uncertainty preservation are on main.
+- [#306](https://github.com/rtynbirf/genesis-v05/pull/306) OPEN; integration/witness/agent gate/watch success, capability completion failure. [#310](https://github.com/rtynbirf/genesis-v05/pull/310) and [#311](https://github.com/rtynbirf/genesis-v05/pull/311) contain checker corrections; #311 PR gate reports global freeze. [#316](https://github.com/rtynbirf/genesis-v05/pull/316) OPEN; media durability fix has watcher/witness/agent gate success, capability audit failure on the known synthetic-merge baseline/evidence behavior.
+- [#291](https://github.com/rtynbirf/genesis-v05/pull/291) remains non-mergeable: 161 commits ahead / 32 behind main; no merge attempted.
+- Project-wide «А ПОЧЕМУ?» pause remains ACTIVE. No production assets, episode gates, human approvals, release state or protected workflows were changed. Do not bypass global freeze or capability gates.
+
