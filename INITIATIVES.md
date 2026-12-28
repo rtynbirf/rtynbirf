@@ -197,3 +197,14 @@
 - **Non-merge blockers remain:** PR #291 includes protected governance paths (.github/** and AGENTS.md), branch name does not meet the managed agent-branch contract (so green gate may be fail-open), base is stale/diverged, and media adapter files overlap PR #295. Independent review remains absent. Do not merge this PR until these are resolved through the designated governance/reconciliation path.
 - **Production:** project-wide pause remains ACTIVE; no episode, gate, screenplay, asset, audio, animation, QC-production, release, or publication state was changed.
 - **Next step:** finish exact-HEAD CI for #291 and continue the trust-boundary audit. Trusted identity verification is still not integrated; do not re-enable UNKNOWN retry until an existing canonical identity mechanism is verified and wired in.
+
+
+### 2026-12-28 · GENESIS #291 exact-HEAD closure update
+
+- **Current PR HEAD:** `0c503f5c7ab964cee62be5dcc14bd40dbd79473c` (includes append-only work report; executable code is the tested `2600033956c2fef8ae6e0d944ab906b95e45fbc4`). PR #291 remains OPEN/unmerged.
+- **Exact-HEAD full workflow:** push run `52268449388` SUCCESS; pull_request run `52268456886` SUCCESS. The full watcher completed real FFmpeg One Run, production runtime/Final Master QA, Intent Envelope v1, cross-version recovery/VERIFY, distributed runtime, Creative Discovery, fixed-point and Witness steps. This establishes CI evidence for the code; it does not authenticate an external witness.
+- **Agent PR gate:** run `52268456994` SUCCESS is **not valid enforcement evidence**. Its job log explicitly says `agent/genesis-r0-intent-spine-v11` is not recognized as a managed `agent/*` or `review/*` branch and is not governed by the policy. Treat the green result as fail-open, not as approval.
+- **Live compare to main:** `161 ahead / 18 behind`, status `diverged`, merge base `4eb14dfb8d2411835067671cf013800c7299f855`. The 19-file diff still includes protected `.github/CODEOWNERS`, `.github/workflows/**` and `AGENTS.md` changes. It also overlaps PR #295 in `.github/workflows/genesis-v05-watch.yml`, `media_adapters_v07.py` and `test_media_adapters_v07.py`; the latter two patches are byte-identical across the PRs.
+- **Decision:** NOT MERGE-READY despite green full watcher. No independent review, no trusted identity verifier, unresolved protected-path governance, stale/diverged base and #295 overlap. Do not merge or claim the trust boundary complete.
+- **Production:** project-wide PAUSE remains ACTIVE; no episode or release state changed.
+- **Next:** preserve fail-closed UNKNOWN; locate and verify the existing canonical signer identity/attestation mechanism before any authorization path; separately resolve governance/base/overlap under the designated routes.
