@@ -158,3 +158,13 @@
 - **Наблюдение (check-runs API, точный SHA):** 8/8 completed, все SUCCESS — CodeQL, agent-pr-gate, accountability, selftest, pytest, integrity-contracts, Analyze (actions), Analyze (python).
 - **Состояние PR:** open, mergeable=true, изменено 5 файлов, +6881/-5. Не слит; слияние — штатно по требованиям защиты main.
 - **Границы:** изменения ограничены corpus/Проточеловек/** и accountability/**; производственная приостановка не снималась.
+
+
+### 2026-12-28 · GENESIS R0 integration audit and review-routing correction
+
+- **Mandate:** INIT-GEN-001. Re-read the initiative registry and genesis-v05/AGENTS.md before acting. The canonical product remains «А ПОЧЕМУ?»; the project-wide production pause dated 2026-12-20 remains ACTIVE. No production, episode generation, audio recording, animatic, edit, production QC, packaging, release, or gate-status mutation was performed.
+- **Orbit verification:** PR #242 (durable registry/runtime), #243 (binary media/provider adapters), and #247 (media runtime bridge) are MERGED. The next open engineering candidate is [genesis-v05#291](https://github.com/rtynbirf/genesis-v05/pull/291), branch agent/genesis-r0-intent-spine-v11.
+- **Self-audit finding:** PR #291 removed the existing CODEOWNERS routing entries while clarifying accountability. That unnecessarily removed GitHub review routing and risked weakening the normal review path. Restored * and /.github/ routing to @rtynbirf, while explicitly documenting CODEOWNERS as routing only—not hierarchy, ownership status, or transfer of implementation responsibility.
+- **Implementation commit:** 8de217b70ccfeba206344203e031c160aef14ce2 — fix(governance): preserve review routing without owner hierarchy.
+- **Verification:** prior exact candidate HEAD 87b8d9aa2d8973bb54ad7d070124ef2d8363d387 had PR workflows 52250707705 and 52250707676 SUCCESS. The new exact HEAD 8de217b70ccfeba206344203e031c160aef14ce2 triggered push run 52252042413 and PR runs 52252047603, 52252047605; observed QUEUED, so no PASS is claimed for the new SHA. PR #291 remains OPEN and unmerged; independent review is still required.
+- **Next action:** inspect exact-HEAD CI and finish the self-audit of #291; preserve review/branch protections. Product work remains paused until the screenplay is complete and explicitly approved and the separate pause-lift instruction is recorded.
