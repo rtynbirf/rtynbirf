@@ -168,3 +168,11 @@
 - **Implementation commit:** 8de217b70ccfeba206344203e031c160aef14ce2 — fix(governance): preserve review routing without owner hierarchy.
 - **Verification:** prior exact candidate HEAD 87b8d9aa2d8973bb54ad7d070124ef2d8363d387 had PR workflows 52250707705 and 52250707676 SUCCESS. The new exact HEAD 8de217b70ccfeba206344203e031c160aef14ce2 triggered push run 52252042413 and PR runs 52252047603, 52252047605; observed QUEUED, so no PASS is claimed for the new SHA. PR #291 remains OPEN and unmerged; independent review is still required.
 - **Next action:** inspect exact-HEAD CI and finish the self-audit of #291; preserve review/branch protections. Product work remains paused until the screenplay is complete and explicitly approved and the separate pause-lift instruction is recorded.
+
+
+### 2026-12-28 · exact-HEAD CI confirmation after GENESIS review-routing correction
+
+- Exact candidate SHA: 8de217b70ccfeba206344203e031c160aef14ce2 on genesis-v05 PR #291.
+- GitHub Actions observed on this exact SHA: push workflow 52252042413 SUCCESS; PR workflow genesis-v05-watch 52252047603 SUCCESS (26/26 steps); agent PR gate 52252047605 SUCCESS. No failed steps.
+- PR #291 remains OPEN/unmerged and has no independent review submission. CI success is not acceptance and does not authorize merge by itself.
+- Production pause remains ACTIVE; no EP003 G4 assets or production gates were changed.
