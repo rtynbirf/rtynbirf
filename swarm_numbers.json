@@ -1,25 +1,25 @@
 {
   "schema": "swarm_numbers/1",
-  "generated_at": "2026-12-28T16:41:01Z",
+  "generated_at": "2026-12-28T17:06:04Z",
   "window": {
     "from": "2025-12-29",
     "to": "2026-12-28"
   },
   "graphql": {
     "five": {
-      "Commit": 25682,
+      "Commit": 25770,
       "Issue": 540,
       "PullReq": 1199,
       "Review": 478,
       "Repo": 94
     },
-    "sum_of_five": 27993,
-    "calendar_total": 27993,
+    "sum_of_five": 28081,
+    "calendar_total": 28081,
     "restricted": 0,
     "invariant_sum5_eq_calendar": true
   },
   "public_search": {
-    "Commit": 25314,
+    "Commit": 25403,
     "Issue": 540,
     "PullReq": 1199,
     "Repo": 93,
