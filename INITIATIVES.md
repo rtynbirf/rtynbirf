@@ -272,3 +272,11 @@ Read-only audit across the existing SINGULYAR, EHC, H-PE11-PHOENIX and GENESIS-V
 - Evidence boundary unchanged: source locators/blob SHAs are not authenticated; no winner selection, canonical promotion, human review, production execution or release authority is claimed.
 - **Correction to earlier security note:** PR #313 has since merged the fail-closed approval boundary. `execute_intent()` caller-supplied approval labels are classified as unauthenticated and cannot start tasks. The previous note saying this bypass remained open is superseded by that merge; authenticated reviewer identity/trust root remains NOT ESTABLISHED.
 - **Current governance:** the «А ПОЧЕМУ?» project pause remains ACTIVE. PR #311's push-side capability audit is green on its recorded exact HEAD, but its PR gate failed because the repository gate reports the global freeze; do not bypass the gate or infer permission to merge.
+
+
+### 2026-12-28 · GENESIS-V05 binary artifact portability follow-up
+
+- Superseded [genesis-v05#304](https://github.com/rtynbirf/genesis-v05/pull/304) was closed without merge after its branch became non-mergeable against the updated main.
+- Minimal correction reapplied on current main in [genesis-v05#316](https://github.com/rtynbirf/genesis-v05/pull/316), HEAD `184fc04482067bfc62fd72921769e584dfbd47b0`: Windows directory-fsync skip; writable file descriptor for file fsync. Exact-HEAD watcher run 52289044078 SUCCESS, independent-witness 52289044055 SUCCESS, agent PR gate 52289044218 SUCCESS.
+- Capability-completion run 52289044107 FAILED on the known synthetic-merge-HEAD false-negative (`baseline_matches_head=false`); PR #311 is the intended checker correction but remains unmerged because its PR gate is blocked by the repository's global freeze. PR #316 remains OPEN / NOT MERGE-READY; no gate bypass or merge attempted.
+- «А ПОЧЕМУ?» project-wide production pause remains ACTIVE; no episode assets or G0–G7 state changed.
