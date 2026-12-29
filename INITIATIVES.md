@@ -64,6 +64,14 @@
 - **Ограничения:** не менять README/AGENTS и другие мембранные файлы без требуемой пломбы; не ослаблять branch protection, не force-push, не удалять историю/объекты; не публиковать секреты; не считать рекомендации GitHub универсальными обязательными нормами.
 - **Текущий канонический пакет:** [github-runbook](https://github.com/rtynbirf/github-runbook) — код и доказательства ведутся в основной орбите; эта запись — только указатель и координация.
 
+#### 2026-12-29 · GENESIS GITHUB GOVERNOR core v0.1 — OBSERVED
+
+- **Merged:** [github-runbook#31](https://github.com/rtynbirf/github-runbook/pull/31), squash commit `7930346ba579f05179fa4740b1cb03c8a8826705`. PR head `a45d396b64eb5d98dcdfd83ffa705dfc7c244093`; merged tree SHA matches the tested PR-head tree exactly.
+- **Implemented:** deterministic FSM; versioned norm/evidence model; PASS / DRIFT / UNKNOWN; AUTO / CONTROLLED / OWNER / BLOCKED classification; append-only transition journal; read-only per-repository GitHub evidence adapter with before/after ref pinning, workflow-file inspection, and full ruleset detail inspection.
+- **Verification:** Governor workflow run `52465641467` SUCCESS on exact PR head: compile + 25/25 tests PASS (18 core/FSM/policy/receipt; 7 adapter). Existing smoke and dom-avtomat checks SUCCESS; CodeQL returned NEUTRAL, not FAIL. A later exact-head Governor rerun `52465662962` also SUCCESS.
+- **Boundary:** this is the first executable layer, not a complete autonomous account governor. HIVE-AUDITOR remains fleet discovery; HIVE-AUTOPILOT is not yet connected to the decision layer. No GitHub mutations, settings changes, or account-wide remediation were performed.
+- **Next:** wire the read-only adapter to HIVE-AUDITOR for candidate verification without duplicating fleet inventory; formalize versioned account/repository norms and conditional exceptions from current doctrine + live platform capabilities; pilot one repository; only then implement controlled PR execution and independently verified AUTO actions.
+
 ### INIT-GEN-001 — GENESIS: единый контур производства образовательной анимации
 
 - **Статус:** ACTIVE — прямая производственная орбита восстановлена 2026-12-20; исполнительный слой v0.6 расширен до intent-driven durable runtime; PR #242 открыт и переведён в Ready for review (не слит). CI на точном HEAD `b5e55bce117768daab60f09021f7b549c8381c9c` — оба workflow SUCCESS (runs `50676620444`, `50676623992`).
