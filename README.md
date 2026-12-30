@@ -124,33 +124,33 @@ AGENTS.md» (2026-02-12, по аннотации): раздутые context-фа
 
 | РЕПО | ЖИВЫХ | МАСТЕРСКИХ | ОБНОВЛЕНО |
 |---:|---:|---:|---|
-| 81 | 80 | 73 | 2026-11-23 |
+| 94 | 94 | 73 | 2026-12-28 |
 <!--ФОРЖ:АККАУНТ:КОНЕЦ-->
 
 
 <!--BEGIN_SWARM_SYNC-->
 ## 🛰 SWARM-SYNC · сверка со средой
-> Автогенерация 2026-12-20 11:11 UTC · источник: живой GitHub API (public-флот: /users/rtynbirf/repos; языки — сумма байтов /repos/<repo>/languages, без истории git) · ни одного выдуманного числа · живой счёт роя для био — здесь, не в био
+> Автогенерация 2026-12-29 13:59 UTC · источник: живой GitHub API (public-флот: /users/rtynbirf/repos; языки — сумма байтов /repos/<repo>/languages, без истории git) · ни одного выдуманного числа · живой счёт роя для био — здесь, не в био
 
 | Метрика | Значение |
 |---|---|
-| Репозиториев | **91** (91 публичных · 0 приватных) |
-| Коммитов всего | **35955** |
-| Последний push | 2026-12-20 |
+| Репозиториев | **94** (94 публичных · 0 приватных) |
+| Коммитов всего | **54440** |
+| Последний push | 2026-12-29 |
 
 **Языки по объёму кода:**
-- `HTML` ██████████ 40.6 МБ
-- `Python` ████████ 32.0 МБ
+- `HTML` ██████████ 42.2 МБ
+- `Python` ████████ 33.8 МБ
 - `JavaScript` ██████ 23.2 МБ
 - `Lean` ██ 6.9 МБ
 - `PowerShell` █ 2.2 МБ
 
 **Топ-5 репо по коммитам (видимая работа):**
-- **rtynbirf** — 1433 коммитов · Python
-- **.github** — 1276 коммитов · Python
-- **index** — 1078 коммитов · Python
-- **cell-swarm** — 912 коммитов · Python
-- **polymath-multiagent** — 777 коммитов · Python
+- **rtynbirf** — 1918 коммитов · Python
+- **.github** — 1793 коммитов · Python
+- **genesis-v05** — 1697 коммитов · Python
+- **index** — 1650 коммитов · Python
+- **cell-swarm** — 1150 коммитов · Python
 <!--END_SWARM_SYNC-->
 
 ## Карта и текущее состояние
@@ -175,7 +175,7 @@ AGENTS.md» (2026-02-12, по аннотации): раздутые context-фа
 ![ГОСТИ](https://komarev.com/ghpvc/?username=rtynbirf&label=ГОСТИ&color=0B0C0E&style=for-the-badge)
 
 <!-- HEALTH:BEGIN автогенерация · swarm_health.json · scripts/health_badges.py -->
-[![РАНЫ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.wounds.count&label=%D0%A0%D0%90%D0%9D%D0%AB&color=brightgreen&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json) [![PR](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.open_prs.count&label=PR&color=orange&style=flat-square&cacheSeconds=3600)](https://github.com/pulls?q=is%3Apr+is%3Aopen+user%3Artynbirf) [![ТЯЖЕЛОВЕСЫ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.heavyweights.count&label=%D0%A2%D0%AF%D0%96%D0%95%D0%9B%D0%9E%D0%92%D0%95%D0%A1%D0%AB&color=orange&suffix=%D1%80%D0%B5%D0%BF%D0%BE&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json) [![ОПИСЬ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.generated_date&label=%D0%9E%D0%9F%D0%98%D0%A1%D0%AC&color=2E2540&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json)
+[![РАНЫ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.wounds.count&label=%D0%A0%D0%90%D0%9D%D0%AB&color=red&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json) [![PR](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.open_prs.count&label=PR&color=orange&style=flat-square&cacheSeconds=3600)](https://github.com/pulls?q=is%3Apr+is%3Aopen+user%3Artynbirf) [![ТЯЖЕЛОВЕСЫ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.heavyweights.count&label=%D0%A2%D0%AF%D0%96%D0%95%D0%9B%D0%9E%D0%92%D0%95%D0%A1%D0%AB&color=orange&suffix=%D1%80%D0%B5%D0%BF%D0%BE&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json) [![ОПИСЬ](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frtynbirf%2Frtynbirf%2Fmain%2Fswarm_health.json&query=%24.generated_date&label=%D0%9E%D0%9F%D0%98%D0%A1%D0%AC&color=2E2540&style=flat-square&cacheSeconds=3600)](https://github.com/rtynbirf/rtynbirf/blob/main/swarm_health.json)
 <!-- HEALTH:END -->
 
 ### ЧЕЛОВЕК ЭТО НЕ ИНДИВИД
@@ -192,7 +192,7 @@ AGENTS.md» (2026-02-12, по аннотации): раздутые context-фа
 
 | ФАЙЛОВ | ПАПОК | КОММИТОВ | ОБНОВЛЕНО | РЕЛИЗОВ |
 |---:|---:|---:|---|---:|
-| 220 | 24 | 1466 | 2026-12-20 | 1 |
+| 221 | 25 | 1931 | 2026-12-29 | 1 |
 <!--ФОРЖ:ПАСПОРТ:КОНЕЦ-->
 
 <!--ФОРЖ:МУЗА:НАЧАЛО-->
@@ -208,7 +208,7 @@ AGENTS.md» (2026-02-12, по аннотации): раздутые context-фа
 
 **РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ** · конечный автомат над флотом · ORNAMENTAL MYTHO-REALISM · ИЗДАНИЕ r19
 
-> ФЛОТ 91 → ЗДРАВИЕ:83 · ДРЕЙФ:8 · вылечено 0 · канонизировано 0 · цикл: ПЕПЕЛ→ПРОБУЖДЕНИЕ→СВЕРКА→(лечение 0)→ЗДРАВИЕ
+> ФЛОТ 95 → ЗДРАВИЕ:83 · ДРЕЙФ:11 · ПЕПЕЛ:1 · вылечено 0 · канонизировано 0 · цикл: ПЕПЕЛ→ПРОБУЖДЕНИЕ→СВЕРКА→(лечение 0)→ЗДРАВИЕ
 > Доказательство работы: `automaton-state.json` (флот) и `automaton-state.json` в каждом живом теле — лента переходов коммитится каждым циклом. Обход ежедневный (`revomat-central.yml`), локальные автоматы — суточно в каждом теле (`revomat.yml`).
 
 </div>
