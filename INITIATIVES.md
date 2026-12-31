@@ -309,3 +309,13 @@ Read-only audit across the existing SINGULYAR, EHC, H-PE11-PHOENIX and GENESIS-V
 - **Exact-HEAD CI (наблюдено check-runs API):** 8/8 completed, все SUCCESS — pytest, accountability, agent-pr-gate, selftest, integrity-contracts, CodeQL, Analyze (actions), Analyze (python). PR open, mergeable=clean, не слит — агент не мерджит собственный PR.
 - Ограничения: тесты ≠ производственная приёмка; РШ-027 ACTIVE; производство, G0–G7, release authorization не затронуты.
 - Следующий шаг по матрице: приоритет 1 — CAP-AUTH-001 (доверенная ключевая инфраструктура), приоритет 2 — мост Core↔DistributedStore за контрактами `DistributedStore`; допускается независимой сессией после merge #254.
+
+### 2027-01-01 · GENESIS CAP-AUTH-001 v0.1 — доверенная ключевая инфраструктура слита (genesis PR #255, приёмка независимым агентом)
+
+- Прямой мандат владельца (сессия 2027-01-01: «узкое место — ключи и доверие, а не архитектура»); исполнен приоритет 1 доказательной матрицы (genesis PR #254, AUDIT §31 нового дома).
+- Слит [genesis#255](https://github.com/genesis-engine-project/genesis/pull/255), merge-SHA `6f84912366ec585df4ddeae45babcd9ed9011a1bb1e96d884a093e0bf871885f` (= main `genesis-engine-project/genesis`): `trusted_keys_v01.py` — append-only хеш-цепочечный реестр ключей (допуск/срок/отзыв; подделанный файл реестра непригоден, fail-closed), реальная Ed25519-подпись через openssl (внешний инструмент по контракту, класс зависимости ffprobe), `decree_signature_verifier` — drop-in для существующего Decree-пути без изменения кода Core; 17 регрессионных тестов, реальная криптография end-to-end.
+- Числа из живых прогонов: полный pytest 2318 passed / 0 failed (+17 к базе 2301); CI на точном head `17daa39b` — 9/9 SUCCESS; fail-closed гвард дайджестов REVIEW_PACKAGE поймал устаревший дайджест CAPABILITY_REGISTRY.json — обновлён штатным refresh-инструментом отдельным коммитом.
+- Приёмка: независимый агент (не автор), все критерии C1–C7 PASS собственными прогонами и собственным keypair; таблица вердиктов — issuecomment-8268423156 на PR; merge выполнен приёмщиком.
+- Честная граница: корень доверия остаётся человеческим актом — церемония ключа владельца НЕ проведена, production-ключей нет; домен верификации не разделён с доменом исполнения (CAP-WITNESS-001); верификатор ещё не встроен во входы Core. Статусы CAP-AUTH-001 в реестре способностей не менялись — только факт-синхронизация target/tests/limitations.
+- РШ-027 не тронут; производство не запускалось.
+- Следующий шаг по матрице: церемония ключа владельца (человеческий акт, за владельцем) → встраивание верификатора во входы Core; параллельно приоритет 2 — мост Core↔DistributedStore.
