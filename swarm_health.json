@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-28T14:51:04Z",
-  "generated_date": "2026-12-28",
+  "generated_at": "2027-01-01T15:38:28Z",
+  "generated_date": "2027-01-01",
   "heavyweights": {
     "badge_color": "orange",
     "count": 1,
     "repos": [
       {
         "repo": "singulyar",
-        "size_mib": 1009.6
+        "size_mib": 1011.5
       }
     ]
   },
   "open_prs": {
     "badge_color": "orange",
-    "count": 475,
+    "count": 208,
     "query": "is:pr is:open user:rtynbirf"
   },
   "schema": "swarm_health/1",
   "source": {
     "api": "https://api.github.com/users/rtynbirf/repos",
     "coverage": "public",
-    "repos_scanned": 94,
-    "repos_total": 94,
+    "repos_scanned": 95,
+    "repos_total": 95,
     "rules": {
       "fresh_days_max": 8,
       "heavyweights_mib": 512,
@@ -31,13 +31,19 @@
   },
   "wounds": {
     "badge_color": "red",
-    "count": 1,
+    "count": 2,
     "repos": [
       {
         "conclusion": "failure",
+        "repo": "khozyain",
+        "url": "https://github.com/rtynbirf/khozyain/actions/runs/53158526872",
+        "workflow": "ХОЗЯИН · ночной обход дома"
+      },
+      {
+        "conclusion": "failure",
         "repo": "mirror-vault",
-        "url": "https://github.com/rtynbirf/mirror-vault/actions/runs/52285724567",
-        "workflow": "Account Snapshot — Cloudflare R2 (morning)"
+        "url": "https://github.com/rtynbirf/mirror-vault/actions/runs/53159552615",
+        "workflow": "Account Snapshot — Tigris (evening)"
       }
     ]
   }
