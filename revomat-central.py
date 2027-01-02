@@ -39,10 +39,10 @@ def api(method, url, payload=None, timeout=180):
 
 
 def raw_text(name, path, br):
-    r = subprocess.run(["curl", "-sS", "-L", "--max-time", "45",
+    r = subprocess.run(["curl", "-f", "-sS", "-L", "--max-time", "45",
                         f"https://raw.githubusercontent.com/rtynbirf/{name}/{br}/{path}"],
                        capture_output=True, text=True, timeout=60)
-    return r.stdout if r.stdout.startswith("<?xml") or len(r.stdout) > 0 else ""
+    return r.stdout if r.returncode == 0 else ""
 
 
 def raw_ok(name, path, br):
