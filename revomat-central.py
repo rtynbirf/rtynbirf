@@ -113,7 +113,7 @@ def check_repo(name):
     with ThreadPoolExecutor(6) as ex:
         link_ok = list(ex.map(lambda p: raw_ok(name, p, br), links[:14]))
     g1 = CANON in passport and FACE_VERSION in passport
-    g2 = raw_ok(name, "banner.png", br)
+    g2 = raw_ok(name, "banner.png", br) or raw_ok(name, "revo-page.svg", br)
     g3 = all(link_ok)
     g4 = bool(engine) and CANON in engine and FACE_VERSION in engine
     defects = []
