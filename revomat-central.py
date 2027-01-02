@@ -309,19 +309,13 @@ items = [{"path": "automaton-state.json", "mode": "100644", "type": "blob", "con
          {"path": "revomat-central.py", "mode": "100644", "type": "blob",
           "content": open(os.path.realpath(__file__), encoding="utf-8").read()}]
 CENTRAL_YML = """name: РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ
-# Ежедневная сверка и автоматическая перековка дрейфующих лиц по единому канону.
+# Конечный автомат над всем флотом (75 тел): ежедневный пролёт СВЕРКА,
+# ДРЕЙФ→КУЗНЯ (лечение паспорта движком канона), доказательство в automaton-state.json.
+# Лекарство требует PAT с write на свои репы в секретах REVO_PAT; без него — только СВЕРКА.
 on:
-  push:
-    paths:
-      - "revomat-central.py"
-      - "revo_autopilot.py"
-      - ".github/workflows/revomat-central.yml"
   schedule:
     - cron: "40 5 * * *" # ≥05:30 по ТЗ Н-13; шрам К-17: хвост ` * * *"` ломал YAML и откатывался движком канона — шаблон и файл чинены синхронно (49a33dc→)
   workflow_dispatch:
-concurrency:
-  group: revo-central-${{ github.ref }}
-  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -342,7 +336,7 @@ cm = api("GET", f"{A}/repos/{PROFILE}/git/commits/{head}")
 tr = api("POST", f"{A}/repos/{PROFILE}/git/trees", {"base_tree": cm["tree"]["sha"], "tree": items})
 if "sha" in tr and tr["sha"] != cm["tree"]["sha"]:
     nc = api("POST", f"{A}/repos/{PROFILE}/git/commits",
-             {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: флот {len(NAMES)} — {lenta}; вылечено {healed} · канонизировано {canonized} · ИЗДАНИЕ r20 · UNIVERSUM-FACE-2027.01 · {CANON}",
+             {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: флот {len(NAMES)} — {lenta}; вылечено {healed} · канонизировано {canonized} · ИЗДАНИЕ r19 · {CANON}",
               "tree": tr["sha"], "parents": [head]})
     pr = api("PATCH", f"{A}/repos/{PROFILE}/git/refs/heads/main", {"sha": nc["sha"], "force": False})
     print("коммит в профиль:", "✓ " + nc["sha"][:8] if "object" in pr else str(pr)[:120])
