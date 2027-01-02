@@ -319,6 +319,9 @@ on:
   schedule:
     - cron: "40 5 * * *" # ≥05:30 по ТЗ Н-13; шрам К-17: хвост ` * * *"` ломал YAML и откатывался движком канона — шаблон и файл чинены синхронно (49a33dc→)
   workflow_dispatch:
+concurrency:
+  group: revo-central-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
