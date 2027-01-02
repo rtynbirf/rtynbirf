@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """РЕВО-ПАСПОРТ АККАУНТА — движок самообновления профиля rtynbirf/rtynbirf.
-Тянет живые факты аккаунта по публичному API, куёт revo-account.svg (68 плит мастеровских,
-живые/архив, статистика), обновляет README между маркерами. Только stdlib — живёт в Actions."""
+Тянет живые факты аккаунта по GitHub API, куёт орбитальную карту всех репозиториев и
+assets/universum-portal.svg, обновляет README только внутри маркеров. Только stdlib — Actions."""
 import json, math, os, re, urllib.request
 
 try:
