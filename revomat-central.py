@@ -171,6 +171,8 @@ def heal_repo(name, defect_report):
             cfg = json.loads(m.group(1))
         except Exception as ex:
             return f"CFG бит: {ex}"
+    elif eng_src.strip():
+        return "CFG локального движка не распознан — локальные наработки сохранены"
     else:
         cfg = {"name": name, "num": NUM_OF.get(name, 0), "school": "САМОСТОЯТЕЛЬНЫЙ МИР",
                "desc": g.get("description") or f"{name} · самостоятельный мир Универсума",
@@ -181,6 +183,11 @@ def heal_repo(name, defect_report):
     template_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "revo_autopilot.py")
     try:
         engine_out = eng_src if eng_src.strip() else open(template_path, encoding="utf-8").read()
+        if not eng_src.strip():
+            engine_out = re.sub(
+                r"CFG = json[.]loads[(]r'''(.*?)'''[)]",
+                "CFG = json.loads(r'''" + json.dumps(cfg, ensure_ascii=False) + "''')",
+                engine_out, count=1, flags=re.S)
         if FACE_VERSION not in engine_out:
             canon_line = 'CANON = "ORNAMENTAL MYTHO-REALISM"'
             if canon_line not in engine_out:
