@@ -8,7 +8,7 @@
 Пишет доказательство работы: automaton-state.json (флот) + блок ФОРЖ:АВТОМАТ в README
 профиля. Лекарство требует токен с write (env GH_TOKEN); без него — только СВЕРКА.
 Только stdlib."""
-import base64, json, os, re, runpy, subprocess, sys, time
+import base64, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
@@ -172,8 +172,6 @@ def heal_repo(name, defect_report):
         except Exception as ex:
             return f"CFG бит: {ex}"
     else:
-        # Новое тело без прежнего движка получает паспорт из фактов GitHub;
-        # существующие тела сохраняют собственный CFG и визуальную индивидуальность.
         cfg = {"name": name, "num": NUM_OF.get(name, 0), "school": "САМОСТОЯТЕЛЬНЫЙ МИР",
                "desc": g.get("description") or f"{name} · самостоятельный мир Универсума",
                "topics": g.get("topics") or [], "releases": 0,
@@ -182,17 +180,36 @@ def heal_repo(name, defect_report):
                            "accent": "#C43B27"}}
     template_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "revo_autopilot.py")
     try:
-        engine_template = open(template_path, encoding="utf-8").read()
-        E = runpy.run_path(template_path, run_name="__revo_template__")
-        E["CFG"] = cfg
+        engine_out = eng_src if eng_src.strip() else open(template_path, encoding="utf-8").read()
+        if FACE_VERSION not in engine_out:
+            canon_line = 'CANON = "ORNAMENTAL MYTHO-REALISM"'
+            if canon_line not in engine_out:
+                return "канон в локальном движке не распознан — сохранён без перезаписи"
+            engine_out = engine_out.replace(canon_line, canon_line + '\\nFACE_VERSION = "' + FACE_VERSION + '"', 1)
+            svg_anchor = """    e = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">']"""
+            if svg_anchor not in engine_out:
+                return "SVG-точка расширения не найдена — локальный движок сохранён"
+            metadata_line = """    e.append(f'<metadata>{CANON} · {FACE_VERSION} · REVE=РЕВО</metadata>')"""
+            engine_out = engine_out.replace(svg_anchor, svg_anchor + "\\n" + metadata_line, 1)
+            orbit_anchor = """    # медальон-человек=миф
+    e.append(myth_figure(pal, 738, 234, 100))"""
+            orbit_block = """    # Общее смысловое ядро: орбиты связывают, но не унифицируют самостоятельные миры.
+    e.append(f'<g transform="translate(738,234)" fill="none" stroke="{gold2}" opacity="0.62">')
+    e.append('<ellipse rx="128" ry="48" transform="rotate(-28)" stroke-width="1.0"/>')
+    e.append('<ellipse rx="128" ry="48" transform="rotate(32)" stroke-width="0.8"/>')
+    e.append('<ellipse rx="112" ry="78" transform="rotate(90)" stroke-width="0.55" stroke-dasharray="3 5"/>')
+    e.append('</g>')
+    e.append(f'<text x="738" y="112" text-anchor="middle" font-family="{MONO}" font-size="8.5" fill="{gold}" letter-spacing="2">ЕДИНОЕ СМЫСЛОВОЕ ЯДРО</text>')
+    # медальон-человек=миф
+    e.append(myth_figure(pal, 738, 234, 100))"""
+            if orbit_anchor not in engine_out:
+                return "орбитальная точка расширения не найдена — локальный движок сохранён"
+            engine_out = engine_out.replace(orbit_anchor, orbit_block, 1)
+        namespace = {"__name__": "__revo_template__"}
+        exec(compile(engine_out, f"{name}/revo_autopilot.py", "exec"), namespace)
+        namespace["CFG"] = cfg
     except Exception as ex:
         return f"канонический движок не загружен: {ex}"
-    engine_out = re.sub(
-        r"CFG = json[.]loads[(]r'''(.*?)'''[)]",
-        "CFG = json.loads(r'''" + json.dumps(cfg, ensure_ascii=False) + "''')",
-        engine_template, count=1, flags=re.S)
-    if engine_out == engine_template:
-        return "CFG в каноническом движке не заменён"
     tree = api("GET", f"{A}/repos/rtynbirf/{name}/git/trees/{br}?recursive=1")
     paths = [e["path"] for e in tree.get("tree", []) if e.get("type") == "blob"]
     rr = subprocess.run(["curl", "-sS", "-H", f"Authorization: Bearer {TOK}",
@@ -201,10 +218,10 @@ def heal_repo(name, defect_report):
     n_commits = int(mm.group(1)) if mm else 1
     rd = api("GET", f"{A}/repos/rtynbirf/{name}/readme?ref={br}")
     readme = base64.b64decode(rd["content"]).decode("utf-8", "ignore") if rd.get("content") else ""
-    facts = E["facts_from_paths"](paths, n_commits, (g.get("pushed_at") or "")[:10],
+    facts = namespace["facts_from_paths"](paths, n_commits, (g.get("pushed_at") or "")[:10],
                                   int(g.get("size") or 0), readme, cfg.get("topics") or [],
                                   cfg.get("desc") or "", count_releases(name))
-    page_svg = E["build_svg"](facts)
+    page_svg = namespace["build_svg"](facts)
     was_arch = g.get("archived", False)
     if was_arch:
         api("PATCH", f"{A}/repos/rtynbirf/{name}", {"archived": False}); time.sleep(1.2)
