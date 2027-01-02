@@ -25,7 +25,7 @@ jobs:
             git fetch origin main --quiet || true
             git reset --hard -q origin/main
             [ -f revo_account.py ] && python3 revo_account.py || echo "revo_account.py отсутствует — пропуск генерации"
-            git add -A
+            git add -- README.md revo-account.svg assets/universum-portal.svg
             if git diff --cached --quiet; then
               echo "паспорт аккаунта на main уже свежий — писать нечего (попытка $attempt)"
               pushed=1
