@@ -339,7 +339,7 @@ cm = api("GET", f"{A}/repos/{PROFILE}/git/commits/{head}")
 tr = api("POST", f"{A}/repos/{PROFILE}/git/trees", {"base_tree": cm["tree"]["sha"], "tree": items})
 if "sha" in tr and tr["sha"] != cm["tree"]["sha"]:
     nc = api("POST", f"{A}/repos/{PROFILE}/git/commits",
-             {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: флот {len(NAMES)} — {lenta}; вылечено {healed} · канонизировано {canonized} · ИЗДАНИЕ r19 · {CANON}",
+             {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: флот {len(NAMES)} — {lenta}; вылечено {healed} · канонизировано {canonized} · ИЗДАНИЕ r20 · UNIVERSUM-FACE-2027.01 · {CANON}",
               "tree": tr["sha"], "parents": [head]})
     pr = api("PATCH", f"{A}/repos/{PROFILE}/git/refs/heads/main", {"sha": nc["sha"], "force": False})
     print("коммит в профиль:", "✓ " + nc["sha"][:8] if "object" in pr else str(pr)[:120])
