@@ -322,6 +322,7 @@ jobs:
   central:
     runs-on: ubuntu-latest
     env:
+      REVO_PAT: ${{ secrets.REVO_PAT }}
       GH_TOKEN: ${{ secrets.REVO_PAT || github.token }}
     steps:
       - uses: actions/checkout@v4
