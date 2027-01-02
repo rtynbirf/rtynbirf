@@ -48,58 +48,110 @@ def fetch_facts():
 
 
 def render_account(f):
-    pal = NEUTRAL
-    bg, bg2, ink, gold, gold2, dim = pal["bg"], pal["bg2"], pal["ink"], pal["gold"], pal["gold2"], pal["dim"]
-    e = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400">']
-    e.append(f'<defs><radialGradient id="ra1" cx="0.5" cy="0.46" r="1.05">'
-             f'<stop offset="0" stop-color="{bg2}"/><stop offset="1" stop-color="{bg}"/></radialGradient></defs>')
-    e.append(f'<rect width="1280" height="400" fill="{bg}"/><rect width="1280" height="400" fill="url(#ra1)" opacity="0.92"/>')
-    e.append(f'<rect x="14" y="14" width="1252" height="372" fill="none" stroke="{gold}" stroke-width="1.3"/>')
-    e.append(f'<rect x="22" y="22" width="1236" height="356" fill="none" stroke="{gold}" stroke-width="0.55" opacity="0.55"/>')
-    for (x, y, dx, dy) in ((22, 22, 1, 1), (1258, 22, -1, 1), (22, 378, 1, -1), (1258, 378, -1, -1)):
-        e.append(f'<path d="M {x} {y+dy*13} L {x} {y} L {x+dx*13} {y}" fill="none" stroke="{gold2}" stroke-width="1.4"/>')
-    e.append(f'<path d="M 22 54 L 22 22 L 54 22 Z" fill="{REVO}"/>')
-    e.append(f'<text x="64" y="66" font-family="{MONO}" font-size="11" fill="{gold}" letter-spacing="4">РЕВО-ПАСПОРТ АККАУНТА · КУЗНЯ ПОЛИМАТ · АВТОПИЛОТ НА КАЖДОЙ СТРАНИЦЕ</text>')
-    e.append(f'<text x="64" y="150" font-family="{SERIF}" font-size="54" fill="{ink}" letter-spacing="6">RTYNBIRF</text>')
-    e.append(f'<line x1="64" y1="178" x2="740" y2="178" stroke="{gold}" stroke-width="1" opacity="0.85"/>')
-    e.append(f'<text x="64" y="206" font-family="{MONO}" font-size="13" fill="{dim}">Дом мастеровских: каждая страница несёт полотно, паспорт и самообновление</text>')
-    for i, (lab, v) in enumerate([("РЕПО", f["total"]), ("ЖИВЫХ", f["living"]), ("МАСТЕРСКИХ", len(ROSTER) or f["total"])]):
-        cx = 109 + i * 145
-        e.append(f'<g transform="translate({cx},278)"><circle r="25" fill="none" stroke="{REVO}" stroke-width="1.2"/>'
-                 f'<text y="4.5" text-anchor="middle" font-family="{MONO}" font-size="12" fill="{gold2}">{v}</text>'
-                 f'<text y="44" text-anchor="middle" font-family="{MONO}" font-size="9.5" fill="{dim}" letter-spacing="2">{lab}</text></g>')
-    lx = f["topics"][:4]
-    cx = 460
-    for w in lx:
-        cw = int(len(w) * 9.2 + 24)
-        e.append(f'<rect x="{cx}" y="318" width="{cw}" height="22" fill="none" stroke="{gold2}" stroke-width="0.9"/>'
-                 f'<text x="{cx+cw/2:.0f}" y="333" text-anchor="middle" font-family="{MONO}" font-size="10.5" fill="{ink}" letter-spacing="1">{esc(w)}</text>')
-        cx += cw + 10
-    x0, y0, tw, th, gx, gy = 800, 88, 44, 22, 5, 6
-    arch = f.get("archived_set") or set()
-    for i, (name, num, school) in enumerate(sorted(ROSTER, key=lambda x: x[1])):
-        col, row = i % 9, i // 9
-        tx, ty = x0 + col * (tw + gx), y0 + row * (th + gy)
-        alive = name not in arch
-        fillc = gold2 if alive else dim
-        op = 0.9 if alive else 0.28
-        e.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" fill="{fillc}" opacity="{op}" rx="2"/>')
-        e.append(f'<text x="{tx+tw/2:.0f}" y="{ty+14}" text-anchor="middle" font-family="{MONO}" font-size="9" fill="{bg2}">{num}</text>')
-    e.append(f'<text x="{x0}" y="{y0 + 8*(th+gy) + 18}" font-family="{MONO}" font-size="9.5" fill="{dim}" letter-spacing="2">■ ЖИВЫЕ МАСТЕРСКИЕ · □ АРХИВ · НОМЕР = № ПОЛОТНА</text>')
-    e.append(f'<line x1="64" y1="348" x2="1216" y2="348" stroke="{gold}" stroke-width="0.6" opacity="0.5"/>')
-    e.append(f'<text x="640" y="371" text-anchor="middle" font-family="{MONO}" font-size="10.5" fill="{dim}" letter-spacing="2">'
-             f'ОБНОВЛЕНО {esc(f["last_push"])} · РЕВО В ОСНОВЕ ВСЕГО · REVE=РЕВО · ЧЕЛОВЕК=АККАУНТ=PID1</text>')
-    e.append("</svg>")
+    """Единое лицо Универсума из живых данных GitHub; отдельные проекты остаются самостоятельными."""
+    W, H = 1440, 560
+    bg, bg2, ink, gold, gold2, dim = "#EFE6CF", "#F6EFDC", "#241C10", "#9A7B23", "#C9A227", "#6E6249"
+    accent, blue = "#C43B27", "#284C63"
+    repos = sorted(f.get("repos") or [], key=lambda r: (bool(r.get("archived")), -int(r.get("stars") or 0), str(r.get("name") or "")))
+    total, living, archived = f.get("total", len(repos)), f.get("living", 0), f.get("archived", 0)
+    e = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">']
+    e.append('<title>Полимат-Универсум — единое смысловое ядро, множество самостоятельных миров</title>')
+    e.append('<metadata>ORNAMENTAL MYTHO-REALISM · UNIVERSUM-FACE-2027.01 · REVE=РЕВО</metadata>')
+    e.append(f'<defs><radialGradient id="paper" cx="0.52" cy="0.42" r="0.9"><stop offset="0" stop-color="{bg2}"/><stop offset="1" stop-color="{bg}"/></radialGradient>')
+    e.append(f'<pattern id="engrave" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="{gold}" stroke-width="0.45" opacity="0.32"/></pattern></defs>')
+    e.append(f'<rect width="{W}" height="{H}" fill="url(#paper)"/>')
+    # Геометрическая решётка и двойная гравюрная кайма — общий визуальный закон.
+    e.append(f'<g stroke="{gold}" stroke-width="0.45" opacity="0.16">')
+    for x in range(48, W, 48): e.append(f'<path d="M{x} 18V{H-18}"/>')
+    for y in range(48, H, 48): e.append(f'<path d="M18 {y}H{W-18}"/>')
+    e.append('</g>')
+    e.append(f'<rect x="14" y="14" width="{W-28}" height="{H-28}" fill="none" stroke="{gold}" stroke-width="1.7"/>')
+    e.append(f'<rect x="22" y="22" width="{W-44}" height="{H-44}" fill="none" stroke="{gold2}" stroke-width="0.65"/>')
+    for x,y,sx,sy in ((22,22,1,1),(W-22,22,-1,1),(22,H-22,1,-1),(W-22,H-22,-1,-1)):
+        e.append(f'<path d="M{x} {y+sy*24}V{y}H{x+sx*24} M{x+sx*7} {y+sy*17}V{y+sy*7}H{x+sx*17}" fill="none" stroke="{accent}" stroke-width="1.5"/>')
+    # Левая смысловая ось.
+    e.append(f'<text x="66" y="68" font-family="{MONO}" font-size="11" fill="{gold}" letter-spacing="3.5">ORNAMENTAL MYTHO-REALISM · КАРТА ПОЛИМАТ-УНИВЕРСУМА</text>')
+    e.append(f'<text x="66" y="145" font-family="{SERIF}" font-size="48" fill="{ink}" letter-spacing="2.5">ПОЛИМАТ-УНИВЕРСУМ</text>')
+    e.append(f'<path d="M66 166H700" stroke="{gold}" stroke-width="1.2"/>')
+    e.append(f'<text x="66" y="205" font-family="{SERIF}" font-size="25" fill="{accent}" letter-spacing="1.2">ОДНО — НЕ ИСКЛЮЧАЕТ ДРУГОЕ</text>')
+    e.append(f'<text x="66" y="239" font-family="{MONO}" font-size="12" fill="{dim}" letter-spacing="1.0">ЕДИНОЕ СМЫСЛОВОЕ ЯДРО · МНОЖЕСТВО САМОСТОЯТЕЛЬНЫХ МИРОВ</text>')
+    e.append(f'<text x="66" y="272" font-family="{MONO}" font-size="11" fill="{dim}">ЧЕЛОВЕК · PID 1 — ЗАДАЁТ СМЫСЛ, ГРАНИЦЫ И ВЫБОР</text>')
+    e.append(f'<text x="66" y="295" font-family="{MONO}" font-size="11" fill="{dim}">ПОЛИМАТ + МУЛЬТИАГЕНТ — ИССЛЕДУЕТ, СОЗДАЁТ, СОЕДИНЯЕТ, ПРОВЕРЯЕТ</text>')
+    # Живые числа — только из GitHub API.
+    stats = [("РЕПОЗИТОРИИ", total), ("АКТИВНЫЕ", living), ("АРХИВ", archived)]
+    for i,(label,value) in enumerate(stats):
+        x=112+i*178
+        e.append(f'<g transform="translate({x},378)"><circle r="34" fill="url(#engrave)" stroke="{gold}" stroke-width="1.4"/><circle r="28" fill="none" stroke="{gold2}" stroke-width="0.6"/>')
+        e.append(f'<text y="5" text-anchor="middle" font-family="{MONO}" font-size="15" fill="{ink}">{value}</text>')
+        e.append(f'<text y="54" text-anchor="middle" font-family="{MONO}" font-size="8.5" fill="{dim}" letter-spacing="1.1">{label}</text></g>')
+    # Темы аккаунта — реальные topics, не декоративные выдумки.
+    tx=66
+    for topic in (f.get("topics") or [])[:5]:
+        label=str(topic).upper()
+        width=min(170,max(72,len(label)*7+22))
+        e.append(f'<path d="M{tx} 468l8 -6h{width-16}l8 6v20l-8 6h-{width-16}l-8 -6z" fill="none" stroke="{gold2}" stroke-width="0.9"/>')
+        e.append(f'<text x="{tx+width/2}" y="482" text-anchor="middle" font-family="{MONO}" font-size="9" fill="{ink}">{esc(label)}</text>')
+        tx+=width+10
+        if tx>680: break
+    e.append(f'<text x="66" y="528" font-family="{MONO}" font-size="9.5" fill="{dim}" letter-spacing="1.4">НАБЛЮДАЕМОЕ ОТДЕЛЕНО ОТ ГИПОТЕЗ · СВЯЗЬ ЧЕРЕЗ ПРОВЕРЯЕМЫЕ ОТНОШЕНИЯ</text>')
+    # Правая часть — созвездие репозиториев: каждый узел самостоятельный, орбиты общие.
+    cx,cy=1050,286
+    e.append(f'<g fill="none" stroke="{gold}" stroke-width="0.85" opacity="0.68">')
+    for rx,ry,rot in ((115,78,-18),(178,126,22),(242,174,-12)):
+        e.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" transform="rotate({rot} {cx} {cy})"/>')
+    e.append(f'<circle cx="{cx}" cy="{cy}" r="88" stroke="{gold2}" stroke-width="0.65" stroke-dasharray="2 5"/>')
+    e.append('</g>')
+    # Лучи и розетка смыслового ядра.
+    e.append(f'<g transform="translate({cx},{cy})" stroke="{gold2}" fill="none" opacity="0.85">')
+    for angle in range(0,360,15):
+        e.append(f'<path d="M0 -78V-91" stroke-width="0.8" transform="rotate({angle})"/>')
+    e.append(f'<circle r="67" fill="{blue}" stroke="{gold}" stroke-width="2"/>')
+    e.append(f'<circle r="59" stroke="{gold2}" stroke-width="0.65"/>')
+    e.append(f'<circle r="49" stroke="{gold2}" stroke-width="0.45" stroke-dasharray="2 4"/>')
+    e.append('</g>')
+    e.append(f'<text x="{cx}" y="{cy-10}" text-anchor="middle" font-family="{MONO}" font-size="10" fill="#F3ECD9" letter-spacing="1.5">SEMANTIC CORE</text>')
+    e.append(f'<text x="{cx}" y="{cy+12}" text-anchor="middle" font-family="{SERIF}" font-size="17" fill="#F3ECD9">СМЫСЛ</text>')
+    e.append(f'<text x="{cx}" y="{cy+31}" text-anchor="middle" font-family="{MONO}" font-size="7.5" fill="#E8C868">ПРОВЕРЯЕМОЕ ЯДРО</text>')
+    e.append(f'<text x="{cx}" y="52" text-anchor="middle" font-family="{MONO}" font-size="10" fill="{accent}" letter-spacing="2">ЧЕЛОВЕК · PID 1</text>')
+    e.append(f'<text x="{cx}" y="518" text-anchor="middle" font-family="{MONO}" font-size="9" fill="{dim}" letter-spacing="1.3">ЯЗЫК · ПАМЯТЬ · СВИДЕТЕЛЬСТВО · АГЕНТЫ · СРЕДА</text>')
+    # Узлы всех доступных репозиториев распределяются по трём независимым орбитам.
+    radii=[115,178,242]
+    counts=[(len(repos)+2)//3,(len(repos)+1)//3,len(repos)//3]
+    seen=[0,0,0]
+    for i,repo in enumerate(repos):
+        ring=i%3
+        slot=seen[ring]; seen[ring]+=1
+        angle=(2*math.pi*slot/max(1,counts[ring])) + ring*0.11
+        rot=[0.78,0.70,0.62][ring]
+        x=cx+math.cos(angle)*radii[ring]
+        y=cy+math.sin(angle)*radii[ring]*rot
+        archived_flag=bool(repo.get("archived"))
+        stars=max(0,int(repo.get("stars") or 0))
+        radius=2.4+min(2.4,math.log1p(stars)*0.55)
+        color=dim if archived_flag else (accent if stars>=3 else gold2)
+        opacity="0.35" if archived_flag else "0.95"
+        e.append(f'<g><title>{esc(str(repo.get("name") or ""))} · {"архив" if archived_flag else "активен"} · stars {stars}</title>')
+        e.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{radius:.2f}" fill="{color}" stroke="{ink}" stroke-width="0.45" opacity="{opacity}"/>')
+        e.append('</g>')
+    # Подписи восьми опорных проектов — отдельные миры, не шаблонные копии.
+    featured=sorted(repos,key=lambda r:(-int(r.get("stars") or 0),-str(r.get("pushed_at") or "").__len__(),str(r.get("name") or "")))[:8]
+    fy=90
+    for repo in featured:
+        nm=str(repo.get("name") or "")
+        e.append(f'<text x="1330" y="{fy}" text-anchor="end" font-family="{MONO}" font-size="8.5" fill="{dim}">{esc(nm[:24])}</text>')
+        fy+=15
+    e.append(f'<text x="{cx}" y="552" text-anchor="middle" font-family="{MONO}" font-size="8" fill="{gold}" letter-spacing="2">REVE = РЕВО · {esc(str(f.get("last_push") or ""))}</text>')
+    e.append('</svg>')
     return "".join(e)
 
 
 def patch_readme(md, f):
     block = ("<!--ФОРЖ:АККАУНТ:НАЧАЛО-->\n"
              '<div align="center">\n'
-             '  <img src="revo-account.svg" width="100%" alt="РЕВО-паспорт аккаунта: мастераские, живые/архив, автопилот на каждой странице" />\n'
+             '  <img src="revo-account.svg" width="100%" alt="Карта Полимат-Универсума: смысловое ядро и самостоятельные миры репозиториев" />\n'
              "</div>\n\n"
-             "| РЕПО | ЖИВЫХ | МАСТЕРСКИХ | ОБНОВЛЕНО |\n|---:|---:|---:|---|\n"
-             f'| {f["total"]} | {f["living"]} | {len(ROSTER) or f["total"]} | {f["last_push"]} |\n'
+             "| РЕПО | АКТИВНЫЕ | АРХИВ | ОБНОВЛЕНО |\n|---:|---:|---:|---|\n"
+             f'| {f["total"]} | {f["living"]} | {f["archived"]} | {f["last_push"]} |\n'
              "<!--ФОРЖ:АККАУНТ:КОНЕЦ-->")
     if "<!--ФОРЖ:АККАУНТ:НАЧАЛО-->" in md:
         return re.sub(r"<!--ФОРЖ:АККАУНТ:НАЧАЛО-->.*?<!--ФОРЖ:АККАУНТ:КОНЕЦ-->", block.replace("\\", "\\\\"), md, flags=re.S)
@@ -115,7 +167,10 @@ def patch_readme(md, f):
 
 if __name__ == "__main__":
     f = fetch_facts()
-    open("revo-account.svg", "w", encoding="utf-8").write(render_account(f))
+    os.makedirs("assets", exist_ok=True)
+    artwork = render_account(f)
+    open("revo-account.svg", "w", encoding="utf-8").write(artwork)
+    open("assets/universum-portal.svg", "w", encoding="utf-8").write(artwork)
     if os.path.exists("README.md"):
         md = open("README.md", encoding="utf-8").read()
         open("README.md", "w", encoding="utf-8").write(patch_readme(md, f))
