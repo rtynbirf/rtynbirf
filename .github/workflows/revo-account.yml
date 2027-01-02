@@ -1,5 +1,9 @@
 name: РЕВО АККАУНТ
 on:
+  push:
+    paths:
+      - "revo_account.py"
+      - ".github/workflows/revo-account.yml"
   schedule:
     - cron: "45 5 * * *"
   workflow_dispatch:
