@@ -185,12 +185,12 @@ def heal_repo(name, defect_report):
             canon_line = 'CANON = "ORNAMENTAL MYTHO-REALISM"'
             if canon_line not in engine_out:
                 return "канон в локальном движке не распознан — сохранён без перезаписи"
-            engine_out = engine_out.replace(canon_line, canon_line + '\\nFACE_VERSION = "' + FACE_VERSION + '"', 1)
+            engine_out = engine_out.replace(canon_line, canon_line + '\nFACE_VERSION = "' + FACE_VERSION + '"', 1)
             svg_anchor = """    e = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">']"""
             if svg_anchor not in engine_out:
                 return "SVG-точка расширения не найдена — локальный движок сохранён"
             metadata_line = """    e.append(f'<metadata>{CANON} · {FACE_VERSION} · REVE=РЕВО</metadata>')"""
-            engine_out = engine_out.replace(svg_anchor, svg_anchor + "\\n" + metadata_line, 1)
+            engine_out = engine_out.replace(svg_anchor, svg_anchor + "\n" + metadata_line, 1)
             orbit_anchor = """    # медальон-человек=миф
     e.append(myth_figure(pal, 738, 234, 100))"""
             orbit_block = """    # Общее смысловое ядро: орбиты связывают, но не унифицируют самостоятельные миры.
