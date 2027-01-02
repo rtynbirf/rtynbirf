@@ -309,10 +309,13 @@ items = [{"path": "automaton-state.json", "mode": "100644", "type": "blob", "con
          {"path": "revomat-central.py", "mode": "100644", "type": "blob",
           "content": open(os.path.realpath(__file__), encoding="utf-8").read()}]
 CENTRAL_YML = """name: РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ
-# Конечный автомат над всем флотом (75 тел): ежедневный пролёт СВЕРКА,
-# ДРЕЙФ→КУЗНЯ (лечение паспорта движком канона), доказательство в automaton-state.json.
-# Лекарство требует PAT с write на свои репы в секретах REVO_PAT; без него — только СВЕРКА.
+# Ежедневная сверка и автоматическая перековка дрейфующих лиц по единому канону.
 on:
+  push:
+    paths:
+      - "revomat-central.py"
+      - "revo_autopilot.py"
+      - ".github/workflows/revomat-central.yml"
   schedule:
     - cron: "40 5 * * *" # ≥05:30 по ТЗ Н-13; шрам К-17: хвост ` * * *"` ломал YAML и откатывался движком канона — шаблон и файл чинены синхронно (49a33dc→)
   workflow_dispatch:
