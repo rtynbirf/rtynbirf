@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="520" viewBox="0 0 1440 520" role="img" aria-labelledby="title desc">
+<title id="title">Полимат-Универсум — единое смысловое ядро, множество самостоятельных миров</title>
+<desc id="desc">Оригинальная орбитальная схема: человек задаёт направление, смысловое ядро соединяет язык, память, свидетельства, агентов, инструменты, медиа и среду.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090d18"/><stop offset=".55" stop-color="#11182a"/><stop offset="1" stop-color="#171126"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e5a5"/><stop offset=".5" stop-color="#c9a45b"/><stop offset="1" stop-color="#8f6c3e"/></linearGradient>
+  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#77e2dc"/><stop offset="1" stop-color="#7a9cf5"/></linearGradient>
+  <radialGradient id="core"><stop stop-color="#f7e7b5" stop-opacity=".24"/><stop offset=".55" stop-color="#c8a55e" stop-opacity=".12"/><stop offset="1" stop-color="#c8a55e" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#a9b5d0" stroke-opacity=".055" stroke-width="1"/></pattern>
+</defs>
+<rect width="1440" height="520" rx="26" fill="url(#bg)"/>
+<rect width="1440" height="520" rx="26" fill="url(#grid)"/>
+<circle cx="1050" cy="260" r="248" fill="url(#core)"/>
+<g fill="none" stroke-linecap="round">
+  <ellipse cx="1050" cy="260" rx="310" ry="126" stroke="#d7bb79" stroke-opacity=".62" stroke-width="1.5" transform="rotate(-24 1050 260)"/>
+  <ellipse cx="1050" cy="260" rx="310" ry="126" stroke="#78c9d2" stroke-opacity=".48" stroke-width="1.5" transform="rotate(36 1050 260)"/>
+  <ellipse cx="1050" cy="260" rx="245" ry="190" stroke="#b69ce8" stroke-opacity=".42" stroke-width="1.2" transform="rotate(88 1050 260)"/>
+  <circle cx="1050" cy="260" r="112" stroke="url(#gold)" stroke-width="1.6"/>
+  <circle cx="1050" cy="260" r="136" stroke="#d8c18c" stroke-opacity=".25" stroke-dasharray="2 9"/>
+  <path d="M1050 55V465M845 260H1255" stroke="#b9c5df" stroke-opacity=".15" stroke-dasharray="3 8"/>
+</g>
+<g stroke="#c9ad6d" stroke-opacity=".62" stroke-width="1.2" fill="#121b2c">
+  <path d="M1050 148L1050 104M1155 224L1228 190M1140 348L1200 390M960 350L900 398M944 214L865 180M1050 372L1050 424" fill="none"/>
+  <circle cx="1050" cy="104" r="5" fill="#f1d99a"/><circle cx="1228" cy="190" r="5" fill="#83d8d1"/>
+  <circle cx="1200" cy="390" r="5" fill="#a9a0ed"/><circle cx="900" cy="398" r="5" fill="#83d8d1"/>
+  <circle cx="865" cy="180" r="5" fill="#f1d99a"/><circle cx="1050" cy="424" r="5" fill="#a9a0ed"/>
+</g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#e9e4d7">
+  <text x="1050" y="249" font-size="17" letter-spacing="5" fill="#d9c38f">SEMANTIC CORE</text>
+  <text x="1050" y="286" font-size="34" font-weight="700" letter-spacing="2">СМЫСЛ</text>
+  <text x="1050" y="312" font-size="12" letter-spacing="3" fill="#aab8ca">ПРОВЕРЯЕМОЕ ЯДРО</text>
+  <text x="1050" y="82" font-size="14" letter-spacing="2">ЧЕЛОВЕК · PID 1</text>
+  <text x="1275" y="187" font-size="14" letter-spacing="2">ЯЗЫК</text>
+  <text x="1240" y="418" font-size="14" letter-spacing="2">ПАМЯТЬ</text>
+  <text x="900" y="430" font-size="14" letter-spacing="2">СВИДЕТЕЛЬСТВО</text>
+  <text x="820" y="174" font-size="14" letter-spacing="2">АГЕНТЫ</text>
+  <text x="1050" y="454" font-size="14" letter-spacing="2">ИНСТРУМЕНТЫ · МЕДИА · СРЕДА</text>
+</g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif" fill="#f0eadc">
+  <text x="82" y="112" font-size="15" letter-spacing="5" fill="#d5b978">A LIVING POLYMATH SYSTEM</text>
+  <text x="78" y="190" font-size="52" font-weight="700" letter-spacing="1">ПОЛИМАТ-</text>
+  <text x="78" y="250" font-size="52" font-weight="700" letter-spacing="1">УНИВЕРСУМ</text>
+  <path d="M82 282H570" stroke="url(#gold)" stroke-width="2"/>
+  <text x="82" y="326" font-size="22" fill="#d9e3ed">Одно — не исключает другое.</text>
+  <text x="82" y="362" font-size="17" fill="#aebbd0">Единое смысловое ядро.</text>
+  <text x="82" y="389" font-size="17" fill="#aebbd0">Множество самостоятельных миров.</text>
+  <text x="82" y="416" font-size="17" fill="#aebbd0">Связь через проверяемые отношения.</text>
+  <text x="82" y="476" font-size="12" letter-spacing="3" fill="#8f9db3">ORNAMENTAL MYTHO-REALISM · REVE = РЕВО</text>
+</g>
+</svg>
