@@ -8,13 +8,14 @@
 Пишет доказательство работы: automaton-state.json (флот) + блок ФОРЖ:АВТОМАТ в README
 профиля. Лекарство требует токен с write (env GH_TOKEN); без него — только СВЕРКА.
 Только stdlib."""
-import base64, json, os, re, subprocess, sys, time
+import base64, json, os, re, runpy, subprocess, sys, time
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 CANON = "ORNAMENTAL MYTHO-REALISM"
+FACE_VERSION = "UNIVERSUM-FACE-2027.01"
 TOK = os.environ.get("GH_TOKEN", "")
 A = "https://api.github.com"
 PROFILE = "rtynbirf/rtynbirf"
@@ -111,10 +112,10 @@ def check_repo(name):
     engine = raw_text(name, "revo_autopilot.py", br)
     with ThreadPoolExecutor(6) as ex:
         link_ok = list(ex.map(lambda p: raw_ok(name, p, br), links[:14]))
-    g1 = CANON in passport
+    g1 = CANON in passport and FACE_VERSION in passport
     g2 = raw_ok(name, "banner.png", br)
     g3 = all(link_ok)
-    g4 = bool(engine) and CANON in engine
+    g4 = bool(engine) and CANON in engine and FACE_VERSION in engine
     defects = []
     if not g1: defects.append("G1_паспорт_без_канона")
     if not g2: defects.append("G2_баннер_недоступен")
@@ -160,32 +161,50 @@ def heal_repo(name, defect_report):
     if not any(d.startswith(("G1", "G4")) for d in defect_report["дефекты"]):
         return "лекарство не показано (дефекты не паспортные)"
     eng_src = raw_text(name, "revo_autopilot.py", defect_report["ветка"])
-    m = re.search(r"json\.loads\(r'''(.*?)'''\)", eng_src, re.S)
-    if not m:
-        return "CFG движка не извлечён"
-    try:
-        cfg = json.loads(m.group(1))
-    except Exception as ex:
-        return f"CFG бит: {ex}"
-    try:
-        import r19_engine as E
-    except Exception:
-        return "КУЗНЯ пропущена: движок r19_engine отсутствует в checkout (честный отказ, release-canon 2026-11-29)"
-    E.CFG = cfg
+    m = re.search(r"json\\.loads\\(r'''(.*?)'''\\)", eng_src, re.S)
     g = api("GET", f"{A}/repos/rtynbirf/{name}")
-    br = g["default_branch"]
+    br = g.get("default_branch") or defect_report.get("ветка")
+    if not br:
+        return "ветка по умолчанию не найдена"
+    if m:
+        try:
+            cfg = json.loads(m.group(1))
+        except Exception as ex:
+            return f"CFG бит: {ex}"
+    else:
+        # Новое тело без прежнего движка получает паспорт из фактов GitHub;
+        # существующие тела сохраняют собственный CFG и визуальную индивидуальность.
+        cfg = {"name": name, "num": NUM_OF.get(name, 0), "school": "САМОСТОЯТЕЛЬНЫЙ МИР",
+               "desc": g.get("description") or f"{name} · самостоятельный мир Универсума",
+               "topics": g.get("topics") or [], "releases": 0,
+               "palette": {"bg": "#EFE6CF", "bg2": "#F6EFDC", "ink": "#241C10",
+                           "gold": "#9A7B23", "gold2": "#C9A227", "dim": "#6E6249",
+                           "accent": "#C43B27"}}
+    template_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "revo_autopilot.py")
+    try:
+        engine_template = open(template_path, encoding="utf-8").read()
+        E = runpy.run_path(template_path, run_name="__revo_template__")
+        E["CFG"] = cfg
+    except Exception as ex:
+        return f"канонический движок не загружен: {ex}"
+    engine_out = re.sub(
+        r"CFG = json\\.loads\\(r'''(.*?)'''\\)",
+        "CFG = json.loads(r'''" + json.dumps(cfg, ensure_ascii=False) + "''')",
+        engine_template, count=1, flags=re.S)
+    if engine_out == engine_template:
+        return "CFG в каноническом движке не заменён"
     tree = api("GET", f"{A}/repos/rtynbirf/{name}/git/trees/{br}?recursive=1")
     paths = [e["path"] for e in tree.get("tree", []) if e.get("type") == "blob"]
     rr = subprocess.run(["curl", "-sS", "-H", f"Authorization: Bearer {TOK}",
                          f"{A}/repos/rtynbirf/{name}/commits?per_page=1"], capture_output=True, text=True)
-    mm = re.search(r'[?&]page=(\d+)>; rel="last"', rr.stdout or "")
+    mm = re.search(r'[?&]page=(\\d+)>; rel="last"', rr.stdout or "")
     n_commits = int(mm.group(1)) if mm else 1
     rd = api("GET", f"{A}/repos/rtynbirf/{name}/readme?ref={br}")
     readme = base64.b64decode(rd["content"]).decode("utf-8", "ignore") if rd.get("content") else ""
-    facts = E.facts_from_paths(paths, n_commits, (g.get("pushed_at") or "")[:10],
-                               int(g.get("size") or 0), readme, cfg.get("topics") or [],
-                               cfg.get("desc") or "", count_releases(name))
-    page_svg = E.build_svg(facts)
+    facts = E["facts_from_paths"](paths, n_commits, (g.get("pushed_at") or "")[:10],
+                                  int(g.get("size") or 0), readme, cfg.get("topics") or [],
+                                  cfg.get("desc") or "", count_releases(name))
+    page_svg = E["build_svg"](facts)
     was_arch = g.get("archived", False)
     if was_arch:
         api("PATCH", f"{A}/repos/rtynbirf/{name}", {"archived": False}); time.sleep(1.2)
@@ -193,12 +212,13 @@ def heal_repo(name, defect_report):
         ref = api("GET", f"{A}/repos/rtynbirf/{name}/git/ref/heads/{br}")
         head = ref["object"]["sha"]
         cm = api("GET", f"{A}/repos/rtynbirf/{name}/git/commits/{head}")
-        items = [{"path": "revo-page.svg", "mode": "100644", "type": "blob", "content": page_svg}]
+        items = [{"path": "revo-page.svg", "mode": "100644", "type": "blob", "content": page_svg},
+                 {"path": "revo_autopilot.py", "mode": "100644", "type": "blob", "content": engine_out}]
         tr = api("POST", f"{A}/repos/rtynbirf/{name}/git/trees", {"base_tree": cm["tree"]["sha"], "tree": items})
         if "sha" not in tr or tr["sha"] == cm["tree"]["sha"]:
             return "дерево без изменений"
         nc = api("POST", f"{A}/repos/rtynbirf/{name}/git/commits",
-                 {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: ДРЕЙФ→КУЗНЯ→ЗДРАВИЕ — паспорт перекован движком канона · ИЗДАНИЕ r19 · {CANON}",
+                 {"message": f"РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ: ДРЕЙФ→КУЗНЯ→ЗДРАВИЕ — паспорт перекован движком канона · ИЗДАНИЕ r20 · UNIVERSUM-FACE-2027.01 · {CANON}",
                   "tree": tr["sha"], "parents": [head]})
         pr = api("PATCH", f"{A}/repos/rtynbirf/{name}/git/refs/heads/{br}", {"sha": nc["sha"], "force": False})
         return "вылечено ✓" if "object" in pr else "пуш не прошёл"
@@ -228,7 +248,7 @@ counts = {}
 for r in reports:
     counts[r["состояние"]] = counts.get(r["состояние"], 0) + 1
 healed = sum(1 for r in reports if r.get("кузня") == "вылечено ✓")
-doc = {"автомат": "РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ", "канон": CANON, "издание": "ИЗДАНИЕ r19",
+doc = {"автомат": "РЁВО-АВТОМАТ ЦЕНТРАЛЬНЫЙ", "канон": CANON, "издание": "ИЗДАНИЕ r20 · UNIVERSUM-FACE-2027.01",
        "флот": len(NAMES), "состояния": counts, "вылечено": healed, "канонизировано": canonized,
        "тела": reports, "переход_цикла": f"ПЕПЕЛ→ПРОБУЖДЕНИЕ→СВЕРКА→(лечение {healed})→ЗДРАВИЕ",
        "обновлено": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
