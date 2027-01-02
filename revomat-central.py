@@ -161,7 +161,7 @@ def heal_repo(name, defect_report):
     if not any(d.startswith(("G1", "G4")) for d in defect_report["дефекты"]):
         return "лекарство не показано (дефекты не паспортные)"
     eng_src = raw_text(name, "revo_autopilot.py", defect_report["ветка"])
-    m = re.search(r"json\\.loads\\(r'''(.*?)'''\\)", eng_src, re.S)
+    m = re.search(r"json[.]loads[(]r'''(.*?)'''[)]", eng_src, re.S)
     g = api("GET", f"{A}/repos/rtynbirf/{name}")
     br = g.get("default_branch") or defect_report.get("ветка")
     if not br:
@@ -188,7 +188,7 @@ def heal_repo(name, defect_report):
     except Exception as ex:
         return f"канонический движок не загружен: {ex}"
     engine_out = re.sub(
-        r"CFG = json\\.loads\\(r'''(.*?)'''\\)",
+        r"CFG = json[.]loads[(]r'''(.*?)'''[)]",
         "CFG = json.loads(r'''" + json.dumps(cfg, ensure_ascii=False) + "''')",
         engine_template, count=1, flags=re.S)
     if engine_out == engine_template:
@@ -197,7 +197,7 @@ def heal_repo(name, defect_report):
     paths = [e["path"] for e in tree.get("tree", []) if e.get("type") == "blob"]
     rr = subprocess.run(["curl", "-sS", "-H", f"Authorization: Bearer {TOK}",
                          f"{A}/repos/rtynbirf/{name}/commits?per_page=1"], capture_output=True, text=True)
-    mm = re.search(r'[?&]page=(\\d+)>; rel="last"', rr.stdout or "")
+    mm = re.search(r'[?&]page=([0-9]+)>; rel="last"', rr.stdout or "")
     n_commits = int(mm.group(1)) if mm else 1
     rd = api("GET", f"{A}/repos/rtynbirf/{name}/readme?ref={br}")
     readme = base64.b64decode(rd["content"]).decode("utf-8", "ignore") if rd.get("content") else ""
