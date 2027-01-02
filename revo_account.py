@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """РЕВО-ПАСПОРТ АККАУНТА — движок самообновления профиля rtynbirf/rtynbirf.
 Тянет живые факты аккаунта по GitHub API, куёт орбитальную карту всех репозиториев и
-assets/universum-portal.svg, обновляет README только внутри маркеров. Только stdlib — Actions."""
+assets/universum-portal.svg (UNIVERSUM-FACE-2027.01), обновляет README только внутри маркеров. Только stdlib — Actions."""
 import json, math, os, re, urllib.request
 
 try:
