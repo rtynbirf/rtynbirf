@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 CANON = "ORNAMENTAL MYTHO-REALISM"
 FACE_VERSION = "UNIVERSUM-FACE-2027.01"
-TOK = os.environ.get("GH_TOKEN", "")
+REVO_PAT = os.environ.get("REVO_PAT", "")
+TOK = REVO_PAT or os.environ.get("GH_TOKEN", "")
 A = "https://api.github.com"
 PROFILE = "rtynbirf/rtynbirf"
 # release-canon 2026-11-29: инвентарь грузится в load_fleet() ниже — прежде здесь был
@@ -130,8 +131,8 @@ def check_repo(name):
 def canonize_newborn(name):
     """Авто-канонизация новорождённых (класс Н-15): тело без релиза получает тег v0.1.0
     на HEAD и GitHub-release. Не чинит музей: архивные и недоступные — пропуск."""
-    if not TOK:
-        return "нет токена — канонизация не применена"
+    if not REVO_PAT:
+        return "нет REVO_PAT — канонизация не применена"
     if count_releases(name) > 0:
         return "канон есть"
     g = api("GET", f"{A}/repos/rtynbirf/{name}")
@@ -156,8 +157,8 @@ def canonize_newborn(name):
 def heal_repo(name, defect_report):
     """КУЗНЯ: одно предопределённое лекарство — перековка паспорта движком канона.
     Только живые репы и только дефекты G1/G4 (контент паспорта)."""
-    if not TOK:
-        return "нет токена — лекарство не применено"
+    if not REVO_PAT:
+        return "нет REVO_PAT — межрепозиторная запись не применена"
     if not any(d.startswith(("G1", "G4")) for d in defect_report["дефекты"]):
         return "лекарство не показано (дефекты не паспортные)"
     eng_src = raw_text(name, "revo_autopilot.py", defect_report["ветка"])
